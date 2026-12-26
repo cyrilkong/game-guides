@@ -659,94 +659,267 @@ button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-v
   color: #0b1414;
 }
 
-/* Allocation Matrix (9x22 = 198 slots) */
+/* Allocation Matrix (authentic 9-row column-major grid + 1:1 8·8·8·6·5+7 layout) */
+.matrix-card {
+  padding: 9px 9px 8px;
+  margin-bottom: 8px;
+}
+.matrix-panel-mesh {
+  background-color: #131922;
+  background-image:
+    linear-gradient(30deg, rgba(230, 184, 92, 0.04) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(230, 184, 92, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(230, 184, 92, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
 .matrix-grid {
   display: grid;
-  grid-template-columns: repeat(22, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 2px;
-  padding: 6px;
-  background: #0a0f15;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 5px;
+  background: #090e14;
+  border: 1px solid rgba(230, 184, 92, 0.28);
+  border-radius: 6px;
 }
 .m-cell {
   aspect-ratio: 1 / 1;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  transition: background-color 0.12s, border-color 0.12s;
 }
-.m-cell.open { background: rgba(150, 175, 205, 0.14); border-color: rgba(150, 175, 205, 0.28); }
-.m-cell.used { background: var(--brass); border-color: #ffe29e; }
-.m-cell.bonus { background: rgba(224, 108, 91, 0.35); border-color: rgba(224, 108, 91, 0.7); }
-.m-cell.bonus-used { background: #e06c5b; border-color: #ffc5ba; }
-.m-cell.over { background: #f04d4d; }
+.m-cell.open {
+  background: rgba(230, 184, 92, 0.06);
+  border-color: rgba(230, 184, 92, 0.56);
+}
+.m-cell.used {
+  background: var(--brass);
+  border-color: #f7dfaa;
+}
+.m-cell.sel-used {
+  background: #fff1cf;
+  border-color: #ffffff;
+  box-shadow: 0 0 5px rgba(255, 245, 215, 0.72);
+}
+.m-cell.bonus {
+  background: rgba(224, 108, 91, 0.22);
+  border-color: rgba(224, 108, 91, 0.72);
+}
+.m-cell.bonus-used {
+  background: #e06c5b;
+  border-color: #ffc8bf;
+}
+.m-cell.over {
+  background: #f04d4d;
+  border-color: #ffd0d0;
+}
+
+.mod-mode-bar {
+  display: flex;
+  gap: 4px;
+  margin: 5px 0 8px;
+}
+.mod-mode-btn {
+  flex: 1 1 0;
+  min-height: 27px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.mod-mode-btn.active {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #14171d;
+}
+.mod-mode-btn.active[data-mod-mode="own"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #0b1414;
+}
+.mod-mode-btn.active[data-mod-mode="equip"] {
+  background: #68b0d8;
+  border-color: #68b0d8;
+  color: #09131a;
+}
 
 .mod-rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-.mod-row-label {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  display: flex;
-  justify-content: space-between;
-}
-.mod-row {
-  display: flex;
-  flex-wrap: wrap;
   gap: 4px;
 }
-.mod-chip {
-  flex: 1 0 calc(25% - 4px);
-  max-width: calc(25% - 3px);
+.real-mod-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+}
+.real-mod-row.neg-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 11px;
+  margin-top: 6px;
+  border-top: 1px dashed rgba(224, 108, 91, 0.36);
+  position: relative;
+}
+.neg-row-label {
+  position: absolute;
+  top: -7.5px;
+  left: 6px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #ffaaa0;
+  background: #131922;
+  letter-spacing: 0.02em;
+}
+.mod-spacer {
+  pointer-events: none;
+  visibility: hidden;
+}
+.mod-cell {
+  aspect-ratio: 1 / 1.15;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: flex-end;
   gap: 1px;
-  padding: 5px 4.5px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  text-align: left;
-  font-size: 10.5px;
+  padding: 2px 1px 2px;
+  border-radius: 5px;
+  background: rgba(12, 17, 25, 0.56);
+  border: 1px solid rgba(218, 229, 245, 0.09);
+  position: relative;
+  text-align: center;
+  transition: transform 0.08s, border-color 0.12s, background-color 0.12s;
 }
-.mod-chip.neg {
-  border-color: rgba(224, 108, 91, 0.4);
+.mod-cell:active {
+  transform: scale(0.94);
+}
+.mod-cell.neg {
   background: rgba(224, 108, 91, 0.08);
+  border-color: rgba(224, 108, 91, 0.34);
 }
-.mod-chip.owned { border-color: rgba(88, 184, 157, 0.42); }
-.mod-chip.equipped {
-  background: rgba(230, 184, 92, 0.2);
-  border-color: var(--brass);
+.mod-cell.owned {
+  border-color: rgba(88, 184, 157, 0.48);
+  background: rgba(17, 28, 34, 0.72);
 }
-.mod-chip.neg.equipped {
-  background: rgba(224, 108, 91, 0.28);
-  border-color: #ff8c7a;
+.mod-cell.equipped {
+  background: radial-gradient(circle at center, rgba(230, 184, 92, 0.28) 0%, rgba(18, 25, 35, 0.85) 85%);
+  border-color: rgba(230, 184, 92, 0.82);
 }
-.mod-chip.selected {
-  box-shadow: 0 0 0 2px #eef2f7 inset;
+.mod-cell.neg.equipped {
+  background: radial-gradient(circle at center, rgba(224, 108, 91, 0.34) 0%, rgba(28, 18, 20, 0.88) 85%);
+  border-color: #ff8f80;
 }
-.mod-chip-name {
+.mod-cell.selected::before,
+.mod-cell.selected::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: #fff3d6;
+  border-style: solid;
+  pointer-events: none;
+}
+.mod-cell.selected::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 3px;
+}
+.mod-cell.selected::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 3px;
+}
+.mod-cell-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+  margin-top: 6px;
+  opacity: 0.42;
+  filter: grayscale(0.55);
+  transition: opacity 0.12s, filter 0.12s;
+}
+.mod-cell.owned .mod-cell-icon,
+.mod-cell.equipped .mod-cell-icon {
+  opacity: 1;
+  filter: none;
+}
+.mod-cell-own {
+  position: absolute;
+  top: 1px;
+  left: 1.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #081412;
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 11px;
+  text-align: center;
+  pointer-events: none;
+}
+.mod-cell-cost {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(230, 184, 92, 0.88);
+  pointer-events: none;
+}
+.mod-cell.neg .mod-cell-cost {
+  color: #ffaaa0;
+}
+.mod-cell-eqdot {
+  position: absolute;
+  bottom: 13px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 4px var(--brass);
+  pointer-events: none;
+}
+.mod-cell.neg .mod-cell-eqdot {
+  background: #ff8f80;
+  box-shadow: 0 0 4px #ff8f80;
+}
+.mod-cell-name {
   width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 8px;
   font-weight: 600;
-  font-size: 10.5px;
+  line-height: 1.15;
+  color: rgba(238, 242, 247, 0.65);
+  pointer-events: none;
 }
-.mod-chip-cost {
-  font-family: var(--mono);
+.mod-cell.owned .mod-cell-name,
+.mod-cell.equipped .mod-cell-name {
+  color: #eef2f7;
+}
+.mod-hint-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
   font-size: 10px;
   color: var(--text-muted);
-}
-.mod-chip.equipped .mod-chip-cost { color: var(--brass); }
-.mod-chip.neg .mod-chip-cost { color: #ffaaa0; }
-.mod-divider {
-  border: 0;
-  border-top: 1px dashed var(--border);
-  margin: 4px 0;
 }
 
 /* Details Accordion */
@@ -856,7 +1029,11 @@ details.grp > summary::-webkit-details-marker { display: none; }
   color: var(--brass);
 }
 
-/* Native Dialog Bottom Sheet */
+/* Native Dialog Pull-Up Overlay Drawer Pane */
+@keyframes sheetUp {
+  from { transform: translateY(100%); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
 dialog#detailDialog {
   width: min(100%, 540px);
   max-width: 100%;
@@ -865,32 +1042,72 @@ dialog#detailDialog {
   padding: 0;
   border: 1px solid var(--border-strong);
   border-bottom: none;
-  border-radius: 14px 14px 0 0;
+  border-radius: 16px 16px 0 0;
   background: var(--surface);
   color: var(--text);
   overflow: hidden;
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
 }
 dialog#detailDialog[open] {
   display: flex;
   flex-direction: column;
+  animation: sheetUp 180ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog#detailDialog[open] { animation: none; }
 }
 dialog#detailDialog:modal {
   overscroll-behavior: contain;
 }
 dialog#detailDialog::backdrop {
-  background: rgba(4, 7, 12, 0.68);
+  background: rgba(4, 7, 12, 0.56);
   overflow: hidden;
   overscroll-behavior: contain;
 }
+.sheet-handle-zone {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+  background: var(--surface-2);
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(230, 184, 92, 0.48);
+}
 .sheet-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 14px 9px;
+  padding: 4px 14px 10px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
+  touch-action: none;
 }
+.sheet-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sheet-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  padding: 4px;
+  background: #0d131c;
+  border: 1px solid rgba(230, 184, 92, 0.35);
+  object-fit: contain;
+}
+.sheet-icon[hidden] { display: none !important; }
 .sheet-head h1 {
   margin: 0;
   font-size: 15.5px;
@@ -907,11 +1124,14 @@ dialog#detailDialog::backdrop {
   font-size: 16px;
 }
 .sheet-body {
-  padding: 12px 14px max(16px, env(safe-area-inset-bottom, 0px));
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 11px 14px 12px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 .sheet-kv {
   background: #0d131c;
@@ -921,6 +1141,33 @@ dialog#detailDialog::backdrop {
   font-size: 12.5px;
 }
 .sheet-kv strong { color: var(--brass); }
+.sheet-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 14px max(12px, env(safe-area-inset-bottom, 0px));
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.sheet-primary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.sheet-primary-actions > button {
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sheet-sub-actions {
+  display: flex;
+  gap: 6px;
+}
+.sheet-sub-actions > button {
+  flex: 1 1 0;
+  min-height: 31px;
+}
 
 .toast {
   position: fixed;
@@ -974,7 +1221,7 @@ dialog#detailDialog::backdrop {
 
       <div id="mapStatusBar">
         <span id="tileTelemetry">瓦片 L0 (4/64) · 100%</span>
-        <span id="pinTelemetry">精确定位 158 · 非地图 25</span>
+        <span id="pinTelemetry">精确定位 160 · 非地图 23</span>
         <span id="rotTelemetry" class="status-accent">下层 0°</span>
       </div>
 
@@ -1026,35 +1273,41 @@ dialog#detailDialog::backdrop {
       <div id="mapLegend" class="h-strip" aria-label="地图图例"></div>
     </section>
 
-    <!-- MODIFIERS / MATRIX VIEW -->
+    <!-- MODIFIERS / MATRIX VIEW (Authentic 1:1 in-game layout + pull-up overlay drawer) -->
     <section id="view-mods" class="view-panel" hidden aria-label="调整元件与分配矩阵">
-      <div class="scroll-view">
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">分配矩阵 (9×22 · 198 格)</h2>
+      <div class="scroll-view" style="padding:8px 8px 12px">
+        <div class="card matrix-card">
+          <div class="card-head" style="margin-bottom:4px">
+            <h2 class="card-title" style="font-size:13.5px">分配矩阵 (9×22 · 实机列填充)</h2>
             <span class="badge brass" id="modSlotBadge">已用 5 / 可用 25 格</span>
           </div>
-          <div class="muted" id="modSlotDetail">基础 25 格 + 扩展 0 格（0/7）+ 负费扩容 0 格</div>
-          <div class="mini-bar" style="margin:6px 0 8px"><span id="modSlotBar"></span></div>
+          <div class="muted" id="modSlotDetail" style="font-size:11px;margin-bottom:4px">基础 25 格 + 扩展 0 格（0/7）+ 负费扩容 0 格</div>
+          <div class="mini-bar" style="margin:0 0 6px"><span id="modSlotBar"></span></div>
           <div id="matrixGrid" class="matrix-grid" aria-label="分配矩阵网格"></div>
-          <div class="btn-row" style="margin-top:8px">
-            <button type="button" class="btn-sm" data-preset="explore">探索跑图</button>
-            <button type="button" class="btn-sm" data-preset="boss">Boss 攻坚</button>
-            <button type="button" class="btn-sm" data-preset="crucible">坩埚跳跳乐</button>
-            <button type="button" class="btn-sm danger" data-preset="clear">全部卸下</button>
+          <div class="btn-row" style="margin-top:6px;gap:4px">
+            <button type="button" class="btn-sm" data-preset="explore" style="min-height:26px;font-size:11px;padding:0 7px">探索</button>
+            <button type="button" class="btn-sm" data-preset="boss" style="min-height:26px;font-size:11px;padding:0 7px">Boss</button>
+            <button type="button" class="btn-sm" data-preset="crucible" style="min-height:26px;font-size:11px;padding:0 7px">坩埚</button>
+            <button type="button" class="btn-sm danger" data-preset="clear" style="min-height:26px;font-size:11px;padding:0 7px">全卸下</button>
           </div>
-          <p class="muted" style="margin:7px 0 0;font-size:11px">注：实机总容量可达 95 格（基础 25 + 7 扩展），叠加全部负费元件最高达 210 格（元件过载成就需 ≥ 100 格）。以下 8·8·8·6·5 + 7 = 42 排布按费用与功能分组，具体格位待全解锁实机截图复核。</p>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">调整元件（42 件全收录）</h2>
+        <div class="card matrix-card matrix-panel-mesh" style="margin-bottom:0">
+          <div class="card-head" style="margin-bottom:2px">
+            <h2 class="card-title" style="font-size:13.5px">调整元件 · 1:1 实机排布 (8·8·8·6·5+7)</h2>
             <span class="badge teal" id="modOwnedBadge">已收集 0/42</span>
           </div>
+          <div class="mod-mode-bar" id="modModeBar" role="group" aria-label="点按模式">
+            <button type="button" class="mod-mode-btn active" data-mod-mode="detail">看详情</button>
+            <button type="button" class="mod-mode-btn" data-mod-mode="own">快速勾选</button>
+            <button type="button" class="mod-mode-btn" data-mod-mode="equip">快速装卸</button>
+          </div>
           <div id="modRowsContainer" class="mod-rows"></div>
+          <div class="mod-hint-row">
+            <span>✓ 绿标=已获取 · 金点=已装备 · 白亮格=当前选中</span>
+            <span>点击弹出详情面板</span>
+          </div>
         </div>
-
-        <div class="card" id="modDetailCard"></div>
       </div>
     </section>
 
@@ -1067,9 +1320,9 @@ dialog#detailDialog::backdrop {
         </div>
         <div id="itemSourceFilter" class="h-strip" style="padding:0">
           <button type="button" class="cat-pill solo" data-src="all">全部来源</button>
-          <button type="button" class="cat-pill" data-src="map">精确定位 (158)</button>
+          <button type="button" class="cat-pill" data-src="map">精确定位 (160)</button>
           <button type="button" class="cat-pill" data-src="shop">商店与开局 (21)</button>
-          <button type="button" class="cat-pill" data-src="pending">特殊/待补 (4)</button>
+          <button type="button" class="cat-pill" data-src="pending">特殊遭遇 (2)</button>
         </div>
         <div id="itemCatFilter" class="h-strip" style="padding:0"></div>
       </div>
@@ -1181,25 +1434,33 @@ dialog#detailDialog::backdrop {
   </nav>
 </div>
 
-<!-- Native Dialog Bottom Sheet (Modern Web Guidance compliant) -->
+<!-- Native Dialog Pull-Up Overlay Drawer Pane -->
 <dialog id="detailDialog" closedby="any" aria-labelledby="sheetTitle">
-  <div class="sheet-head">
-    <div>
-      <h1 id="sheetTitle">详情</h1>
-      <div class="muted" id="sheetSub"></div>
+  <div class="sheet-handle-zone" id="sheetHandleZone" aria-hidden="true">
+    <div class="sheet-handle"></div>
+  </div>
+  <div class="sheet-head" id="sheetHeadDrag">
+    <div class="sheet-head-left">
+      <img id="sheetIcon" class="sheet-icon" alt="" hidden>
+      <div style="min-width:0">
+        <h1 id="sheetTitle">详情</h1>
+        <div class="muted" id="sheetSub"></div>
+      </div>
     </div>
     <form method="dialog">
       <button type="submit" class="sheet-close" aria-label="关闭详情">×</button>
     </form>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
+  <div class="sheet-footer" id="sheetFooter"></div>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-window.MIO_DATA = {"map":{"w":1362,"h":926,"seamY":679.9,"periodPx":1216.2,"bounds":[-4010.000244140625,176.9996337890625,880.0,3500.69189453125],"levels":[{"z":0,"w":1024,"h":696,"cols":2,"rows":2,"tileSize":512},{"z":1,"w":2048,"h":1392,"cols":4,"rows":3,"tileSize":512},{"z":2,"w":4096,"h":2784,"cols":8,"rows":6,"tileSize":512}],"totalTiles":64,"tileStats":{"0":{"w":1024,"h":696,"cols":2,"rows":2,"count":4,"bytes":30818,"q":72},"1":{"w":2048,"h":1392,"cols":4,"rows":3,"count":12,"bytes":67256,"q":68},"2":{"w":4096,"h":2784,"cols":8,"rows":6,"count":48,"bytes":223290,"q":60}}},"categories":[{"id":"ability","name":"能力","short":"能力","color":"#68b0d8","shape":"diamond"},{"id":"mod","name":"调整元件","short":"元件","color":"#f0a084","shape":"hex"},{"id":"mod_ext","name":"元件扩展","short":"扩展","color":"#e3525b","shape":"plus"},{"id":"key","name":"重要物品","short":"关键","color":"#e6b85c","shape":"key"},{"id":"curio","name":"古董","short":"古董","color":"#63c2a5","shape":"diamond"},{"id":"candle","name":"蜡烛","short":"蜡烛","color":"#f2cb72","shape":"triangle"},{"id":"serial","name":"序列号片段","short":"序列号","color":"#c9a86a","shape":"square"},{"id":"legacy","name":"先祖遗产","short":"遗产","color":"#df7a8c","shape":"star"},{"id":"minion","name":"梅尔回收机","short":"回收机","color":"#58b89d","shape":"circle"},{"id":"coating","name":"镀层部件","short":"镀层","color":"#d48a72","shape":"shield"},{"id":"core","name":"老旧核心","short":"核心","color":"#8cb0c9","shape":"dot"},{"id":"boss","name":"主要 Boss","short":"Boss","color":"#e06c5b","shape":"skull"}],"matrixRows":[["自我意识","分析仪","延迟削减","痛觉转化","维护捷径","高效拆解","便携结晶器","碎片整理"],["心之所爱","防护涂层","增强式闪避","能量榨取","动能猛推","高危凭证","临时恢复","应对措施"],["高压放电","「手」之贪欲","野猫","完美状态","愚蠢理想","防御机制","黑寡妇","猛禽"],["残影","碎裂闪避","亚历山大的命运","母贝过载","太阳帆","故障尾迹"],["附加镀层处理器","阿丝玛的意志","萤火虫","尖锐发夹","感恩"],["非完美聚焦","资源短缺","母贝短缺","轻薄机身","拆分处理","于烬誓言","缺陷核心"]],"zones":[{"id":"HUB","name":"断脊","en":"The Severed Spine","tier":1,"cx":694.0,"cy":494.0,"lower":false,"bbox":[657.2,460.2,750.0,531.1],"req":"无（初始中枢）","desc":"容器号中央枢纽。向希伊捐献母贝解锁全局地图并开启升降梯；梅尔商店位于左下方，眸之碎片位于上方。"},{"id":"LQCITY_MAIN","name":"都市","en":"Metropolis","tier":1,"cx":308.0,"cy":466.0,"lower":false,"bbox":[162.6,439.6,438.6,499.6],"req":"发夹","desc":"位于断脊西侧的大型城区，包含市政厅、城市大门、历史大厅与索尔和维恩等关键路线。"},{"id":"LQCITY_LIHO","name":"血之圣所","en":"The Blood's Sanctum","tier":2,"cx":95.3,"cy":467.0,"lower":false,"bbox":[76.9,457.5,144.8,474.7],"req":"神行步","desc":"都市最西端的「血」之圣所，需借神行步顶着强风抵达。"},{"id":"LQCITY_STATUE","name":"最后的地生者","en":"The Last Earthborn","tier":2,"cx":310.7,"cy":426.3,"lower":false,"bbox":[305.3,425.2,316.5,428.7],"req":"发夹","desc":"都市上层雕像厅，附近通往露拉的图章与先祖遗产。"},{"id":"LQUNDER_MAIN","name":"地基","en":"Foundations","tier":1,"cx":325.0,"cy":558.0,"lower":false,"bbox":[214.9,506.8,513.4,598.4],"req":"发夹 / 闪避","desc":"都市下方低温冰层区域，连接竖井 S1/S2 与卡尔德隆 Boss 战。"},{"id":"LQRUINS_MAIN","name":"居所","en":"Dwellings","tier":2,"cx":588.0,"cy":470.0,"lower":false,"bbox":[526.7,446.6,655.3,558.9],"req":"发夹 / 滑翔翼","desc":"连接都市与断脊之间的遗迹区，藏有非完美聚焦与强敌路径。"},{"id":"GABOU_MAIN","name":"安港","en":"Haven","tier":1,"cx":838.0,"cy":488.0,"lower":false,"bbox":[770.7,427.7,979.6,525.5],"req":"闪避","desc":"断脊东侧绿意盎然的生态区，通往钟塔、苍穹林冠与步道。"},{"id":"GABOU_BELLTOWER","name":"钟塔","en":"Bell Tower","tier":2,"cx":863.4,"cy":392.1,"lower":false,"bbox":[853.6,342.6,873.6,523.9],"req":"闪避 / 滑翔翼","desc":"安港中央垂直塔楼，含大厅、车站、钟摆全景与顶层天钟，可取得滑翔翼与通行证。"},{"id":"GAROOT_MAIN","name":"野性林下","en":"Feral Undergrowth","tier":1,"cx":885.0,"cy":556.0,"lower":false,"bbox":[871.8,560.3,871.8,560.3],"req":"发夹 / 闪避","desc":"安港下方藤蔓根须区，盘踞弗罗拉、乌鸦，击败乌鸦可解锁收割者。"},{"id":"GAROOF_MAIN","name":"苍穹林冠","en":"Canopy","tier":1,"cx":995.0,"cy":355.0,"lower":false,"bbox":[942.4,314.8,1031.5,402.6],"req":"滑翔翼 / 踏水步","desc":"安港上方树冠与瀑布区；后期借踏水步沿最右侧浊水瀑布攀登前往典阁。"},{"id":"GAVIN_MAIN","name":"步道","en":"Promenade","tier":1,"cx":1110.0,"cy":452.0,"lower":false,"bbox":[1008.9,360.2,1205.0,514.6],"req":"闪避 / 收割者","desc":"容器号东侧长廊与塔楼区，连接海琳博士雇佣记录与储藏库穿梭机入口。"},{"id":"TOWER","name":"天界湾","en":"Celestial Bay","tier":1,"cx":770.0,"cy":222.0,"lower":false,"bbox":[646.8,97.1,827.3,330.2],"req":"滑翔翼 / 神行步","desc":"地图最上方可选高空区域，可从断脊上方左侧门壁攀滑翔进入，含太阳帆与不成双的鞋。"},{"id":"LIBRARY","name":"典阁","en":"The Library","tier":1,"cx":1082.0,"cy":248.0,"lower":false,"bbox":[1069.5,231.9,1085.6,267.6],"req":"踏水步","desc":"真结局路线终点区域；乘电梯至 L-2 整备，L-3 挑战希伊达成真结局。"},{"id":"OBSERVATORY","name":"观象台","en":"Observatory","tier":2,"cx":963.9,"cy":197.1,"lower":false,"bbox":[950.9,183.3,971.5,218.6],"req":"滑翔翼","desc":"位于典阁与天界湾之间的高空观测区域。"},{"id":"SECURITY_MAIN","name":"<数据删除>","en":"<redacted>","tier":1,"cx":620.0,"cy":598.0,"lower":false,"bbox":[119.6,549.7,1230.2,598.7],"req":"滑翔翼 / 雇佣记录","desc":"横向贯穿空间站中层的安保禁区，收集 6 个序列号片段开启制造商区。"},{"id":"HALYNROOM","name":"实验室","en":"Lab","tier":1,"cx":470.0,"cy":822.0,"lower":true,"bbox":[194.7,766.8,1299.1,881.1],"req":"弹弓 / 切断的指尖","desc":"空间站下层海琳博士研究区，包含转轮（0°/120°/240°）与海琳博士 Boss 战。"},{"id":"TUBE_MAIN","name":"储藏库","en":"Vaults","tier":1,"cx":676.0,"cy":786.0,"lower":true,"bbox":[609.3,765.1,773.5,837.9],"req":"雇佣记录 / 弹弓","desc":"下层中央管道与水泵区；击败黛比可救出梅尔，并可在东侧通道进入坩埚。"},{"id":"CUVE_MAIN","name":"坩埚","en":"The Crucible","tier":1,"cx":1045.0,"cy":772.0,"lower":true,"bbox":[942.3,759.7,1094.0,812.2],"req":"转轮 240° / 神行步","desc":"通过实验室修复转轮并调至 240° 后从储藏库穿梭机降落进入。完成双试炼与两份报告取得踏水步。"},{"id":"SANCTUARY","name":"阿谀者圣所","en":"Sanctuary of the Sycophant","tier":2,"cx":814.5,"cy":852.7,"lower":true,"bbox":[777.4,842.0,855.6,874.2],"req":"弹弓","desc":"下层连接储藏库与深渊的隐蔽圣所区域。"},{"id":"PEARLPIT_MAIN","name":"深渊","en":"The Pit","tier":1,"cx":1125.0,"cy":882.0,"lower":true,"bbox":[966.8,849.9,1175.7,919.6],"req":"6 序列号 + 缺陷核心","desc":"空间站最底部终极隐藏区。需集齐 6 个序列号片段击败弗拉德，并装备缺陷核心开门进入。"}],"landmarks":[{"id":"lm_97o3nvaqolooxad","name":"枢纽（断脊）","kind":"hub","x":730.1,"y":543.8,"lower":false,"zone":"HUB","route":"断脊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_wp742sale2xvtqt","name":"梅尔的商店","kind":"shop","x":673.0,"y":533.0,"lower":false,"zone":"HUB","route":"从这里和她对话后开启"},{"id":"lm_grx7c34hw7ul1xq","name":"市政厅","kind":"hub","x":304.1,"y":445.6,"lower":false,"zone":"LQCITY_MAIN","route":"都市的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_j9zua2brpnccnfn","name":"枢纽（穹）","kind":"hub","x":1036.6,"y":361.6,"lower":false,"zone":"GAROOF_MAIN","route":"苍穹林冠的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_xz6j7lmovty5xso","name":"枢纽（居所）","kind":"hub","x":542.8,"y":432.3,"lower":false,"zone":"LQRUINS_MAIN","route":"居所的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_eoy1dw26u4p5s4p","name":"枢纽（实验室）","kind":"hub","x":246.3,"y":814.2,"lower":true,"zone":"HALYNROOM","route":"实验室的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_rrlibm7d90nd8vn","name":"储藏库穿梭机","kind":"hub","x":239.4,"y":598.7,"lower":false,"zone":"SECURITY_MAIN","route":"<数据删除>的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_r21r4lk7ef2jghd","name":"枢纽（坩埚）","kind":"hub","x":1056.4,"y":781.5,"lower":true,"zone":"CUVE_MAIN","route":"坩埚的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_1s2ybei3ed96fbj","name":"枢纽（深渊）","kind":"hub","x":1061.9,"y":873.4,"lower":true,"zone":"PEARLPIT_MAIN","route":"深渊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_u3ckm0b6xdpxxky","name":"枢纽（典阁）","kind":"hub","x":1080.8,"y":288.1,"lower":false,"zone":"HUB","route":"断脊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_4jdgqrki4nyy7dh","name":"步道入口","kind":"hub","x":1047.3,"y":505.6,"lower":false,"zone":"GAVIN_MAIN","route":"监察者：被撕裂的监察者（步道入口）"},{"id":"lm_d7xspwl22fk85k7","name":"枢纽（钟塔）","kind":"hub","x":862.7,"y":444.4,"lower":false,"zone":"GABOU_BELLTOWER","route":"监察者：被撕裂的监察者（钟塔）"},{"id":"lm_055aq28n672nre7","name":"城市大门","kind":"hub","x":356.7,"y":482.0,"lower":false,"zone":"LQCITY_MAIN","route":"都市的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_nc5ae1gbaw1tmg6","name":"<数据删除>","kind":"hub","x":1230.5,"y":563.8,"lower":false,"zone":"HUB","route":"断脊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_6y3x9yuuv5diz1a","name":"天空舱","kind":"hub","x":727.8,"y":297.1,"lower":false,"zone":"TOWER","route":"天界湾的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_3k2f4syjgt44ffu","name":"血之圣所","kind":"hub","x":164.4,"y":472.6,"lower":false,"zone":"LQCITY_LIHO","route":"血之圣所的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_c5oydu8ko6gmpoq","name":"步道塔楼","kind":"hub","x":1161.2,"y":446.7,"lower":false,"zone":"GAVIN_MAIN","route":"步道的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_g73816loqsq50r0","name":"储藏库","kind":"hub","x":623.0,"y":791.9,"lower":true,"zone":"TUBE_MAIN","route":"储藏库的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"}],"items":[{"id":"ab_hairpin","cat":"ability","name":"发夹","en":"Hairpin","aliases":"钩索 抓钩","zone":"SECURITY_MAIN","onMap":true,"x":624.1,"y":573.6,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（断脊）。击败伊吉斯后与萨姆斯克对话解锁。用于连接绿色能量锚点，是全图机动核心。"},{"id":"ab_flowing","cat":"ability","name":"踏水步","en":"Flowing Steps","aliases":"流云步 踏水","zone":"CUVE_MAIN","onMap":true,"x":1063.1,"y":751.5,"lower":true,"source":"地图探索","req":"修复转轮调至 240° 并完成坩埚双试炼","route":"最近枢纽：枢纽（坩埚）。收集「坩埚」报告：提纯催化剂状态和「坩埚」报告：结晶过程返回和智对话。收集两份「坩埚」报告交予智后解锁。可攀爬浊水与浊水瀑布，是前往典阁达成真结局的必备能力。"},{"id":"ab_dodge","cat":"ability","name":"闪避","en":"Dodge","aliases":"冲刺 格挡","zone":"HUB","onMap":true,"x":747.1,"y":497.7,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（断脊）。精准闪避/偏转攻击，空中闪避可辅助重置节奏。"},{"id":"ab_harvester","cat":"ability","name":"收割者","en":"Harvester","aliases":"远程 能量球","zone":"HUB","onMap":true,"x":764.9,"y":521.6,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（断脊）。击败 BOSS 乌鸦，自动化死神获得。击败乌鸦后获得，可发射能量球远程打击并配合空战回能。"},{"id":"ab_sail","cat":"ability","name":"滑翔翼","en":"Sail","aliases":"滑翔","zone":"GABOU_BELLTOWER","onMap":true,"x":856.1,"y":352.2,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（钟塔）。展开滑翔翼跨越巨大峡谷与上升气流，消耗能量。"},{"id":"ab_slingshot","cat":"ability","name":"弹弓","en":"Slingshot","aliases":"弹射","zone":"TUBE_MAIN","onMap":true,"x":629.9,"y":783.6,"lower":true,"source":"地图探索","req":"流程推进","route":"最近枢纽：储藏库。高速弹射突破管道与机关，在储藏库推进流程后获得。"},{"id":"ab_striders","cat":"ability","name":"神行步","en":"Striders","aliases":"蜘蛛步 爬墙","zone":"LQCITY_MAIN","onMap":true,"x":508.6,"y":516.2,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（居所）。蛛行攀附墙壁与天花板，可顶抗强风、开启藏身处与上层通道。"},{"id":"mod_self_awareness","cat":"mod","name":"自我意识","en":"Self-Awareness","aliases":"Self-Awareness 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"开局自带","req":"开局自带","route":"开局默认已装备，卸下可腾出 5 格空间。","cost":5,"effect":"在 HUD 界面显示秘奥的状态栏（生命与能量）。","matrixRow":0,"matrixCol":0},{"id":"mod_analyser","cat":"mod","name":"分析仪","en":"Analyser","aliases":"Analyser 元件 5格","zone":"HUB","onMap":true,"x":652.8,"y":499.4,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。在断脊附近救出被困的弧度（Rad）后获得。","cost":5,"effect":"显示敌人与 NPC 的剩余生命值。","matrixRow":0,"matrixCol":1},{"id":"mod_reduced_latency","cat":"mod","name":"延迟削减","en":"Reduced Latency","aliases":"Reduced Latency 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出 1 名梅尔回收机「正弦（SIN）」后在梅尔商店购买。","cost":5,"effect":"受击后的硬直恢复速度加快。","matrixRow":0,"matrixCol":2},{"id":"mod_pain_conversion","cat":"mod","name":"痛觉转化","en":"Pain Conversion","aliases":"Pain Conversion 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出 2 名梅尔回收机（通常含余弦）后在梅尔商店购买。","cost":5,"effect":"受到伤害时自动回复部分能量。","matrixRow":0,"matrixCol":3},{"id":"mod_maintenance_hack","cat":"mod","name":"维护捷径","en":"Maintenance Hack","aliases":"Maintenance Hack 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"梅尔商店初始库存购买。","cost":10,"effect":"在母贝池免费修复防护涂层（无需消耗母贝）。","matrixRow":0,"matrixCol":4},{"id":"mod_effective_dismantlement","cat":"mod","name":"高效拆解","en":"Effective Dismantlement","aliases":"Effective Dismantlement 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"梅尔商店初始库存购买。","cost":10,"effect":"敌人被击败后掉落的母贝液滴显著增加。","matrixRow":0,"matrixCol":5},{"id":"mod_portable_crystalliser","cat":"mod","name":"便携结晶器","en":"Portable Crystalliser","aliases":"Portable Crystalliser 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出「正切（TAN）」解锁后期商店库存后购买。","cost":10,"effect":"将敌人掉落的部分液态母贝直接转为结晶化母贝。","matrixRow":0,"matrixCol":6},{"id":"mod_defragmentation","cat":"mod","name":"碎片整理","en":"Defragmentation","aliases":"Defragmentation 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出「余弦（COS）」后在梅尔商店购买。","cost":10,"effect":"受击时在原地生成一枚能量碎片。","matrixRow":0,"matrixCol":7},{"id":"mod_the_heart_s_favourite","cat":"mod","name":"心之所爱","en":"The Heart's Favourite","aliases":"The Heart's Favourite 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出「正切（TAN）」后在梅尔商店购买。","cost":10,"effect":"双脚站在地面时能量回复速度加快。","matrixRow":1,"matrixCol":0},{"id":"mod_protective_overlay","cat":"mod","name":"防护涂层","en":"Protective Overlay","aliases":"Protective Overlay 元件 20格","zone":"LQRUINS_MAIN","onMap":true,"x":609.2,"y":508.9,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（居所）。强制战斗胜利后获得。断脊西南侧强制战斗房间胜利后开启容器获取。","cost":20,"effect":"额外提供一层防护涂层（等效多承受一次伤害）。","matrixRow":1,"matrixCol":1},{"id":"mod_enhanced_dodge","cat":"mod","name":"增强式闪避","en":"Enhanced Dodge","aliases":"Enhanced Dodge 元件 20格","zone":"LQUNDER_MAIN","onMap":true,"x":367.5,"y":532.0,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：城市大门。击败波尔特门（223 号试验品）后的容器中获取。","cost":20,"effect":"放宽闪避判定窗口（更宽容的无敌帧）。","matrixRow":1,"matrixCol":2},{"id":"mod_energy_leecher","cat":"mod","name":"能量榨取","en":"Energy Leecher","aliases":"Energy Leecher 元件 20格","zone":"GABOU_BELLTOWER","onMap":true,"x":876.4,"y":462.8,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。需要神行步。安港钟塔枢纽东南侧突岩（需神行步）。","cost":20,"effect":"攻击敌人时回复的能量大幅提升。","matrixRow":1,"matrixCol":3},{"id":"mod_kinetic_thrust","cat":"mod","name":"动能猛推","en":"Kinetic Thrust","aliases":"Kinetic Thrust 元件 20格","zone":"HUB","onMap":true,"x":519.9,"y":516.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（居所）。居所区靠近熔炉残骸的小型岔路内。","cost":20,"effect":"连击的最后一段攻击伤害提升。","matrixRow":1,"matrixCol":4},{"id":"mod_high_risk_voucher","cat":"mod","name":"高危凭证","en":"High-Risk Voucher","aliases":"High-Risk Voucher 元件 20格","zone":"HALYNROOM","onMap":true,"x":558.7,"y":782.3,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。储藏库枢纽西北侧母贝池与锯片挑战附近。","cost":20,"effect":"允许在母贝池购买额外一层不可叠加的防护涂层。","matrixRow":1,"matrixCol":5},{"id":"mod_makeshift_recovery","cat":"mod","name":"临时恢复","en":"Makeshift Recovery","aliases":"Makeshift Recovery 元件 20格","zone":"GABOU_MAIN","onMap":true,"x":814.8,"y":427.5,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。需要神行步。钟塔枢纽左侧攀岩洞穴（需神行步）。","cost":20,"effect":"快速击败刚攻击过自己的敌人可恢复 1 层额外涂层。","matrixRow":1,"matrixCol":6},{"id":"mod_counter_measures","cat":"mod","name":"应对措施","en":"Counter Measures","aliases":"Counter Measures 元件 20格","zone":"LQCITY_MAIN","onMap":true,"x":225.2,"y":464.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。都市市政厅枢纽西北侧紫墙后的跳跳乐奖励。","cost":20,"effect":"成功闪避攻击时为敌人附加「标记」状态。","matrixRow":1,"matrixCol":7},{"id":"mod_high_voltage_discharge","cat":"mod","name":"高压放电","en":"High-Voltage Discharge","aliases":"High-Voltage Discharge 元件 20格","zone":"HALYNROOM","onMap":true,"x":588.5,"y":861.3,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。储藏库枢纽西南侧管道与浊水泵挑战区域。","cost":20,"effect":"短暂延迟后，下一次攻击自动击晕目标。","matrixRow":2,"matrixCol":0},{"id":"mod_the_hand_s_greed","cat":"mod","name":"「手」之贪欲","en":"The Hand's Greed","aliases":"The Hand's Greed 元件 20格","zone":"GABOU_MAIN","onMap":true,"x":796.8,"y":510.5,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（断脊）。需要收割者。乌鸦房间右侧容器（需收割者）。","cost":20,"effect":"每损失一层防护涂层，伤害便得到提升。","matrixRow":2,"matrixCol":1},{"id":"mod_wild_cat","cat":"mod","name":"野猫","en":"Wild Cat","aliases":"Wild Cat 元件 20格","zone":"HUB","onMap":true,"x":795.8,"y":413.2,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（钟塔）。钟塔升降梯左侧洞穴内。","cost":20,"effect":"使用发夹钩索后的下一次攻击变为重击。","matrixRow":2,"matrixCol":2},{"id":"mod_perfect_state","cat":"mod","name":"完美状态","en":"Perfect State","aliases":"Perfect State 元件 20格","zone":"HUB","onMap":true,"x":911.2,"y":412.0,"lower":false,"source":"条件奖励","req":"无（初始中枢）","route":"最近枢纽：枢纽（钟塔）。需要交给泽拉托 10000 个母贝兑换。在安港钟塔东北侧向泽拉托（Xelato）上交 10,000 母贝兑换。","cost":20,"effect":"满防护涂层时攻击伤害大幅提高。","matrixRow":2,"matrixCol":3},{"id":"mod_foolish_ideal","cat":"mod","name":"愚蠢理想","en":"Foolish Ideal","aliases":"Foolish Ideal 元件 20格","zone":"LQCITY_MAIN","onMap":true,"x":305.7,"y":465.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。都市市政厅枢纽南侧房间内。","cost":20,"effect":"能量未满时提高造成的伤害。","matrixRow":2,"matrixCol":4},{"id":"mod_defense_mechanism","cat":"mod","name":"防御机制","en":"Defense Mechanism","aliases":"Defense Mechanism 元件 20格","zone":"GAROOT_MAIN","onMap":true,"x":893.5,"y":552.8,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：枢纽（钟塔）。野性林下蝎子上方台地，连打三朵花跳过去。","cost":20,"effect":"受到伤害时在秘奥周围触发范围爆炸。","matrixRow":2,"matrixCol":5},{"id":"mod_black_widow","cat":"mod","name":"黑寡妇","en":"Black Widow","aliases":"Black Widow 元件 20格","zone":"LQCITY_MAIN","onMap":true,"x":358.7,"y":330.8,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。击败索尔和维恩后从奖励容器获取。","cost":20,"effect":"使用神行步爬墙期间伤害临时提升。","matrixRow":2,"matrixCol":6},{"id":"mod_bird_of_prey","cat":"mod","name":"猛禽","en":"Bird of Prey","aliases":"Bird of Prey 元件 20格","zone":"GABOU_MAIN","onMap":true,"x":972.7,"y":517.3,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：步道入口。完成西莉亚的任务之后获得。完成步道西莉亚任务后在安港—步道入口附近获取。","cost":20,"effect":"使用滑翔翼期间伤害临时提升。","matrixRow":2,"matrixCol":7},{"id":"mod_afterimage","cat":"mod","name":"残影","en":"Afterimage","aliases":"Afterimage 元件 30格","zone":"SECURITY_MAIN","onMap":true,"x":231.1,"y":577.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：储藏库穿梭机。都市下方冰区/安保禁区边缘岔路尽头。","cost":30,"effect":"使用发夹时生成吸引仇恨并延迟爆炸的分身。","matrixRow":3,"matrixCol":0},{"id":"mod_splintering_dodge","cat":"mod","name":"碎裂闪避","en":"Splintering Dodge","aliases":"Splintering Dodge 元件 30格","zone":"HALYNROOM","onMap":true,"x":535.4,"y":766.8,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。需要从右边的果冻门过来，下面那条路上不来。储藏库右侧果冻门后的锯片跳跳乐通道。","cost":30,"effect":"闪避攻击时生成一枚能量碎片。","matrixRow":3,"matrixCol":1},{"id":"mod_alexander_s_fate","cat":"mod","name":"亚历山大的命运","en":"Alexander's Fate","aliases":"Alexander's Fate 元件 30格","zone":"GAVIN_MAIN","onMap":true,"x":1040.6,"y":361.5,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：枢纽（穹）。苍穹林冠枢纽旁直接拾取。","cost":30,"effect":"死亡时不再掉落身上携带的液态母贝。","matrixRow":3,"matrixCol":2},{"id":"mod_nacre_overload","cat":"mod","name":"母贝过载","en":"Nacre Overload","aliases":"Nacre Overload 元件 30格","zone":"LQCITY_MAIN","onMap":true,"x":229.0,"y":502.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。需要踏水步。需踏水步；穿过历史大厅下方风场与浊水瀑布。","cost":30,"effect":"伤害随携带母贝数量提升（攻击消耗，击杀返还）。","matrixRow":3,"matrixCol":3},{"id":"mod_sunsail","cat":"mod","name":"太阳帆","en":"Sunsail","aliases":"Sunsail 元件 30格","zone":"TOWER","onMap":true,"x":826.4,"y":285.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：天空舱。天界湾枢纽东侧高处平台。","cost":30,"effect":"滑翔翼飞行更快，但能量消耗增加。","matrixRow":3,"matrixCol":4},{"id":"mod_glitch_trail","cat":"mod","name":"故障尾迹","en":"Glitch Trail","aliases":"Glitch Trail 元件 30格","zone":"GABOU_MAIN","onMap":true,"x":934.7,"y":483.8,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。钩小怪可以跳过来。安港树叶平台房间，钩小怪跳过来获取。","cost":30,"effect":"对目标使用发夹后留下持续造成伤害的轨迹。","matrixRow":3,"matrixCol":5},{"id":"mod_extra_coating_processor","cat":"mod","name":"附加镀层处理器","en":"Extra-Coating Processor","aliases":"Extra-Coating Processor 元件 30格","zone":"HALYNROOM","onMap":true,"x":518.9,"y":847.2,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。需要从右边打开水泵放水再过来。储藏库水泵路线，从右侧开泵放水后进入。","cost":30,"effect":"每击败 3 名敌人获得 1 层额外（不可叠加）涂层。","matrixRow":4,"matrixCol":0},{"id":"mod_asma_s_will","cat":"mod","name":"阿丝玛的意志","en":"Asma's Will","aliases":"Asma's Will 元件 30格","zone":"GABOU_MAIN","onMap":true,"x":780.8,"y":523.0,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（断脊）。需要神行步。乌鸦房间下方阿丝玛与克丽亚藏身处（需神行步）。","cost":30,"effect":"普通敌人不会主动攻击，直到你先出手。","matrixRow":4,"matrixCol":1},{"id":"mod_firefly","cat":"mod","name":"萤火虫","en":"Firefly","aliases":"Firefly 元件 40格","zone":"GABOU_BELLTOWER","onMap":true,"x":882.2,"y":365.4,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。从钟塔进入苍穹林冠入口，下至塔壁侧平台。","cost":40,"effect":"使用滑翔翼时在周身产生持续伤害的静电风暴。","matrixRow":4,"matrixCol":2},{"id":"mod_sharpened_hairpin","cat":"mod","name":"尖锐发夹","en":"Sharpened Hairpin","aliases":"Sharpened Hairpin 元件 40格","zone":"LQCITY_MAIN","onMap":true,"x":259.1,"y":466.0,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。历史大厅上层平台，需老式钥匙开门后钩索抵达。","cost":40,"effect":"使用发夹钩索期间可按攻击键斩击敌人。","matrixRow":4,"matrixCol":3},{"id":"mod_gratitude","cat":"mod","name":"感恩","en":"Gratitude","aliases":"Gratitude 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在储藏库击败黛比救回梅尔后，回商店仅需 1 母贝购买。","cost":40,"effect":"站在地面短暂停留即可恢复 1 层额外防护涂层。","matrixRow":4,"matrixCol":4},{"id":"mod_imperfect_focus","cat":"mod","name":"非完美聚焦","en":"Imperfect Focus","aliases":"Imperfect Focus 元件 负费扩容","zone":"SECURITY_MAIN","onMap":true,"x":480.7,"y":565.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（居所）。居所冰炮后方通道，利用闪避重置跳跃穿过寒风。","cost":-5,"effect":"扩容 +5 格，但缩短闪避判定宽容窗口。","matrixRow":5,"matrixCol":0},{"id":"mod_resources_shortage","cat":"mod","name":"资源短缺","en":"Resources Shortage","aliases":"Resources Shortage 元件 负费扩容","zone":"GABOU_MAIN","onMap":true,"x":826.2,"y":497.9,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。站在树叶上按方向键下加跳跃穿过树叶。安港鸟舍树叶平台下方，站树叶按「下+跳」穿过。","cost":-5,"effect":"扩容 +5 格，但敌人掉落的母贝液滴减少。","matrixRow":5,"matrixCol":1},{"id":"mod_nacre_drought","cat":"mod","name":"母贝短缺","en":"Nacre Drought","aliases":"Nacre Drought 元件 负费扩容","zone":"GABOU_BELLTOWER","onMap":true,"x":862.0,"y":466.9,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。钟塔枢纽下方结晶路径机器人残骸处。","cost":-15,"effect":"扩容 +15 格，但母贝池将处于干涸状态。","matrixRow":5,"matrixCol":2},{"id":"mod_thinner_frame","cat":"mod","name":"轻薄机身","en":"Thinner Frame","aliases":"Thinner Frame 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出 1 名梅尔回收机「正弦（SIN）」后在梅尔商店购买。","cost":-15,"effect":"扩容 +15 格，但永久减少 1 层防护涂层上限。","matrixRow":5,"matrixCol":3},{"id":"mod_split_process","cat":"mod","name":"拆分处理","en":"Split Process","aliases":"Split Process 元件 负费扩容","zone":"HUB","onMap":true,"x":1076.7,"y":564.4,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：步道入口。实验室成为海琳博士助手位置左侧。","cost":-15,"effect":"扩容 +15 格，但能量回复速度变慢。","matrixRow":5,"matrixCol":4},{"id":"mod_oath_to_ember","cat":"mod","name":"于烬誓言","en":"Oath to Ember","aliases":"Oath to Ember 元件 负费扩容","zone":"HALYNROOM","onMap":true,"x":291.3,"y":764.4,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：枢纽（实验室）。实验室枢纽西北浊水蓄水池挑战，用能量碎片破紫墙。","cost":-25,"effect":"扩容 +25 格，但战斗中受到的伤害翻倍。","matrixRow":5,"matrixCol":5},{"id":"mod_defective_core","cat":"mod","name":"缺陷核心","en":"Defective Core","aliases":"Defective Core 元件 负费扩容","zone":"HUB","onMap":true,"x":710.7,"y":452.0,"lower":false,"source":"条件奖励","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。收集全部 12 根蜡烛获得。将全部 12 根蜡烛献给断脊上方的眸之碎片（阿丝玛）。","cost":-35,"effect":"扩容 +35 格，但完全禁用防护涂层。开启深渊大门必备。","matrixRow":5,"matrixCol":6},{"id":"ext_map_1","cat":"mod_ext","name":"调整元件扩展 #1（<数据删除>）","en":"Mod Extension #1","aliases":"扩展 扩容 矩阵","zone":"SECURITY_MAIN","onMap":true,"x":325.0,"y":566.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。从下层打碎冰墙跟着风场到上层左边"},{"id":"ext_map_2","cat":"mod_ext","name":"调整元件扩展 #2（步道）","en":"Mod Extension #2","aliases":"扩展 扩容 矩阵","zone":"GAVIN_MAIN","onMap":true,"x":1117.0,"y":376.1,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「枢纽（穹）」出发探索步道对应房间获取。"},{"id":"ext_shop_1","cat":"mod_ext","name":"调整元件扩展 #3（梅尔初始库存）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店初始库存购买（+10 格）。"},{"id":"ext_shop_2","cat":"mod_ext","name":"调整元件扩展 #4（梅尔初始库存）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店初始库存购买（+10 格）。"},{"id":"ext_shop_3","cat":"mod_ext","name":"调整元件扩展 #5（救出正弦后）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在地基救出回收机「正弦（SIN）」后在梅尔商店购买（+10 格）。"},{"id":"ext_shop_4","cat":"mod_ext","name":"调整元件扩展 #6（救出正切后）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在都市救出回收机「正切（TAN）」后在梅尔商店购买（+10 格）。"},{"id":"ext_shop_5","cat":"mod_ext","name":"调整元件扩展 #7（救出正切后）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在都市救出回收机「正切（TAN）」后在梅尔商店购买（+10 格）。"},{"id":"key_b9jlx3c9kkscusy","cat":"key","name":"筒仓门禁卡","en":"Silo Access Badge","aliases":"筒仓 梅尔商店上方","zone":"HUB","onMap":true,"x":672.8,"y":524.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。需要发夹"},{"id":"key_un1urgxpq0xltea","cat":"key","name":"钟塔访客通行证 #1（都市）","en":"Bell Tower Visitor Pass #1","aliases":"钟楼访客通行证 都市","zone":"LQCITY_MAIN","onMap":true,"x":254.6,"y":446.5,"lower":false,"source":"地图探索","req":"发夹","route":"从「市政厅」出发探索都市对应房间获取。"},{"id":"key_kywkse0c1uz07nu","cat":"key","name":"友好的邀请","en":"Friendly Invitation","aliases":"朋友 邀请函","zone":"GAVIN_MAIN","onMap":true,"x":1147.5,"y":428.1,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"key_27tcau12qpteap3","cat":"key","name":"切断的指尖","en":"Severed Fingertip","aliases":"断指 转轮","zone":"HALYNROOM","onMap":true,"x":616.0,"y":878.2,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。用来修复转轮，从隐藏通道跳下来到此处"},{"id":"key_uthe4xyfpdutp6k","cat":"key","name":"「坩埚」报告：提纯催化剂状态","en":"Crucible Report: Catalyst","aliases":"坩埚报告 1","zone":"CUVE_MAIN","onMap":true,"x":985.2,"y":758.9,"lower":true,"source":"地图探索","req":"转轮 240° / 神行步","route":"从「枢纽（坩埚）」出发探索坩埚对应房间获取。"},{"id":"key_qqbm6te3b73bxrp","cat":"key","name":"「坩埚」报告：结晶过程","en":"Crucible Report: Crystallization","aliases":"坩埚报告 2","zone":"CUVE_MAIN","onMap":true,"x":1169.1,"y":764.6,"lower":true,"source":"地图探索","req":"转轮 240° / 神行步","route":"从「枢纽（坩埚）」出发探索坩埚对应房间获取。"},{"id":"key_v9ohsrjvli2pq9w","cat":"key","name":"露拉的图章","en":"Lura's Seal","aliases":"露拉 印章 调谐室","zone":"LQCITY_MAIN","onMap":true,"x":394.1,"y":293.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。用于开启调谐室"},{"id":"key_j82tymu88si0j0l","cat":"key","name":"鸟舍通行卡","en":"Aviaries Passepartout","aliases":"鸟舍 弗罗拉","zone":"SECURITY_MAIN","onMap":true,"x":903.2,"y":579.1,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"从「枢纽（钟塔）」出发探索<数据删除>对应房间获取。"},{"id":"key_1y7ufzurg4g98fx","cat":"key","name":"「脊」艾冷的碎片","en":"Fragment of the Spine","aliases":"艾冷 碎片","zone":"PEARLPIT_MAIN","onMap":true,"x":1128.4,"y":893.1,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"key_jxbxilrzfwjs1td","cat":"key","name":"钟塔访客通行证 #2（安港瀑布后）","en":"Bell Tower Visitor Pass #2","aliases":"钟楼访客通行证 安港 瀑布 神行","zone":"GABOU_MAIN","onMap":true,"x":826.5,"y":463.0,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。需要从右边修复锚点，再从这边钩锁进去"},{"id":"key_gm6cpmawaie2pzz","cat":"key","name":"老式钥匙","en":"Old-Fashioned Key","aliases":"卡尔德隆 历史大厅","zone":"LQCITY_MAIN","onMap":true,"x":238.0,"y":483.8,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。打完 BOSS 右边小房间的冰面上"},{"id":"key_tovwte0fxlnshx5","cat":"key","name":"海琳博士的雇佣记录","en":"Dr. Halyn's Employment Ledger","aliases":"海琳 钥匙 雇佣","zone":"SECURITY_MAIN","onMap":true,"x":1086.1,"y":568.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：步道入口。同意一系列条款之后成为海琳博士的助手"},{"id":"curio_cj8bp55ckcm75rn","cat":"curio","name":"金属古董（成对吊坠）","en":"Dual Pendant","aliases":"古董 金属 吊坠","zone":"HUB","onMap":true,"x":713.1,"y":468.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。注意背景黑板上的提示。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_wkmgl9hrwjhkfam","cat":"curio","name":"完好无损的古董（完好无损的日记）","en":"Pristine Journal","aliases":"古董 日记","zone":"LQCITY_MAIN","onMap":true,"x":308.8,"y":495.4,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：城市大门。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_7n3y2escqznu2c5","cat":"curio","name":"神秘古董（标准规格生化样品）","en":"Biochemical Sample","aliases":"古董 生化 神秘","zone":"GAROOT_MAIN","onMap":true,"x":876.8,"y":541.1,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：枢纽（钟塔）。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_p8x8e7sscuhyekc","cat":"curio","name":"毛绒古董（战斗训练练习靶）","en":"Training Target","aliases":"古董 毛绒 练习靶","zone":"HUB","onMap":true,"x":681.2,"y":468.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。从结晶化母贝继续向右上爬天花板。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_45sdtwwf2r0bmmq","cat":"curio","name":"不成双的鞋（奇异古董）","en":"Orphaned Shoe","aliases":"古董 鞋 天界湾","zone":"TOWER","onMap":true,"x":1002.6,"y":261.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：枢纽（典阁）。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_dxcr4dwibi8xbtp","cat":"curio","name":"令人不安的古董（微型「珠」）","en":"Miniature Pearls","aliases":"古董 珠 微型","zone":"LQCITY_MAIN","onMap":true,"x":372.0,"y":469.1,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：城市大门。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_hd4jpllksfz3kkq","cat":"curio","name":"陈旧古董（地球遗物）","en":"Earthen Relic","aliases":"古老古董 陶土遗物 地球遗物 古董","zone":"LQCITY_MAIN","onMap":true,"x":427.7,"y":443.4,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：城市大门。从文件都是我们的错位置向右飘浮，路上有两个横杆可以降落回复能量，一路来到房间最右边尽头。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"candle_1","cat":"candle","name":"蜡烛 #1（安港）","en":"Candle #1","aliases":"蜡烛 缺陷核心 安港","zone":"GABOU_MAIN","onMap":true,"x":923.4,"y":437.5,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。需要神行步。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_2","cat":"candle","name":"蜡烛 #2（安港）","en":"Candle #2","aliases":"蜡烛 缺陷核心 安港","zone":"GABOU_MAIN","onMap":true,"x":791.6,"y":445.6,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_3","cat":"candle","name":"蜡烛 #3（都市）","en":"Candle #3","aliases":"蜡烛 缺陷核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":241.1,"y":457.5,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。从室外的冰墙使用神行步爬过来。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_4","cat":"candle","name":"蜡烛 #4（钟塔）","en":"Candle #4","aliases":"蜡烛 缺陷核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":894.4,"y":486.0,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。强制战斗胜利后获得。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_5","cat":"candle","name":"蜡烛 #5（钟塔）","en":"Candle #5","aliases":"蜡烛 缺陷核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":857.8,"y":488.0,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。需要神行步。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_6","cat":"candle","name":"蜡烛 #6（都市）","en":"Candle #6","aliases":"蜡烛 缺陷核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":296.1,"y":495.8,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。和埃尔辛对话后获得。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_7","cat":"candle","name":"蜡烛 #7（地基）","en":"Candle #7","aliases":"蜡烛 缺陷核心 地基","zone":"LQUNDER_MAIN","onMap":true,"x":348.5,"y":531.8,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：城市大门。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_8","cat":"candle","name":"蜡烛 #8（断脊）","en":"Candle #8","aliases":"蜡烛 缺陷核心 断脊","zone":"HUB","onMap":true,"x":1277.0,"y":561.9,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：<数据删除>。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_9","cat":"candle","name":"蜡烛 #9（<数据删除>）","en":"Candle #9","aliases":"蜡烛 缺陷核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":313.5,"y":599.9,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：储藏库穿梭机。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_10","cat":"candle","name":"蜡烛 #10（阿谀者圣所）","en":"Candle #10","aliases":"蜡烛 缺陷核心 阿谀者圣所","zone":"SANCTUARY","onMap":true,"x":866.7,"y":851.8,"lower":true,"source":"地图探索","req":"弹弓","route":"最近枢纽：枢纽（深渊）。将出口调整到右下。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_11","cat":"candle","name":"蜡烛 #11（深渊）","en":"Candle #11","aliases":"蜡烛 缺陷核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1291.9,"y":864.8,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"最近枢纽：枢纽（深渊）。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_12","cat":"candle","name":"蜡烛 #12（实验室）","en":"Candle #12","aliases":"蜡烛 缺陷核心 实验室","zone":"HALYNROOM","onMap":true,"x":594.7,"y":872.3,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"serial_1","cat":"serial","name":"序列号片段 #1（<数据删除>）","en":"Fragmented Serial Number #1","aliases":"序列号 片段 制造商 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":148.0,"y":581.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：储藏库穿梭机。从跳跳乐图中的位置，进入下面的管道，到达通道尽头"},{"id":"serial_2","cat":"serial","name":"序列号片段 #2（<数据删除>）","en":"Fragmented Serial Number #2","aliases":"序列号 片段 制造商 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":1119.4,"y":614.0,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：<数据删除>。从图中位置跳下，向左走到尽头"},{"id":"serial_3","cat":"serial","name":"序列号片段 #3（<数据删除>）","en":"Fragmented Serial Number #3","aliases":"序列号 片段 制造商 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":1167.1,"y":612.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：<数据删除>。跟随货物一路跳到右下角"},{"id":"serial_4","cat":"serial","name":"序列号片段 #4（<数据删除>）","en":"Fragmented Serial Number #4","aliases":"序列号 片段 制造商 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":1219.7,"y":571.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"从「<数据删除>」出发探索<数据删除>对应房间获取。"},{"id":"serial_5","cat":"serial","name":"序列号片段 #5（待补坐标）","en":"Fragmented Serial Number","aliases":"序列号 片段 待补坐标 数据删除","zone":"SECURITY_MAIN","onMap":false,"x":null,"y":null,"lower":false,"source":"待补坐标","req":"滑翔翼 / 雇佣记录","route":"隐藏于<数据删除>激光路段下方左侧通风口内（依据英文 100% 攻略文字核对，待补精确地图坐标）。"},{"id":"serial_6","cat":"serial","name":"序列号片段 #6（待补坐标）","en":"Fragmented Serial Number","aliases":"序列号 片段 待补坐标 数据删除","zone":"SECURITY_MAIN","onMap":false,"x":null,"y":null,"lower":false,"source":"待补坐标","req":"滑翔翼 / 雇佣记录","route":"隐藏于<数据删除>红色管道附近小缝隙尽头（依据英文 100% 攻略文字核对，待补精确地图坐标）。"},{"id":"legacy_1","cat":"legacy","name":"先祖遗产（断脊）","en":"Forebear's Legacy #1","aliases":"遗产 攻击强化","zone":"HUB","onMap":true,"x":1012.6,"y":454.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「步道入口」出发探索断脊对应房间获取。"},{"id":"legacy_2","cat":"legacy","name":"格尔，「眸」之「守声者」","en":"Forebear's Legacy #2","aliases":"遗产 攻击强化","zone":"HUB","onMap":true,"x":729.9,"y":470.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。从右边笼子一路爬墙上来"},{"id":"legacy_3","cat":"legacy","name":"娜芙，「眸」之「守声者」","en":"Forebear's Legacy #3","aliases":"遗产 攻击强化","zone":"LQCITY_LIHO","onMap":true,"x":145.1,"y":455.2,"lower":false,"source":"地图探索","req":"神行步","route":"最近枢纽：血之圣所。击败安希尔和塔尔加之后获得"},{"id":"legacy_4","cat":"legacy","name":"伊赛，「眸」之「守声者」","en":"Forebear's Legacy #4","aliases":"遗产 攻击强化","zone":"HUB","onMap":true,"x":752.0,"y":465.0,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「枢纽（断脊）」出发探索断脊对应房间获取。"},{"id":"legacy_5","cat":"legacy","name":"阿露，「眸」之「守声者」","en":"Forebear's Legacy #5","aliases":"遗产 攻击强化","zone":"PEARLPIT_MAIN","onMap":true,"x":1173.4,"y":892.7,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"minion_tan","cat":"minion","name":"正切（TAN）","en":"TAN","aliases":"梅尔 回收机 TAN 正切","zone":"LQCITY_MAIN","onMap":true,"x":293.7,"y":446.9,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。需要神行步穿过风场，到对面关闭开关"},{"id":"minion_cos","cat":"minion","name":"余弦（COS）","en":"COS","aliases":"梅尔 回收机 COS 余弦","zone":"GABOU_MAIN","onMap":true,"x":908.3,"y":472.6,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。强制战斗结束对话"},{"id":"minion_sin","cat":"minion","name":"正弦（SIN）","en":"SIN","aliases":"梅尔 回收机 SIN 正弦","zone":"LQUNDER_MAIN","onMap":true,"x":247.2,"y":563.6,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：储藏库穿梭机。打碎冰块把它救出来"},{"id":"coating_map_1","cat":"coating","name":"镀层部件 #1（钟塔）","en":"Coating Component #1","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":855.9,"y":369.1,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。拿到滑翔翼从右边飘过来"},{"id":"coating_map_2","cat":"coating","name":"镀层部件 #2（都市）","en":"Coating Component #2","aliases":"镀层 护甲 部件 都市","zone":"LQCITY_MAIN","onMap":true,"x":233.9,"y":430.3,"lower":false,"source":"地图探索","req":"发夹","route":"从「市政厅」出发探索都市对应房间获取。"},{"id":"coating_map_3","cat":"coating","name":"镀层部件 #3（钟塔）","en":"Coating Component #3","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":882.4,"y":434.2,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"coating_map_4","cat":"coating","name":"镀层部件 #4（步道）","en":"Coating Component #4","aliases":"镀层 护甲 部件 步道","zone":"GAVIN_MAIN","onMap":true,"x":1206.9,"y":450.8,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"coating_map_5","cat":"coating","name":"镀层部件 #5（安港）","en":"Coating Component #5","aliases":"镀层 护甲 部件 安港","zone":"GABOU_MAIN","onMap":true,"x":1004.0,"y":485.0,"lower":false,"source":"地图探索","req":"闪避","route":"从「步道入口」出发探索安港对应房间获取。"},{"id":"coating_map_6","cat":"coating","name":"镀层部件 #6（居所）","en":"Coating Component #6","aliases":"镀层 护甲 部件 居所","zone":"LQRUINS_MAIN","onMap":true,"x":522.4,"y":493.8,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"从「枢纽（居所）」出发探索居所对应房间获取。"},{"id":"coating_map_7","cat":"coating","name":"镀层部件 #7（断脊）","en":"Coating Component #7","aliases":"镀层 护甲 部件 断脊","zone":"HUB","onMap":true,"x":734.3,"y":520.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。解锁希伊地图以后可以被她托举上来"},{"id":"coating_map_8","cat":"coating","name":"镀层部件 #8（钟塔）","en":"Coating Component #8","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":870.3,"y":521.6,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"coating_map_9","cat":"coating","name":"镀层部件 #9（钟塔）","en":"Coating Component #9","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":859.3,"y":521.9,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。需要弹弓"},{"id":"coating_map_10","cat":"coating","name":"镀层部件 #10（野性林下）","en":"Coating Component #10","aliases":"镀层 护甲 部件 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":915.7,"y":528.3,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「枢纽（钟塔）」出发探索野性林下对应房间获取。"},{"id":"coating_map_11","cat":"coating","name":"镀层部件 #11（断脊）","en":"Coating Component #11","aliases":"镀层 护甲 部件 断脊","zone":"HUB","onMap":true,"x":811.3,"y":557.1,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「枢纽（断脊）」出发探索断脊对应房间获取。"},{"id":"coating_map_12","cat":"coating","name":"镀层部件 #12（<数据删除>）","en":"Coating Component #12","aliases":"镀层 护甲 部件 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":869.4,"y":569.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（钟塔）。钩右边的锚点跳到上面"},{"id":"coating_map_13","cat":"coating","name":"镀层部件 #13（<数据删除>）","en":"Coating Component #13","aliases":"镀层 护甲 部件 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":555.8,"y":582.2,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（居所）。强制战斗结束，开容器获得"},{"id":"coating_map_14","cat":"coating","name":"镀层部件 #14（储藏库）","en":"Coating Component #14","aliases":"镀层 护甲 部件 储藏库","zone":"TUBE_MAIN","onMap":true,"x":690.9,"y":779.7,"lower":true,"source":"地图探索","req":"雇佣记录 / 弹弓","route":"从「储藏库」出发探索储藏库对应房间获取。"},{"id":"coating_map_15","cat":"coating","name":"镀层部件 #15（坩埚）","en":"Coating Component #15","aliases":"镀层 护甲 部件 坩埚","zone":"CUVE_MAIN","onMap":true,"x":1138.8,"y":788.5,"lower":true,"source":"地图探索","req":"转轮 240° / 神行步","route":"从「枢纽（坩埚）」出发探索坩埚对应房间获取。"},{"id":"coating_map_16","cat":"coating","name":"镀层部件 #16（实验室）","en":"Coating Component #16","aliases":"镀层 护甲 部件 实验室","zone":"HALYNROOM","onMap":true,"x":465.7,"y":807.2,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"从「储藏库」出发探索实验室对应房间获取。"},{"id":"coating_map_17","cat":"coating","name":"镀层部件 #17（实验室）","en":"Coating Component #17","aliases":"镀层 护甲 部件 实验室","zone":"HALYNROOM","onMap":true,"x":812.7,"y":820.9,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。管道三岔路走左上"},{"id":"coating_map_18","cat":"coating","name":"镀层部件 #18（深渊）","en":"Coating Component #18","aliases":"镀层 护甲 部件 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1061.7,"y":862.7,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"coating_shop_1","cat":"coating","name":"镀层部件 #19（梅尔商店）","en":"Coating Component #19 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_2","cat":"coating","name":"镀层部件 #20（梅尔商店）","en":"Coating Component #20 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_3","cat":"coating","name":"镀层部件 #21（梅尔商店）","en":"Coating Component #21 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_4","cat":"coating","name":"镀层部件 #22（梅尔商店）","en":"Coating Component #22 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_5","cat":"coating","name":"镀层部件 #23（梅尔商店）","en":"Coating Component #23 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_6","cat":"coating","name":"镀层部件 #24（梅尔商店）","en":"Coating Component #24 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"core_1","cat":"core","name":"老旧核心 #1（天界湾）","en":"Old Core #1","aliases":"老旧核心 核心 天界湾","zone":"TOWER","onMap":true,"x":759.1,"y":242.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"从「天空舱」出发探索天界湾对应房间获取。"},{"id":"core_2","cat":"core","name":"老旧核心 #2（天界湾）","en":"Old Core #2","aliases":"老旧核心 核心 天界湾","zone":"TOWER","onMap":true,"x":759.7,"y":291.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"从「天空舱」出发探索天界湾对应房间获取。"},{"id":"core_3","cat":"core","name":"老旧核心 #3（步道）","en":"Old Core #3","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1049.9,"y":357.1,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「枢纽（穹）」出发探索步道对应房间获取。"},{"id":"core_4","cat":"core","name":"老旧核心 #4（苍穹林冠）","en":"Old Core #4","aliases":"老旧核心 核心 苍穹林冠","zone":"GAROOF_MAIN","onMap":true,"x":972.6,"y":386.1,"lower":false,"source":"地图探索","req":"滑翔翼 / 踏水步","route":"从「枢纽（穹）」出发探索苍穹林冠对应房间获取。"},{"id":"core_5","cat":"core","name":"老旧核心 #5（断脊）","en":"Old Core #5","aliases":"老旧核心 核心 断脊","zone":"HUB","onMap":true,"x":832.6,"y":389.9,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（钟塔）。需要神行步"},{"id":"core_6","cat":"core","name":"老旧核心 #6（苍穹林冠）","en":"Old Core #6","aliases":"老旧核心 核心 苍穹林冠","zone":"GAROOF_MAIN","onMap":true,"x":1026.3,"y":393.6,"lower":false,"source":"地图探索","req":"滑翔翼 / 踏水步","route":"从「枢纽（穹）」出发探索苍穹林冠对应房间获取。"},{"id":"core_7","cat":"core","name":"老旧核心 #7（步道）","en":"Old Core #7","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1140.7,"y":408.7,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"core_8","cat":"core","name":"老旧核心 #8（步道）","en":"Old Core #8","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1123.7,"y":420.5,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"core_9","cat":"core","name":"老旧核心 #9（钟塔）","en":"Old Core #9","aliases":"老旧核心 核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":870.1,"y":423.3,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"core_10","cat":"core","name":"老旧核心 #10（都市）","en":"Old Core #10","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":261.5,"y":435.9,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。需要神行步从左边房间爬上去"},{"id":"core_11","cat":"core","name":"老旧核心 #11（都市）","en":"Old Core #11","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":486.0,"y":448.7,"lower":false,"source":"地图探索","req":"发夹","route":"从「枢纽（居所）」出发探索都市对应房间获取。"},{"id":"core_12","cat":"core","name":"老旧核心 #12（安港）","en":"Old Core #12","aliases":"老旧核心 核心 安港","zone":"GABOU_MAIN","onMap":true,"x":920.8,"y":458.3,"lower":false,"source":"地图探索","req":"闪避","route":"从「枢纽（钟塔）」出发探索安港对应房间获取。"},{"id":"core_13","cat":"core","name":"老旧核心 #13（步道）","en":"Old Core #13","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1228.7,"y":471.2,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"core_14","cat":"core","name":"老旧核心 #14（钟塔）","en":"Old Core #14","aliases":"老旧核心 核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":876.4,"y":471.4,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。站在树叶上按方向键下加跳跃穿过树叶"},{"id":"core_15","cat":"core","name":"老旧核心 #15（步道）","en":"Old Core #15","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1028.2,"y":471.6,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道入口。需要神行步"},{"id":"core_16","cat":"core","name":"老旧核心 #16（都市）","en":"Old Core #16","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":246.7,"y":477.3,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。右边隐藏下去"},{"id":"core_17","cat":"core","name":"老旧核心 #17（安港）","en":"Old Core #17","aliases":"老旧核心 核心 安港","zone":"GABOU_MAIN","onMap":true,"x":967.1,"y":477.8,"lower":false,"source":"地图探索","req":"闪避","route":"从「步道入口」出发探索安港对应房间获取。"},{"id":"core_18","cat":"core","name":"老旧核心 #18（都市）","en":"Old Core #18","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":271.2,"y":481.2,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。和庞西亚对话"},{"id":"core_19","cat":"core","name":"老旧核心 #19（钟塔）","en":"Old Core #19","aliases":"老旧核心 核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":869.8,"y":511.1,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"core_20","cat":"core","name":"老旧核心 #20（安港）","en":"Old Core #20","aliases":"老旧核心 核心 安港","zone":"GABOU_MAIN","onMap":true,"x":930.0,"y":511.6,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。和欧兰忒对话"},{"id":"core_21","cat":"core","name":"老旧核心 #21（都市）","en":"Old Core #21","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":213.9,"y":513.4,"lower":false,"source":"地图探索","req":"发夹","route":"从「血之圣所」出发探索都市对应房间获取。"},{"id":"core_22","cat":"core","name":"老旧核心 #22（断脊）","en":"Old Core #22","aliases":"老旧核心 核心 断脊","zone":"HUB","onMap":true,"x":755.9,"y":517.5,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。从隐藏花盆跳下"},{"id":"core_23","cat":"core","name":"老旧核心 #23（居所）","en":"Old Core #23","aliases":"老旧核心 核心 居所","zone":"LQRUINS_MAIN","onMap":true,"x":603.6,"y":520.3,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（居所）。初期可以下劈小怪上来，或者后期使用神行步"},{"id":"core_24","cat":"core","name":"老旧核心 #24（地基）","en":"Old Core #24","aliases":"老旧核心 核心 地基","zone":"LQUNDER_MAIN","onMap":true,"x":459.8,"y":526.5,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「城市大门」出发探索地基对应房间获取。"},{"id":"core_25","cat":"core","name":"老旧核心 #25（断脊）","en":"Old Core #25","aliases":"老旧核心 核心 断脊","zone":"HUB","onMap":true,"x":125.7,"y":532.6,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「血之圣所」出发探索断脊对应房间获取。"},{"id":"core_26","cat":"core","name":"老旧核心 #26（断脊）","en":"Old Core #26","aliases":"老旧核心 核心 断脊","zone":"HUB","onMap":true,"x":191.8,"y":532.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：血之圣所。需要神行步"},{"id":"core_27","cat":"core","name":"老旧核心 #27（野性林下）","en":"Old Core #27","aliases":"老旧核心 核心 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":872.7,"y":557.1,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：枢纽（钟塔）。从左边平台打花朵跳到对面，和阿周那对话"},{"id":"core_28","cat":"core","name":"老旧核心 #28（野性林下）","en":"Old Core #28","aliases":"老旧核心 核心 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":833.8,"y":557.7,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「枢纽（断脊）」出发探索野性林下对应房间获取。"},{"id":"core_29","cat":"core","name":"老旧核心 #29（野性林下）","en":"Old Core #29","aliases":"老旧核心 核心 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":902.0,"y":564.5,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「枢纽（钟塔）」出发探索野性林下对应房间获取。"},{"id":"core_30","cat":"core","name":"老旧核心 #30（<数据删除>）","en":"Old Core #30","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":189.9,"y":565.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"从「储藏库穿梭机」出发探索<数据删除>对应房间获取。"},{"id":"core_31","cat":"core","name":"老旧核心 #31（<数据删除>）","en":"Old Core #31","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":408.9,"y":566.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。从房间左侧使用神行步上去，滑翔要右边"},{"id":"core_32","cat":"core","name":"老旧核心 #32（<数据删除>）","en":"Old Core #32","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":352.8,"y":567.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。从右边入口滑冰，空中滑翔过来"},{"id":"core_33","cat":"core","name":"老旧核心 #33（储藏库）","en":"Old Core #33","aliases":"老旧核心 核心 储藏库","zone":"TUBE_MAIN","onMap":true,"x":584.5,"y":800.7,"lower":true,"source":"地图探索","req":"雇佣记录 / 弹弓","route":"从「储藏库」出发探索储藏库对应房间获取。"},{"id":"core_34","cat":"core","name":"老旧核心 #34（储藏库）","en":"Old Core #34","aliases":"老旧核心 核心 储藏库","zone":"TUBE_MAIN","onMap":true,"x":611.9,"y":829.5,"lower":true,"source":"地图探索","req":"雇佣记录 / 弹弓","route":"最近枢纽：储藏库。右边管道下去"},{"id":"core_35","cat":"core","name":"老旧核心 #35（实验室）","en":"Old Core #35","aliases":"老旧核心 核心 实验室","zone":"HALYNROOM","onMap":true,"x":511.9,"y":832.5,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"从「储藏库」出发探索实验室对应房间获取。"},{"id":"core_36","cat":"core","name":"老旧核心 #36（实验室）","en":"Old Core #36","aliases":"老旧核心 核心 实验室","zone":"HALYNROOM","onMap":true,"x":1090.5,"y":837.8,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：枢纽（深渊）。从枢纽（深渊）左侧通道向上爬，途中右转"},{"id":"core_37","cat":"core","name":"老旧核心 #37（深渊）","en":"Old Core #37","aliases":"老旧核心 核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1109.2,"y":855.4,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"core_38","cat":"core","name":"老旧核心 #38（深渊）","en":"Old Core #38","aliases":"老旧核心 核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1069.7,"y":886.8,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"core_39","cat":"core","name":"老旧核心 #39（深渊）","en":"Old Core #39","aliases":"老旧核心 核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1053.7,"y":898.9,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"boss_2wnn9ytcv9wclx1","cat":"boss","name":"伊吉斯，破旧的哨兵","en":"Egis","aliases":"Boss 首领 Egis","zone":"LQRUINS_MAIN","onMap":true,"x":644.6,"y":549.1,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（断脊）。游戏前期首个 Boss，击败后解锁发夹。"},{"id":"boss_jb7je8exuae6587","cat":"boss","name":"海琳博士","en":"Dr. Halyn","aliases":"Boss 首领 Dr. Halyn","zone":"HALYNROOM","onMap":true,"x":246.3,"y":854.0,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：枢纽（实验室）。实验室核心 Boss，击败后推进「手」主线。"},{"id":"boss_jaitew5uadidn2h","cat":"boss","name":"阿提，心之守声者","en":"Ati","aliases":"Boss 首领 Ati","zone":"HUB","onMap":true,"x":708.0,"y":487.5,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。集齐 4 个部位后开启的常规结局主线 Boss。"},{"id":"boss_4hj8ye5tq98ipdz","cat":"boss","name":"弗拉德","en":"Vlad / Twisted Baron","aliases":"Boss 首领 Twisted Baron VLAD","zone":"SANCTUARY","onMap":true,"x":861.2,"y":845.8,"lower":true,"source":"地图探索","req":"弹弓","route":"最近枢纽：枢纽（深渊）。制造商区终点 Boss；击败后从东北门装备「缺陷核心」进入深渊。"},{"id":"boss_h9uivjh7wva8w6a","cat":"boss","name":"朋友，嘿嘿","en":"The Friends :)","aliases":"Boss 首领 The Friends :)","zone":"GAVIN_MAIN","onMap":true,"x":1116.0,"y":436.9,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道塔楼。需「友好的邀请」进入苍穹林冠挑战。"},{"id":"boss_6tpiwrh27aw82gt","cat":"boss","name":"安希尔和塔尔加","en":"Anshel & Targa","aliases":"Boss 首领 Anshel & Targa","zone":"LQCITY_LIHO","onMap":true,"x":105.6,"y":448.7,"lower":false,"source":"地图探索","req":"神行步","route":"最近枢纽：血之圣所。血之圣所后双人强敌，掉落娜芙的先祖遗产。"},{"id":"boss_9egnl9lqoe4xox7","cat":"boss","name":"索尔和维恩","en":"Sol & Vin","aliases":"Boss 首领 Sol & Vin","zone":"LQCITY_MAIN","onMap":true,"x":394.1,"y":330.1,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。双人 Boss 战；战后爬至升降梯前右侧取露拉的图章。"},{"id":"boss_ly4qu7oi0xjn2vf","cat":"boss","name":"ACAT，「母贝」雕刻师","en":"ACAT","aliases":"Boss 首领 ACAT","zone":"LQRUINS_MAIN","onMap":true,"x":543.0,"y":450.4,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（居所）。步道/断脊过渡区雕刻师 Boss。"},{"id":"boss_3vc32smswcgyclh","cat":"boss","name":"弗罗拉，有知觉的「珠」网","en":"FLORA","aliases":"Boss 首领 FLORA","zone":"SECURITY_MAIN","onMap":true,"x":895.4,"y":577.8,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（钟塔）。野性林下 Boss；身后右侧拾取鸟舍通行卡。"},{"id":"boss_nvgmubyr80w2co4","cat":"boss","name":"乌鸦，自动化死神","en":"Crow","aliases":"Boss 首领 Crow","zone":"HUB","onMap":true,"x":770.8,"y":514.6,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。击败后获得能力「收割者」。"},{"id":"boss_0hnzqqwp2p1bp69","cat":"boss","name":"波尔特门，海琳博士的223号试验品","en":"Experiment #223","aliases":"Boss 首领 Poltergates #223","zone":"LQUNDER_MAIN","onMap":true,"x":390.8,"y":530.7,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：城市大门。都市楼梯隐藏洞口下，击败后获取增强式闪避。"},{"id":"boss_zimwqhquk5k9w9v","cat":"boss","name":"希伊","en":"Shii","aliases":"Boss 首领 SHII 断脊守护者 最终 Boss 真结局","zone":"HUB","onMap":true,"x":1078.9,"y":298.1,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（典阁）。典阁 L-3 真结局最终战，击败达成真结局「欢迎回家」。"},{"id":"boss_7xd5uf33isz7ts6","cat":"boss","name":"隆布瑞","en":"Lombri / Fertiliser","aliases":"Boss 首领 Intrusive Fertiliser","zone":"GAVIN_MAIN","onMap":true,"x":1046.3,"y":518.3,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道入口。步道入口右侧缝隙下方的可选 Boss。"},{"id":"boss_ru5eksnm22u5dhy","cat":"boss","name":"纳布，「息」之「守声者」","en":"Nabuu","aliases":"Boss 首领 Nabuu","zone":"GAVIN_MAIN","onMap":true,"x":1031.9,"y":445.2,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道入口。步道塔楼上层「息」之守声者。"},{"id":"boss_8417tvqc2xf5dfw","cat":"boss","name":"卡尔德隆","en":"Calderon","aliases":"Boss 首领 Calderon","zone":"LQCITY_MAIN","onMap":true,"x":224.3,"y":484.2,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。地基冰区 Boss，击败后获得老式钥匙。"},{"id":"boss_5vojpfov7eu6fc5","cat":"boss","name":"气压，天气控制个体","en":"Atmos","aliases":"Boss 首领 Atmos","zone":"SECURITY_MAIN","onMap":true,"x":379.0,"y":578.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。都市西北方向天气控制 Boss。"},{"id":"boss_7ef00fv2ifjahem","cat":"boss","name":"黛比，海琳博士的收集者","en":"Dr. Halyn's Collector","aliases":"Boss 首领 Debby / Collector","zone":"HALYNROOM","onMap":true,"x":641.2,"y":851.1,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。储藏库四泵路线终点 Boss，击败后救出梅尔并解锁商店「感恩」。"},{"id":"boss_sawlong","cat":"boss","name":"锯龙（Sawlong · 储藏库追逐战）","en":"Sawlong","aliases":"Boss 首领 特殊 Sawlong","zone":"TUBE_MAIN","onMap":false,"x":null,"y":null,"lower":false,"source":"特殊遭遇","req":"雇佣记录 / 弹弓","route":"储藏库主线追逐战，全程依靠发夹钩锁连击不落地逃生（不计固定 Boss 房图标，归入特殊遭遇）。"},{"id":"boss_terror_ledge","cat":"boss","name":"平台骇魔（Terror of the Ledge · 断脊公寓区）","en":"Terror of the Ledge","aliases":"Boss 首领 特殊 Terror of the Ledge","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"特殊遭遇","req":"无（初始中枢）","route":"断脊公寓区精英强敌，无伤击败解锁成就「这次不行」（Not This Time）。"}],"reconciliation":{"total":183,"onMap":158,"offMap":25,"bySource":{"开局自带":1,"商店购买":20,"待补坐标":2,"特殊遭遇":2}}};
+window.MIO_DATA = {"map":{"w":1362,"h":926,"seamY":679.9,"periodPx":1216.2,"bounds":[-4010.000244140625,176.9996337890625,880.0,3500.69189453125],"levels":[{"z":0,"w":1024,"h":696,"cols":2,"rows":2,"tileSize":512},{"z":1,"w":2048,"h":1392,"cols":4,"rows":3,"tileSize":512},{"z":2,"w":4096,"h":2784,"cols":8,"rows":6,"tileSize":512}],"totalTiles":64,"tileStats":{"0":{"w":1024,"h":696,"cols":2,"rows":2,"count":4,"bytes":30818,"q":72},"1":{"w":2048,"h":1392,"cols":4,"rows":3,"count":12,"bytes":67256,"q":68},"2":{"w":4096,"h":2784,"cols":8,"rows":6,"count":48,"bytes":223290,"q":60}}},"categories":[{"id":"ability","name":"能力","short":"能力","color":"#68b0d8","shape":"diamond"},{"id":"mod","name":"调整元件","short":"元件","color":"#f0a084","shape":"hex"},{"id":"mod_ext","name":"元件扩展","short":"扩展","color":"#e3525b","shape":"plus"},{"id":"key","name":"重要物品","short":"关键","color":"#e6b85c","shape":"key"},{"id":"curio","name":"古董","short":"古董","color":"#63c2a5","shape":"diamond"},{"id":"candle","name":"蜡烛","short":"蜡烛","color":"#f2cb72","shape":"triangle"},{"id":"serial","name":"序列号片段","short":"序列号","color":"#c9a86a","shape":"square"},{"id":"legacy","name":"先祖遗产","short":"遗产","color":"#df7a8c","shape":"star"},{"id":"minion","name":"梅尔回收机","short":"回收机","color":"#58b89d","shape":"circle"},{"id":"coating","name":"镀层部件","short":"镀层","color":"#d48a72","shape":"shield"},{"id":"core","name":"老旧核心","short":"核心","color":"#8cb0c9","shape":"dot"},{"id":"boss","name":"主要 Boss","short":"Boss","color":"#e06c5b","shape":"skull"}],"matrixRows":[["分析仪","维护式侵入","防护涂层","能量榨取","愚蠢理想","残影","故障尾迹","萤火虫"],["降低延迟","高效拆解","应对措施","动能猛推","防御机制","碎裂闪避","附加镀层处理器","尖锐发夹"],["自我意识","便携结晶器","高压放电","「手」之贪欲","临时恢复","亚历山大的命运","阿丝玛的意志","感激"],["疼痛转化","整理碎片","增强式闪避","野猫","黑寡妇","母贝过载",null,null],[null,"「心」的偏爱","高危凭证","完美状态","猛禽","太阳帆",null,null],["母贝短缺","非完美聚焦","资源短缺","轻量化躯壳","拆分处理","于烬誓言","缺陷核心"]],"zones":[{"id":"HUB","name":"断脊","en":"The Severed Spine","tier":1,"cx":694.0,"cy":494.0,"lower":false,"bbox":[657.2,460.2,750.0,531.1],"req":"无（初始中枢）","desc":"容器号中央枢纽。向希伊捐献母贝解锁全局地图并开启升降梯；梅尔商店位于左下方，眸之碎片位于上方。"},{"id":"LQCITY_MAIN","name":"都市","en":"Metropolis","tier":1,"cx":308.0,"cy":466.0,"lower":false,"bbox":[162.6,439.6,438.6,499.6],"req":"发夹","desc":"位于断脊西侧的大型城区，包含市政厅、城市大门、历史大厅与索尔和维恩等关键路线。"},{"id":"LQCITY_LIHO","name":"血之圣所","en":"The Blood's Sanctum","tier":2,"cx":95.3,"cy":467.0,"lower":false,"bbox":[76.9,457.5,144.8,474.7],"req":"神行步","desc":"都市最西端的「血」之圣所，需借神行步顶着强风抵达。"},{"id":"LQCITY_STATUE","name":"最后的地生者","en":"The Last Earthborn","tier":2,"cx":310.7,"cy":426.3,"lower":false,"bbox":[305.3,425.2,316.5,428.7],"req":"发夹","desc":"都市上层雕像厅，附近通往露拉的图章与先祖遗产。"},{"id":"LQUNDER_MAIN","name":"地基","en":"Foundations","tier":1,"cx":325.0,"cy":558.0,"lower":false,"bbox":[214.9,506.8,513.4,598.4],"req":"发夹 / 闪避","desc":"都市下方低温冰层区域，连接竖井 S1/S2 与卡尔德隆 Boss 战。"},{"id":"LQRUINS_MAIN","name":"居所","en":"Dwellings","tier":2,"cx":588.0,"cy":470.0,"lower":false,"bbox":[526.7,446.6,655.3,558.9],"req":"发夹 / 滑翔翼","desc":"连接都市与断脊之间的遗迹区，藏有非完美聚焦与强敌路径。"},{"id":"GABOU_MAIN","name":"安港","en":"Haven","tier":1,"cx":838.0,"cy":488.0,"lower":false,"bbox":[770.7,427.7,979.6,525.5],"req":"闪避","desc":"断脊东侧绿意盎然的生态区，通往钟塔、苍穹林冠与步道。"},{"id":"GABOU_BELLTOWER","name":"钟塔","en":"Bell Tower","tier":2,"cx":863.4,"cy":392.1,"lower":false,"bbox":[853.6,342.6,873.6,523.9],"req":"闪避 / 滑翔翼","desc":"安港中央垂直塔楼，含大厅、车站、钟摆全景与顶层天钟，可取得滑翔翼与通行证。"},{"id":"GAROOT_MAIN","name":"野性林下","en":"Feral Undergrowth","tier":1,"cx":885.0,"cy":556.0,"lower":false,"bbox":[871.8,560.3,871.8,560.3],"req":"发夹 / 闪避","desc":"安港下方藤蔓根须区，盘踞弗罗拉、乌鸦，击败乌鸦可解锁收割者。"},{"id":"GAROOF_MAIN","name":"苍穹林冠","en":"Canopy","tier":1,"cx":995.0,"cy":355.0,"lower":false,"bbox":[942.4,314.8,1031.5,402.6],"req":"滑翔翼 / 踏水步","desc":"安港上方树冠与瀑布区；后期借踏水步沿最右侧浊水瀑布攀登前往典阁。"},{"id":"GAVIN_MAIN","name":"步道","en":"Promenade","tier":1,"cx":1110.0,"cy":452.0,"lower":false,"bbox":[1008.9,360.2,1205.0,514.6],"req":"闪避 / 收割者","desc":"容器号东侧长廊与塔楼区，连接海琳博士雇佣记录与储藏库穿梭机入口。"},{"id":"TOWER","name":"天界湾","en":"Celestial Bay","tier":1,"cx":770.0,"cy":222.0,"lower":false,"bbox":[646.8,97.1,827.3,330.2],"req":"滑翔翼 / 神行步","desc":"地图最上方可选高空区域，可从断脊上方左侧门壁攀滑翔进入，含太阳帆与不成双的鞋。"},{"id":"LIBRARY","name":"典阁","en":"The Library","tier":1,"cx":1082.0,"cy":248.0,"lower":false,"bbox":[1069.5,231.9,1085.6,267.6],"req":"踏水步","desc":"真结局路线终点区域；乘电梯至 L-2 整备，L-3 挑战希伊达成真结局。"},{"id":"OBSERVATORY","name":"观象台","en":"Observatory","tier":2,"cx":963.9,"cy":197.1,"lower":false,"bbox":[950.9,183.3,971.5,218.6],"req":"滑翔翼","desc":"位于典阁与天界湾之间的高空观测区域。"},{"id":"SECURITY_MAIN","name":"<数据删除>","en":"<redacted>","tier":1,"cx":620.0,"cy":598.0,"lower":false,"bbox":[119.6,549.7,1230.2,598.7],"req":"滑翔翼 / 雇佣记录","desc":"横向贯穿空间站中层的安保禁区，收集 6 个序列号片段开启制造商区。"},{"id":"HALYNROOM","name":"实验室","en":"Lab","tier":1,"cx":470.0,"cy":822.0,"lower":true,"bbox":[194.7,766.8,1299.1,881.1],"req":"弹弓 / 切断的指尖","desc":"空间站下层海琳博士研究区，包含转轮（0°/120°/240°）与海琳博士 Boss 战。"},{"id":"TUBE_MAIN","name":"储藏库","en":"Vaults","tier":1,"cx":676.0,"cy":786.0,"lower":true,"bbox":[609.3,765.1,773.5,837.9],"req":"雇佣记录 / 弹弓","desc":"下层中央管道与水泵区；击败黛比可救出梅尔，并可在东侧通道进入坩埚。"},{"id":"CUVE_MAIN","name":"坩埚","en":"The Crucible","tier":1,"cx":1045.0,"cy":772.0,"lower":true,"bbox":[942.3,759.7,1094.0,812.2],"req":"转轮 240° / 神行步","desc":"通过实验室修复转轮并调至 240° 后从储藏库穿梭机降落进入。完成双试炼与两份报告取得踏水步。"},{"id":"SANCTUARY","name":"阿谀者圣所","en":"Sanctuary of the Sycophant","tier":2,"cx":814.5,"cy":852.7,"lower":true,"bbox":[777.4,842.0,855.6,874.2],"req":"弹弓","desc":"下层连接储藏库与深渊的隐蔽圣所区域。"},{"id":"PEARLPIT_MAIN","name":"深渊","en":"The Pit","tier":1,"cx":1125.0,"cy":882.0,"lower":true,"bbox":[966.8,849.9,1175.7,919.6],"req":"6 序列号 + 缺陷核心","desc":"空间站最底部终极隐藏区。需集齐 6 个序列号片段击败弗拉德，并装备缺陷核心开门进入。"}],"landmarks":[{"id":"lm_97o3nvaqolooxad","name":"枢纽（断脊）","kind":"hub","x":730.1,"y":543.8,"lower":false,"zone":"HUB","route":"断脊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_wp742sale2xvtqt","name":"梅尔的商店","kind":"shop","x":673.0,"y":533.0,"lower":false,"zone":"HUB","route":"从这里和她对话后开启"},{"id":"lm_grx7c34hw7ul1xq","name":"市政厅","kind":"hub","x":304.1,"y":445.6,"lower":false,"zone":"LQCITY_MAIN","route":"都市的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_j9zua2brpnccnfn","name":"枢纽（穹）","kind":"hub","x":1036.6,"y":361.6,"lower":false,"zone":"GAROOF_MAIN","route":"苍穹林冠的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_xz6j7lmovty5xso","name":"枢纽（居所）","kind":"hub","x":542.8,"y":432.3,"lower":false,"zone":"LQRUINS_MAIN","route":"居所的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_eoy1dw26u4p5s4p","name":"枢纽（实验室）","kind":"hub","x":246.3,"y":814.2,"lower":true,"zone":"HALYNROOM","route":"实验室的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_rrlibm7d90nd8vn","name":"储藏库穿梭机","kind":"hub","x":239.4,"y":598.7,"lower":false,"zone":"SECURITY_MAIN","route":"<数据删除>的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_r21r4lk7ef2jghd","name":"枢纽（坩埚）","kind":"hub","x":1056.4,"y":781.5,"lower":true,"zone":"CUVE_MAIN","route":"坩埚的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_1s2ybei3ed96fbj","name":"枢纽（深渊）","kind":"hub","x":1061.9,"y":873.4,"lower":true,"zone":"PEARLPIT_MAIN","route":"深渊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_u3ckm0b6xdpxxky","name":"枢纽（典阁）","kind":"hub","x":1080.8,"y":288.1,"lower":false,"zone":"HUB","route":"断脊的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_4jdgqrki4nyy7dh","name":"步道入口","kind":"hub","x":1047.3,"y":505.6,"lower":false,"zone":"GAVIN_MAIN","route":"监察者：被撕裂的监察者（步道入口）"},{"id":"lm_d7xspwl22fk85k7","name":"枢纽（钟塔）","kind":"hub","x":862.7,"y":444.4,"lower":false,"zone":"GABOU_BELLTOWER","route":"监察者：被撕裂的监察者（钟塔）"},{"id":"lm_055aq28n672nre7","name":"城市大门","kind":"hub","x":356.7,"y":482.0,"lower":false,"zone":"LQCITY_MAIN","route":"都市的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_nc5ae1gbaw1tmg6","name":"<数据删除>（步道侧）","kind":"hub","x":1230.5,"y":563.8,"lower":false,"zone":"SECURITY_MAIN","route":"<数据删除>东侧（步道侧）网络枢纽，可向西侧大厅拾取序列号片段 #4，或向下方悬挂货箱传送带获取序列号片段 #2、#3。"},{"id":"lm_6y3x9yuuv5diz1a","name":"天空舱","kind":"hub","x":727.8,"y":297.1,"lower":false,"zone":"TOWER","route":"天界湾的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_3k2f4syjgt44ffu","name":"血之圣所","kind":"hub","x":164.4,"y":472.6,"lower":false,"zone":"LQCITY_LIHO","route":"血之圣所的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_c5oydu8ko6gmpoq","name":"步道塔楼","kind":"hub","x":1161.2,"y":446.7,"lower":false,"zone":"GAVIN_MAIN","route":"步道的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_g73816loqsq50r0","name":"储藏库","kind":"hub","x":623.0,"y":791.9,"lower":true,"zone":"TUBE_MAIN","route":"储藏库的快速传送与存档整备枢纽，可在此更新地图并配置分配矩阵。"},{"id":"lm_redacted_foundations","name":"<数据删除>（地基侧）","kind":"hub","x":101.0,"y":551.8,"lower":false,"zone":"SECURITY_MAIN","route":"<数据删除>西侧（地基侧）网络枢纽，可由此向正下方红地房间拾取序列号片段 #6，或向右探索母贝池滚轮通道与激光竖井获取序列号片段 #1、#5。"}],"items":[{"id":"ab_hairpin","cat":"ability","name":"发夹","en":"Hairpin","aliases":"钩索 抓钩","zone":"SECURITY_MAIN","onMap":true,"x":624.1,"y":573.6,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（断脊）。击败伊吉斯后与萨姆斯克对话解锁。用于连接绿色能量锚点，是全图机动核心。"},{"id":"ab_flowing","cat":"ability","name":"踏水步","en":"Flowing Steps","aliases":"流云步 踏水","zone":"CUVE_MAIN","onMap":true,"x":1063.1,"y":751.5,"lower":true,"source":"地图探索","req":"修复转轮调至 240° 并完成坩埚双试炼","route":"最近枢纽：枢纽（坩埚）。收集「坩埚」报告：提纯催化剂状态和「坩埚」报告：结晶过程返回和智对话。收集两份「坩埚」报告交予智后解锁。可攀爬浊水与浊水瀑布，是前往典阁达成真结局的必备能力。"},{"id":"ab_dodge","cat":"ability","name":"闪避","en":"Dodge","aliases":"冲刺 格挡","zone":"HUB","onMap":true,"x":747.1,"y":497.7,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（断脊）。精准闪避/偏转攻击，空中闪避可辅助重置节奏。"},{"id":"ab_harvester","cat":"ability","name":"收割者","en":"Harvester","aliases":"远程 能量球","zone":"HUB","onMap":true,"x":764.9,"y":521.6,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（断脊）。击败 BOSS 乌鸦，自动化死神获得。击败乌鸦后获得，可发射能量球远程打击并配合空战回能。"},{"id":"ab_sail","cat":"ability","name":"滑翔翼","en":"Sail","aliases":"滑翔","zone":"GABOU_BELLTOWER","onMap":true,"x":856.1,"y":352.2,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（钟塔）。展开滑翔翼跨越巨大峡谷与上升气流，消耗能量。"},{"id":"ab_slingshot","cat":"ability","name":"弹弓","en":"Slingshot","aliases":"弹射","zone":"TUBE_MAIN","onMap":true,"x":629.9,"y":783.6,"lower":true,"source":"地图探索","req":"流程推进","route":"最近枢纽：储藏库。高速弹射突破管道与机关，在储藏库推进流程后获得。"},{"id":"ab_striders","cat":"ability","name":"神行步","en":"Striders","aliases":"蜘蛛步 爬墙","zone":"LQCITY_MAIN","onMap":true,"x":508.6,"y":516.2,"lower":false,"source":"地图探索","req":"流程推进","route":"最近枢纽：枢纽（居所）。蛛行攀附墙壁与天花板，可顶抗强风、开启藏身处与上层通道。"},{"id":"mod_analyser","cat":"mod","name":"分析仪","en":"Analyser","aliases":"Analyser  元件 5格","zone":"HUB","onMap":true,"x":652.8,"y":499.4,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。在断脊附近救出被困的弧度（Rad）后获得。","cost":5,"effect":"显示敌人的剩余生命值。","matrixRow":0,"matrixCol":0,"matrixPosLabel":"实机第 1 行第 1 列","iconKey":"ANALYZER"},{"id":"mod_maintenance_hack","cat":"mod","name":"维护式侵入","en":"Maintenance Hack","aliases":"Maintenance Hack 维护捷径 维护骇客 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"梅尔商店初始库存购买。","cost":10,"effect":"在「母贝容器」修复防护镀层变为免费。","matrixRow":0,"matrixCol":1,"matrixPosLabel":"实机第 1 行第 2 列","iconKey":"MAINTENANCE_EXPERT"},{"id":"mod_protective_overlay","cat":"mod","name":"防护涂层","en":"Protective Overlay","aliases":"Protective Overlay  元件 20格","zone":"LQRUINS_MAIN","onMap":true,"x":609.2,"y":508.9,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（居所）。强制战斗胜利后获得。断脊西南侧强制战斗房间胜利后开启容器获取。","cost":20,"effect":"获得一个附加保护层。","matrixRow":0,"matrixCol":2,"matrixPosLabel":"实机第 1 行第 3 列","iconKey":"SHIELD_INC"},{"id":"mod_energy_leecher","cat":"mod","name":"能量榨取","en":"Energy Leecher","aliases":"Energy Leecher  元件 20格","zone":"GABOU_BELLTOWER","onMap":true,"x":876.4,"y":462.8,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。需要神行步。安港钟塔枢纽东南侧突岩（需神行步）。","cost":20,"effect":"大幅增加攻击敌人时恢复的能量。","matrixRow":0,"matrixCol":3,"matrixPosLabel":"实机第 1 行第 4 列","iconKey":"BIG_ENERGY_DRAIN"},{"id":"mod_foolish_ideal","cat":"mod","name":"愚蠢理想","en":"Foolish Ideal","aliases":"Foolish Ideal  元件 20格","zone":"LQCITY_MAIN","onMap":true,"x":305.7,"y":465.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。都市市政厅枢纽南侧房间内。","cost":20,"effect":"能量未充满时，就会提高对敌人造成的伤害。","matrixRow":0,"matrixCol":4,"matrixPosLabel":"实机第 1 行第 5 列","iconKey":"ENERGY_EMPTY_ATTACK"},{"id":"mod_afterimage","cat":"mod","name":"残影","en":"Afterimage","aliases":"Afterimage  元件 30格","zone":"SECURITY_MAIN","onMap":true,"x":231.1,"y":577.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：储藏库穿梭机。都市下方冰区/安保禁区边缘岔路尽头。","cost":30,"effect":"使用「发夹」产生一个诱饵，敌人会优先攻击此诱饵，延迟后爆炸。","matrixRow":0,"matrixCol":5,"matrixPosLabel":"实机第 1 行第 6 列","iconKey":"DECOY"},{"id":"mod_glitch_trail","cat":"mod","name":"故障尾迹","en":"Glitch Trail","aliases":"Glitch Trail  元件 30格","zone":"GABOU_MAIN","onMap":true,"x":934.7,"y":483.8,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。钩小怪可以跳过来。安港树叶平台房间，钩小怪跳过来获取。","cost":30,"effect":"对任意目标使用「发夹」之后，留下一条尾迹，可以对敌人造成伤害。","matrixRow":0,"matrixCol":6,"matrixPosLabel":"实机第 1 行第 7 列","iconKey":"CARLO_HOOK"},{"id":"mod_firefly","cat":"mod","name":"萤火虫","en":"Firefly","aliases":"Firefly  元件 40格","zone":"GABOU_BELLTOWER","onMap":true,"x":882.2,"y":365.4,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。从钟塔进入苍穹林冠入口，下至塔壁侧平台。","cost":40,"effect":"使用滑翔翼时，可以在秘奥周围产生一片静态风暴，对敌人造成持续伤害。","matrixRow":0,"matrixCol":7,"matrixPosLabel":"实机第 1 行第 8 列","iconKey":"GLIDE_STATIC"},{"id":"mod_reduced_latency","cat":"mod","name":"降低延迟","en":"Reduced Latency","aliases":"Reduced Latency 延迟削减 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出 1 名梅尔回收机「正弦（SIN）」后在梅尔商店购买。","cost":5,"effect":"被击中后会更快恢复。","matrixRow":1,"matrixCol":0,"matrixPosLabel":"实机第 2 行第 1 列","iconKey":"FAST_RECOVERY"},{"id":"mod_effective_dismantlement","cat":"mod","name":"高效拆解","en":"Effective Dismantlement","aliases":"Effective Dismantlement  元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"梅尔商店初始库存购买。","cost":10,"effect":"敌人在死亡时会进一步掉落更多「母贝液滴」。","matrixRow":1,"matrixCol":1,"matrixPosLabel":"实机第 2 行第 2 列","iconKey":"MORE_SCRAPS"},{"id":"mod_counter_measures","cat":"mod","name":"应对措施","en":"Counter Measures","aliases":"Counter Measures  元件 20格","zone":"LQCITY_MAIN","onMap":true,"x":225.2,"y":464.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。都市市政厅枢纽西北侧紫墙后的跳跳乐奖励。","cost":20,"effect":"闪避一次攻击，可以对敌人造成「锁定目标」状态。","matrixRow":1,"matrixCol":2,"matrixPosLabel":"实机第 2 行第 3 列","iconKey":"COUNTER_ATTACK"},{"id":"mod_kinetic_thrust","cat":"mod","name":"动能猛推","en":"Kinetic Thrust","aliases":"Kinetic Thrust  元件 20格","zone":"HUB","onMap":true,"x":519.9,"y":516.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（居所）。居所区靠近熔炉残骸的小型岔路内。","cost":20,"effect":"连击的最后一次攻击可造成更高伤害。","matrixRow":1,"matrixCol":3,"matrixPosLabel":"实机第 2 行第 4 列","iconKey":"HEAVY_ATTACK"},{"id":"mod_defense_mechanism","cat":"mod","name":"防御机制","en":"Defense Mechanism","aliases":"Defense Mechanism  元件 20格","zone":"GAROOT_MAIN","onMap":true,"x":893.5,"y":552.8,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：枢纽（钟塔）。野性林下蝎子上方台地，连打三朵花跳过去。","cost":20,"effect":"秘奥被击中时，在身边引发一次爆炸。","matrixRow":1,"matrixCol":4,"matrixPosLabel":"实机第 2 行第 5 列","iconKey":"GOO_REVENGE"},{"id":"mod_splintering_dodge","cat":"mod","name":"碎裂闪避","en":"Splintering Dodge","aliases":"Splintering Dodge  元件 30格","zone":"HALYNROOM","onMap":true,"x":535.4,"y":766.8,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。需要从右边的果冻门过来，下面那条路上不来。储藏库右侧果冻门后的锯片跳跳乐通道。","cost":30,"effect":"闪躲攻击会生成一个能量碎片。","matrixRow":1,"matrixCol":5,"matrixPosLabel":"实机第 2 行第 6 列","iconKey":"ORB_BLOCK"},{"id":"mod_extra_coating_processor","cat":"mod","name":"附加镀层处理器","en":"Extra-Coating Processor","aliases":"Extra-Coating Processor  元件 30格","zone":"HALYNROOM","onMap":true,"x":518.9,"y":847.2,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。需要从右边打开水泵放水再过来。储藏库水泵路线，从右侧开泵放水后进入。","cost":30,"effect":"每击败 3 个敌人，都会获得一个附加保护层，不可叠加。","matrixRow":1,"matrixCol":6,"matrixPosLabel":"实机第 2 行第 7 列","iconKey":"VAMPIRE"},{"id":"mod_sharpened_hairpin","cat":"mod","name":"尖锐发夹","en":"Sharpened Hairpin","aliases":"Sharpened Hairpin  元件 40格","zone":"LQCITY_MAIN","onMap":true,"x":259.1,"y":466.0,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。历史大厅上层平台，需老式钥匙开门后钩索抵达。","cost":40,"effect":"对敌人使用「发夹」时，可以按攻击键切割敌人。","matrixRow":1,"matrixCol":7,"matrixPosLabel":"实机第 2 行第 8 列","iconKey":"HOOK_SLASH"},{"id":"mod_self_awareness","cat":"mod","name":"自我意识","en":"Self-Awareness","aliases":"Self-Awareness  元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"开局自带","req":"开局自带","route":"开局默认已装备，卸下可腾出 5 格空间。","cost":5,"effect":"在屏幕上显示秘奥的状态（生命与能量）。","matrixRow":2,"matrixCol":0,"matrixPosLabel":"实机第 3 行第 1 列","iconKey":"HUD"},{"id":"mod_portable_crystalliser","cat":"mod","name":"便携结晶器","en":"Portable Crystalliser","aliases":"Portable Crystalliser  元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出「正切（TAN）」解锁后期商店库存后购买。","cost":10,"effect":"将敌人掉落的一些「母贝液滴」转化为「结晶化母贝」。","matrixRow":2,"matrixCol":1,"matrixPosLabel":"实机第 3 行第 2 列","iconKey":"LOOT_SUPER_SCRAPS"},{"id":"mod_high_voltage_discharge","cat":"mod","name":"高压放电","en":"High-Voltage Discharge","aliases":"High-Voltage Discharge  元件 20格","zone":"HALYNROOM","onMap":true,"x":588.5,"y":861.3,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。储藏库枢纽西南侧管道与浊水泵挑战区域。","cost":20,"effect":"经过短暂的延迟之后，下一次攻击将会自动击晕目标。","matrixRow":2,"matrixCol":2,"matrixPosLabel":"实机第 3 行第 3 列","iconKey":"STAGGER_ATTACK"},{"id":"mod_the_hand_s_greed","cat":"mod","name":"「手」之贪欲","en":"The Hand's Greed","aliases":"The Hand's Greed  元件 20格","zone":"GABOU_MAIN","onMap":true,"x":796.8,"y":510.5,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（断脊）。需要收割者。乌鸦房间右侧容器（需收割者）。","cost":20,"effect":"秘奥每失去一层保护，就会提高对敌人造成的伤害。","matrixRow":2,"matrixCol":3,"matrixPosLabel":"实机第 3 行第 4 列","iconKey":"BERSERKER"},{"id":"mod_makeshift_recovery","cat":"mod","name":"临时恢复","en":"Makeshift Recovery","aliases":"Makeshift Recovery  元件 20格","zone":"GABOU_MAIN","onMap":true,"x":814.8,"y":427.5,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。需要神行步。钟塔枢纽左侧攀岩洞穴（需神行步）。","cost":20,"effect":"快速击败一个击中过秘奥的敌人，可以获得一个附加保护层，不可叠加。","matrixRow":2,"matrixCol":4,"matrixPosLabel":"实机第 3 行第 5 列","iconKey":"LAST_CHANCE"},{"id":"mod_alexander_s_fate","cat":"mod","name":"亚历山大的命运","en":"Alexander's Fate","aliases":"Alexander's Fate  元件 30格","zone":"GAVIN_MAIN","onMap":true,"x":1040.6,"y":361.5,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：枢纽（穹）。苍穹林冠枢纽旁直接拾取。","cost":30,"effect":"死亡时不会失去「母贝液滴」。","matrixRow":2,"matrixCol":5,"matrixPosLabel":"实机第 3 行第 6 列","iconKey":"ALEXANDERS_FATE"},{"id":"mod_asma_s_will","cat":"mod","name":"阿丝玛的意志","en":"Asma's Will","aliases":"Asma's Will  元件 30格","zone":"GABOU_MAIN","onMap":true,"x":780.8,"y":523.0,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（断脊）。需要神行步。乌鸦房间下方阿丝玛与克丽亚藏身处（需神行步）。","cost":30,"effect":"敌人不会攻击秘奥，除非秘奥率先发起攻击，头目除外。","matrixRow":2,"matrixCol":6,"matrixPosLabel":"实机第 3 行第 7 列","iconKey":"PACIFIC"},{"id":"mod_gratitude","cat":"mod","name":"感激","en":"Gratitude","aliases":"Gratitude 感恩 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在储藏库击败黛比救回梅尔后，回商店仅需 1 母贝购买。","cost":40,"effect":"秘奥在地面短暂停留时，可以获得一个附加保护层，不可叠加。","matrixRow":2,"matrixCol":7,"matrixPosLabel":"实机第 3 行第 8 列","iconKey":"HEAL_GROUND"},{"id":"mod_pain_conversion","cat":"mod","name":"疼痛转化","en":"Pain Conversion","aliases":"Pain Conversion 痛觉转化 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出 2 名梅尔回收机（通常含余弦）后在梅尔商店购买。","cost":5,"effect":"受到伤害时恢复能量。","matrixRow":3,"matrixCol":0,"matrixPosLabel":"实机第 4 行第 1 列","iconKey":"KINETIC_CONVERSION"},{"id":"mod_defragmentation","cat":"mod","name":"整理碎片","en":"Defragmentation","aliases":"Defragmentation 碎片整理 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出「余弦（COS）」后在梅尔商店购买。","cost":10,"effect":"被敌人击中会生成一个新的能量碎片。","matrixRow":3,"matrixCol":1,"matrixPosLabel":"实机第 4 行第 2 列","iconKey":"ORB_RECOVERY"},{"id":"mod_enhanced_dodge","cat":"mod","name":"增强式闪避","en":"Enhanced Dodge","aliases":"Enhanced Dodge  元件 20格","zone":"LQUNDER_MAIN","onMap":true,"x":367.5,"y":532.0,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：城市大门。击败波尔特门（223 号试验品）后的容器中获取。","cost":20,"effect":"闪避攻击的时机延长。","matrixRow":3,"matrixCol":2,"matrixPosLabel":"实机第 4 行第 3 列","iconKey":"BETTER_DODGE"},{"id":"mod_wild_cat","cat":"mod","name":"野猫","en":"Wild Cat","aliases":"Wild Cat  元件 20格","zone":"HUB","onMap":true,"x":795.8,"y":413.2,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（钟塔）。钟塔升降梯左侧洞穴内。","cost":20,"effect":"使用发夹后，下一次攻击将变为重击，对敌人造成大量额外伤害。","matrixRow":3,"matrixCol":3,"matrixPosLabel":"实机第 4 行第 4 列","iconKey":"HOOK_BERSERKER"},{"id":"mod_black_widow","cat":"mod","name":"黑寡妇","en":"Black Widow","aliases":"Black Widow  元件 20格","zone":"LQCITY_MAIN","onMap":true,"x":358.7,"y":330.8,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。击败索尔和维恩后从奖励容器获取。","cost":20,"effect":"使用神行步时，对敌人造成的伤害暂时增加。","matrixRow":3,"matrixCol":4,"matrixPosLabel":"实机第 4 行第 5 列","iconKey":"SPIDER_BERSERKER"},{"id":"mod_nacre_overload","cat":"mod","name":"母贝过载","en":"Nacre Overload","aliases":"Nacre Overload  元件 30格","zone":"LQCITY_MAIN","onMap":true,"x":229.0,"y":502.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。需要踏水步。需踏水步；穿过历史大厅下方风场与浊水瀑布。","cost":30,"effect":"每携带一点「母贝液滴」都会提高伤害；攻击消耗液滴，击败敌人后返还。","matrixRow":3,"matrixCol":5,"matrixPosLabel":"实机第 4 行第 6 列","iconKey":"SCRAP_ATTACK"},{"id":"mod_the_heart_s_favourite","cat":"mod","name":"「心」的偏爱","en":"The Heart's Favourite","aliases":"The Heart's Favourite 心之所爱 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出「正切（TAN）」后在梅尔商店购买。","cost":10,"effect":"站在地面上时，加快能量恢复。","matrixRow":4,"matrixCol":1,"matrixPosLabel":"实机第 5 行第 2 列","iconKey":"QUICK_RECHARGE"},{"id":"mod_high_risk_voucher","cat":"mod","name":"高危凭证","en":"High-Risk Voucher","aliases":"High-Risk Voucher  元件 20格","zone":"HALYNROOM","onMap":true,"x":558.7,"y":782.3,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。储藏库枢纽西北侧母贝池与锯片挑战附近。","cost":20,"effect":"可以在「母贝容器」购买一个附加保护层，不可叠加。","matrixRow":4,"matrixCol":2,"matrixPosLabel":"实机第 5 行第 3 列","iconKey":"FOUNTAIN_OVERLOAD"},{"id":"mod_perfect_state","cat":"mod","name":"完美状态","en":"Perfect State","aliases":"Perfect State  元件 20格","zone":"HUB","onMap":true,"x":911.2,"y":412.0,"lower":false,"source":"条件奖励","req":"无（初始中枢）","route":"最近枢纽：枢纽（钟塔）。需要交给泽拉托 10000 个母贝兑换。在安港钟塔东北侧向泽拉托（Xelato）上交 10,000 母贝兑换。","cost":20,"effect":"所有防护层都激活时，就会大幅提高对敌人造成的伤害。","matrixRow":4,"matrixCol":3,"matrixPosLabel":"实机第 5 行第 4 列","iconKey":"DOUBLE_DAMAGES"},{"id":"mod_bird_of_prey","cat":"mod","name":"猛禽","en":"Bird of Prey","aliases":"Bird of Prey  元件 20格","zone":"GABOU_MAIN","onMap":true,"x":972.7,"y":517.3,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：步道入口。完成西莉亚的任务之后获得。完成步道西莉亚任务后在安港—步道入口附近获取。","cost":20,"effect":"使用滑翔翼时，对敌人造成的伤害暂时增加。","matrixRow":4,"matrixCol":4,"matrixPosLabel":"实机第 5 行第 5 列","iconKey":"GLIDE_BERSERKER"},{"id":"mod_sunsail","cat":"mod","name":"太阳帆","en":"Sunsail","aliases":"Sunsail  元件 30格","zone":"TOWER","onMap":true,"x":826.4,"y":285.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：天空舱。天界湾枢纽东侧高处平台。","cost":30,"effect":"加快滑翔翼的速度，但也增加能量消耗。","matrixRow":4,"matrixCol":5,"matrixPosLabel":"实机第 5 行第 6 列","iconKey":"TURBO_GLIDE"},{"id":"mod_nacre_drought","cat":"mod","name":"母贝短缺","en":"Nacre Drought","aliases":"Nacre Drought  元件 负费扩容","zone":"GABOU_BELLTOWER","onMap":true,"x":862.0,"y":466.9,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。钟塔枢纽下方结晶路径机器人残骸处。","cost":-15,"effect":"扩容 +15 格，但是「母贝容器」不能修复防护镀层。","matrixRow":5,"matrixCol":0,"matrixPosLabel":"实机底排负费第 1 位","iconKey":"DRY_FOUNTAINS"},{"id":"mod_imperfect_focus","cat":"mod","name":"非完美聚焦","en":"Imperfect Focus","aliases":"Imperfect Focus  元件 负费扩容","zone":"SECURITY_MAIN","onMap":true,"x":480.7,"y":565.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（居所）。居所冰炮后方通道，利用闪避重置跳跃穿过寒风。","cost":-5,"effect":"扩容 +5 格，但是闪躲攻击的时机会缩短。","matrixRow":5,"matrixCol":1,"matrixPosLabel":"实机底排负费第 2 位","iconKey":"KURO_CHARM"},{"id":"mod_resources_shortage","cat":"mod","name":"资源短缺","en":"Resources Shortage","aliases":"Resources Shortage  元件 负费扩容","zone":"GABOU_MAIN","onMap":true,"x":826.2,"y":497.9,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。站在树叶上按方向键下加跳跃穿过树叶。安港鸟舍树叶平台下方，站树叶按「下+跳」穿过。","cost":-5,"effect":"扩容 +5 格，但是击败敌人后掉落的「母贝液滴」较少。","matrixRow":5,"matrixCol":2,"matrixPosLabel":"实机底排负费第 3 位","iconKey":"LESS_SCRAPS"},{"id":"mod_thinner_frame","cat":"mod","name":"轻量化躯壳","en":"Thinner Frame","aliases":"Thinner Frame 轻薄机身 纤薄框架 元件 商店","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"救出 1 名梅尔回收机「正弦（SIN）」后在梅尔商店购买。","cost":-15,"effect":"扩容 +15 格，但是移除一层防护。","matrixRow":5,"matrixCol":3,"matrixPosLabel":"实机底排负费第 4 位","iconKey":"SHIELD_DEC"},{"id":"mod_split_process","cat":"mod","name":"拆分处理","en":"Split Process","aliases":"Split Process  元件 负费扩容","zone":"SECURITY_MAIN","onMap":true,"x":1076.7,"y":564.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：步道入口。实验室成为海琳博士助手位置左侧。","cost":-15,"effect":"扩容 +15 格，但是能量恢复减慢。","matrixRow":5,"matrixCol":4,"matrixPosLabel":"实机底排负费第 5 位","iconKey":"SLOW_ENERGY"},{"id":"mod_oath_to_ember","cat":"mod","name":"于烬誓言","en":"Oath to Ember","aliases":"Oath to Ember  元件 负费扩容","zone":"HALYNROOM","onMap":true,"x":291.3,"y":764.4,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：枢纽（实验室）。实验室枢纽西北浊水蓄水池挑战，用能量碎片破紫墙。","cost":-25,"effect":"扩容 +25 格，但是在战斗中受到的伤害翻倍。","matrixRow":5,"matrixCol":5,"matrixPosLabel":"实机底排负费第 6 位","iconKey":"DAREDEVIL"},{"id":"mod_defective_core","cat":"mod","name":"缺陷核心","en":"Defective Core","aliases":"Defective Core  元件 负费扩容","zone":"HUB","onMap":true,"x":710.7,"y":452.0,"lower":false,"source":"条件奖励","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。收集全部 12 根蜡烛获得。将全部 12 根蜡烛献给断脊上方的眸之碎片（阿丝玛）。","cost":-35,"effect":"扩容 +35 格，但是完全关闭防护镀层。开启深渊大门必备。","matrixRow":5,"matrixCol":6,"matrixPosLabel":"实机底排负费第 7 位","iconKey":"GLASS_CANNON"},{"id":"ext_map_1","cat":"mod_ext","name":"调整元件扩展 #1（<数据删除>）","en":"Mod Extension #1","aliases":"扩展 扩容 矩阵","zone":"SECURITY_MAIN","onMap":true,"x":325.0,"y":566.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。从下层打碎冰墙跟着风场到上层左边"},{"id":"ext_map_2","cat":"mod_ext","name":"调整元件扩展 #2（步道）","en":"Mod Extension #2","aliases":"扩展 扩容 矩阵","zone":"GAVIN_MAIN","onMap":true,"x":1117.0,"y":376.1,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「枢纽（穹）」出发探索步道对应房间获取。"},{"id":"ext_shop_1","cat":"mod_ext","name":"调整元件扩展 #3（梅尔初始库存）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店初始库存购买（+10 格）。"},{"id":"ext_shop_2","cat":"mod_ext","name":"调整元件扩展 #4（梅尔初始库存）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店初始库存购买（+10 格）。"},{"id":"ext_shop_3","cat":"mod_ext","name":"调整元件扩展 #5（救出正弦后）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在地基救出回收机「正弦（SIN）」后在梅尔商店购买（+10 格）。"},{"id":"ext_shop_4","cat":"mod_ext","name":"调整元件扩展 #6（救出正切后）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在都市救出回收机「正切（TAN）」后在梅尔商店购买（+10 格）。"},{"id":"ext_shop_5","cat":"mod_ext","name":"调整元件扩展 #7（救出正切后）","en":"Mod Extension (Shop)","aliases":"扩展 扩容 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在都市救出回收机「正切（TAN）」后在梅尔商店购买（+10 格）。"},{"id":"key_b9jlx3c9kkscusy","cat":"key","name":"筒仓门禁卡","en":"Silo Access Badge","aliases":"筒仓 梅尔商店上方","zone":"HUB","onMap":true,"x":672.8,"y":524.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。需要发夹"},{"id":"key_un1urgxpq0xltea","cat":"key","name":"钟塔访客通行证 #1（都市）","en":"Bell Tower Visitor Pass #1","aliases":"钟楼访客通行证 都市","zone":"LQCITY_MAIN","onMap":true,"x":254.6,"y":446.5,"lower":false,"source":"地图探索","req":"发夹","route":"从「市政厅」出发探索都市对应房间获取。"},{"id":"key_kywkse0c1uz07nu","cat":"key","name":"友好的邀请","en":"Friendly Invitation","aliases":"朋友 邀请函","zone":"GAVIN_MAIN","onMap":true,"x":1147.5,"y":428.1,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"key_27tcau12qpteap3","cat":"key","name":"切断的指尖","en":"Severed Fingertip","aliases":"断指 转轮","zone":"HALYNROOM","onMap":true,"x":616.0,"y":878.2,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。用来修复转轮，从隐藏通道跳下来到此处"},{"id":"key_uthe4xyfpdutp6k","cat":"key","name":"「坩埚」报告：提纯催化剂状态","en":"Crucible Report: Catalyst","aliases":"坩埚报告 1","zone":"CUVE_MAIN","onMap":true,"x":985.2,"y":758.9,"lower":true,"source":"地图探索","req":"转轮 240° / 神行步","route":"从「枢纽（坩埚）」出发探索坩埚对应房间获取。"},{"id":"key_qqbm6te3b73bxrp","cat":"key","name":"「坩埚」报告：结晶过程","en":"Crucible Report: Crystallization","aliases":"坩埚报告 2","zone":"CUVE_MAIN","onMap":true,"x":1169.1,"y":764.6,"lower":true,"source":"地图探索","req":"转轮 240° / 神行步","route":"从「枢纽（坩埚）」出发探索坩埚对应房间获取。"},{"id":"key_v9ohsrjvli2pq9w","cat":"key","name":"露拉的图章","en":"Lura's Seal","aliases":"露拉 印章 调谐室","zone":"LQCITY_MAIN","onMap":true,"x":394.1,"y":293.6,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。用于开启调谐室"},{"id":"key_j82tymu88si0j0l","cat":"key","name":"鸟舍通行卡","en":"Aviaries Passepartout","aliases":"鸟舍 弗罗拉","zone":"SECURITY_MAIN","onMap":true,"x":903.2,"y":579.1,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"从「枢纽（钟塔）」出发探索<数据删除>对应房间获取。"},{"id":"key_1y7ufzurg4g98fx","cat":"key","name":"「脊」艾冷的碎片","en":"Fragment of the Spine","aliases":"艾冷 碎片","zone":"PEARLPIT_MAIN","onMap":true,"x":1128.4,"y":893.1,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"key_jxbxilrzfwjs1td","cat":"key","name":"钟塔访客通行证 #2（安港瀑布后）","en":"Bell Tower Visitor Pass #2","aliases":"钟楼访客通行证 安港 瀑布 神行","zone":"GABOU_MAIN","onMap":true,"x":826.5,"y":463.0,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。需要从右边修复锚点，再从这边钩锁进去"},{"id":"key_gm6cpmawaie2pzz","cat":"key","name":"老式钥匙","en":"Old-Fashioned Key","aliases":"卡尔德隆 历史大厅","zone":"LQCITY_MAIN","onMap":true,"x":238.0,"y":483.8,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。打完 BOSS 右边小房间的冰面上"},{"id":"key_tovwte0fxlnshx5","cat":"key","name":"海琳博士的雇佣记录","en":"Dr. Halyn's Employment Ledger","aliases":"海琳 钥匙 雇佣","zone":"SECURITY_MAIN","onMap":true,"x":1086.1,"y":568.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：步道入口。同意一系列条款之后成为海琳博士的助手"},{"id":"curio_cj8bp55ckcm75rn","cat":"curio","name":"金属古董（成对吊坠）","en":"Dual Pendant","aliases":"古董 金属 吊坠","zone":"HUB","onMap":true,"x":713.1,"y":468.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。注意背景黑板上的提示。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_wkmgl9hrwjhkfam","cat":"curio","name":"完好无损的古董（完好无损的日记）","en":"Pristine Journal","aliases":"古董 日记","zone":"LQCITY_MAIN","onMap":true,"x":308.8,"y":495.4,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：城市大门。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_7n3y2escqznu2c5","cat":"curio","name":"神秘古董（标准规格生化样品）","en":"Biochemical Sample","aliases":"古董 生化 神秘","zone":"GAROOT_MAIN","onMap":true,"x":876.8,"y":541.1,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：枢纽（钟塔）。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_p8x8e7sscuhyekc","cat":"curio","name":"毛绒古董（战斗训练练习靶）","en":"Training Target","aliases":"古董 毛绒 练习靶","zone":"HUB","onMap":true,"x":681.2,"y":468.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。从结晶化母贝继续向右上爬天花板。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_45sdtwwf2r0bmmq","cat":"curio","name":"不成双的鞋（奇异古董）","en":"Orphaned Shoe","aliases":"古董 鞋 天界湾","zone":"TOWER","onMap":true,"x":1002.6,"y":261.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：枢纽（典阁）。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_dxcr4dwibi8xbtp","cat":"curio","name":"令人不安的古董（微型「珠」）","en":"Miniature Pearls","aliases":"古董 珠 微型","zone":"LQCITY_MAIN","onMap":true,"x":372.0,"y":469.1,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：城市大门。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"curio_hd4jpllksfz3kkq","cat":"curio","name":"陈旧古董（地球遗物）","en":"Earthen Relic","aliases":"古老古董 陶土遗物 地球遗物 古董","zone":"LQCITY_MAIN","onMap":true,"x":427.7,"y":443.4,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：城市大门。从文件都是我们的错位置向右飘浮，路上有两个横杆可以降落回复能量，一路来到房间最右边尽头。集齐后依次交给卡普西娜（Capucine，每次交互后在枢纽休息刷新位置：筒仓→断脊希伊旁→梅尔商店附近→安港欧兰忒右→步道入口右→血之圣所外→都市上层→L1 断脊左）解锁成就「揭晓」。"},{"id":"candle_1","cat":"candle","name":"蜡烛 #1（安港）","en":"Candle #1","aliases":"蜡烛 缺陷核心 安港","zone":"GABOU_MAIN","onMap":true,"x":923.4,"y":437.5,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。需要神行步。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_2","cat":"candle","name":"蜡烛 #2（安港）","en":"Candle #2","aliases":"蜡烛 缺陷核心 安港","zone":"GABOU_MAIN","onMap":true,"x":791.6,"y":445.6,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_3","cat":"candle","name":"蜡烛 #3（都市）","en":"Candle #3","aliases":"蜡烛 缺陷核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":241.1,"y":457.5,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。从室外的冰墙使用神行步爬过来。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_4","cat":"candle","name":"蜡烛 #4（钟塔）","en":"Candle #4","aliases":"蜡烛 缺陷核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":894.4,"y":486.0,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。强制战斗胜利后获得。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_5","cat":"candle","name":"蜡烛 #5（钟塔）","en":"Candle #5","aliases":"蜡烛 缺陷核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":857.8,"y":488.0,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。需要神行步。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_6","cat":"candle","name":"蜡烛 #6（都市）","en":"Candle #6","aliases":"蜡烛 缺陷核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":296.1,"y":495.8,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。和埃尔辛对话后获得。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_7","cat":"candle","name":"蜡烛 #7（地基）","en":"Candle #7","aliases":"蜡烛 缺陷核心 地基","zone":"LQUNDER_MAIN","onMap":true,"x":348.5,"y":531.8,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：城市大门。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_8","cat":"candle","name":"蜡烛 #8（<数据删除>）","en":"Candle #8","aliases":"蜡烛 缺陷核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":1277.0,"y":561.9,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：<数据删除>（步道侧）。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_9","cat":"candle","name":"蜡烛 #9（<数据删除>）","en":"Candle #9","aliases":"蜡烛 缺陷核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":313.5,"y":599.9,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：储藏库穿梭机。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_10","cat":"candle","name":"蜡烛 #10（阿谀者圣所）","en":"Candle #10","aliases":"蜡烛 缺陷核心 阿谀者圣所","zone":"SANCTUARY","onMap":true,"x":866.7,"y":851.8,"lower":true,"source":"地图探索","req":"弹弓","route":"最近枢纽：枢纽（深渊）。将出口调整到右下。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_11","cat":"candle","name":"蜡烛 #11（深渊）","en":"Candle #11","aliases":"蜡烛 缺陷核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1291.9,"y":864.8,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"最近枢纽：枢纽（深渊）。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"candle_12","cat":"candle","name":"蜡烛 #12（实验室）","en":"Candle #12","aliases":"蜡烛 缺陷核心 实验室","zone":"HALYNROOM","onMap":true,"x":594.7,"y":872.3,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。探索该房间角落容器/平台获取。集齐 12 根后献给断脊上方「眸之碎片」获得缺陷核心。"},{"id":"serial_1","cat":"serial","name":"序列号片段 #1（<数据删除>·滚轮下方隐藏通道）","en":"Fragmented Serial Number #1 (in the deepest parts)","aliases":"序列号 片段 制造商 制造厂 <数据删除> 地基侧 滚轮 母贝池 in the deepest parts","zone":"SECURITY_MAIN","onMap":true,"x":148.0,"y":576.0,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：<数据删除>（地基侧） / 储藏库穿梭机。在<数据删除>地基侧中部走廊母贝池（Nacre Basin）左侧的上下移动滚轮（跳跳乐平台）正下方找到地面小洞，钻入下层隐藏管道并一路向左走到紫光电路房间尽头拾取。集齐全部 6 枚后，前往储藏库右侧锯片缝隙下方开启「制造厂」密码大门。"},{"id":"serial_2","cat":"serial","name":"序列号片段 #2（<数据删除>·传送带左格栅下方）","en":"Fragmented Serial Number #2 (where our existence)","aliases":"序列号 片段 制造商 制造厂 <数据删除> 步道侧 传送带 红色管道 where our existence","zone":"SECURITY_MAIN","onMap":true,"x":1119.4,"y":614.0,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：<数据删除>（步道侧）。从步道侧<数据删除>枢纽向左下方进入悬挂货箱传送带区域，沿传送带一路向左，在铁格栅与红色管道前的下方小缝隙处跳下，继续向左走到通道尽头拾取。集齐全部 6 枚后，前往储藏库右侧锯片缝隙下方开启「制造厂」密码大门。"},{"id":"serial_3","cat":"serial","name":"序列号片段 #3（<数据删除>·传送带右圆门通风口）","en":"Fragmented Serial Number #3 (we are waiting)","aliases":"序列号 片段 制造商 制造厂 <数据删除> 步道侧 传送带 圆形大门 通风口 we are waiting","zone":"SECURITY_MAIN","onMap":true,"x":1167.1,"y":612.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：<数据删除>（步道侧）。从步道侧<数据删除>枢纽进入下方悬挂货箱传送带区域，踩着悬挂货物一路向右跳跃，在货箱驶出的大型圆形大门正下方下落，钻入右下角隐藏通风口内拾取。集齐全部 6 枚后，前往储藏库右侧锯片缝隙下方开启「制造厂」密码大门。"},{"id":"serial_4","cat":"serial","name":"序列号片段 #4（<数据删除>·步道枢纽西侧大厅）","en":"Fragmented Serial Number #4 (find us)","aliases":"序列号 片段 制造商 制造厂 <数据删除> 步道侧 电梯 大厅 find us","zone":"SECURITY_MAIN","onMap":true,"x":1219.7,"y":571.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：<数据删除>（步道侧）。从步道塔楼乘电梯降至 L-1: <数据删除> 后一直向右推进（或传送至步道侧<数据删除>枢纽往左走出一步），位于枢纽西侧大厅东南角明面处，直接拾取（6 枚中最容易发现的一枚）。集齐全部 6 枚后，前往储藏库右侧锯片缝隙下方开启「制造厂」密码大门。"},{"id":"serial_5","cat":"serial","name":"序列号片段 #5（<数据删除>·激光竖井左下通风口）","en":"Fragmented Serial Number #5 (of the vaults)","aliases":"序列号 片段 制造商 制造厂 <数据删除> 地基侧 激光 竖井 移动方块 通风口 of the vaults","zone":"SECURITY_MAIN","onMap":true,"x":165.0,"y":600.0,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：<数据删除>（地基侧） / 储藏库穿梭机。从地基侧<数据删除>枢纽向右穿过母贝池走廊（或从储藏库穿梭机向左穿过货柜大厅），进入有激光与上下移动方块的垂直竖井，躲在移动方块后方避开激光垂降到底部，钻入西南角（左下侧）墙壁通风口尽头拾取。集齐全部 6 枚后，前往储藏库右侧锯片缝隙下方开启「制造厂」密码大门。"},{"id":"serial_6","cat":"serial","name":"序列号片段 #6（<数据删除>·地基枢纽正下方房间）","en":"Fragmented Serial Number #6 (comes to an end)","aliases":"序列号 片段 制造商 制造厂 <数据删除> 地基侧 枢纽下方 玻璃窗 comes to an end","zone":"SECURITY_MAIN","onMap":true,"x":105.0,"y":563.5,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"最近枢纽：<数据删除>（地基侧）。位于地基侧<数据删除>枢纽正下方相连的红地玻璃窗房间内，从枢纽右侧地面缺口直接落入正下方房间即可在地面看到发光拾取点。集齐全部 6 枚后，前往储藏库右侧锯片缝隙下方开启「制造厂」密码大门。"},{"id":"legacy_1","cat":"legacy","name":"先祖遗产（断脊）","en":"Forebear's Legacy #1","aliases":"遗产 攻击强化","zone":"HUB","onMap":true,"x":1012.6,"y":454.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「步道入口」出发探索断脊对应房间获取。"},{"id":"legacy_2","cat":"legacy","name":"格尔，「眸」之「守声者」","en":"Forebear's Legacy #2","aliases":"遗产 攻击强化","zone":"HUB","onMap":true,"x":729.9,"y":470.3,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。从右边笼子一路爬墙上来"},{"id":"legacy_3","cat":"legacy","name":"娜芙，「眸」之「守声者」","en":"Forebear's Legacy #3","aliases":"遗产 攻击强化","zone":"LQCITY_LIHO","onMap":true,"x":145.1,"y":455.2,"lower":false,"source":"地图探索","req":"神行步","route":"最近枢纽：血之圣所。击败安希尔和塔尔加之后获得"},{"id":"legacy_4","cat":"legacy","name":"伊赛，「眸」之「守声者」","en":"Forebear's Legacy #4","aliases":"遗产 攻击强化","zone":"HUB","onMap":true,"x":752.0,"y":465.0,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「枢纽（断脊）」出发探索断脊对应房间获取。"},{"id":"legacy_5","cat":"legacy","name":"阿露，「眸」之「守声者」","en":"Forebear's Legacy #5","aliases":"遗产 攻击强化","zone":"PEARLPIT_MAIN","onMap":true,"x":1173.4,"y":892.7,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"minion_tan","cat":"minion","name":"正切（TAN）","en":"TAN","aliases":"梅尔 回收机 TAN 正切","zone":"LQCITY_MAIN","onMap":true,"x":293.7,"y":446.9,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。需要神行步穿过风场，到对面关闭开关"},{"id":"minion_cos","cat":"minion","name":"余弦（COS）","en":"COS","aliases":"梅尔 回收机 COS 余弦","zone":"GABOU_MAIN","onMap":true,"x":908.3,"y":472.6,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。强制战斗结束对话"},{"id":"minion_sin","cat":"minion","name":"正弦（SIN）","en":"SIN","aliases":"梅尔 回收机 SIN 正弦","zone":"LQUNDER_MAIN","onMap":true,"x":247.2,"y":563.6,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：储藏库穿梭机。打碎冰块把它救出来"},{"id":"coating_map_1","cat":"coating","name":"镀层部件 #1（钟塔）","en":"Coating Component #1","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":855.9,"y":369.1,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。拿到滑翔翼从右边飘过来"},{"id":"coating_map_2","cat":"coating","name":"镀层部件 #2（都市）","en":"Coating Component #2","aliases":"镀层 护甲 部件 都市","zone":"LQCITY_MAIN","onMap":true,"x":233.9,"y":430.3,"lower":false,"source":"地图探索","req":"发夹","route":"从「市政厅」出发探索都市对应房间获取。"},{"id":"coating_map_3","cat":"coating","name":"镀层部件 #3（钟塔）","en":"Coating Component #3","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":882.4,"y":434.2,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"coating_map_4","cat":"coating","name":"镀层部件 #4（步道）","en":"Coating Component #4","aliases":"镀层 护甲 部件 步道","zone":"GAVIN_MAIN","onMap":true,"x":1206.9,"y":450.8,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"coating_map_5","cat":"coating","name":"镀层部件 #5（安港）","en":"Coating Component #5","aliases":"镀层 护甲 部件 安港","zone":"GABOU_MAIN","onMap":true,"x":1004.0,"y":485.0,"lower":false,"source":"地图探索","req":"闪避","route":"从「步道入口」出发探索安港对应房间获取。"},{"id":"coating_map_6","cat":"coating","name":"镀层部件 #6（居所）","en":"Coating Component #6","aliases":"镀层 护甲 部件 居所","zone":"LQRUINS_MAIN","onMap":true,"x":522.4,"y":493.8,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"从「枢纽（居所）」出发探索居所对应房间获取。"},{"id":"coating_map_7","cat":"coating","name":"镀层部件 #7（断脊）","en":"Coating Component #7","aliases":"镀层 护甲 部件 断脊","zone":"HUB","onMap":true,"x":734.3,"y":520.8,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。解锁希伊地图以后可以被她托举上来"},{"id":"coating_map_8","cat":"coating","name":"镀层部件 #8（钟塔）","en":"Coating Component #8","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":870.3,"y":521.6,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"coating_map_9","cat":"coating","name":"镀层部件 #9（钟塔）","en":"Coating Component #9","aliases":"镀层 护甲 部件 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":859.3,"y":521.9,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。需要弹弓"},{"id":"coating_map_10","cat":"coating","name":"镀层部件 #10（野性林下）","en":"Coating Component #10","aliases":"镀层 护甲 部件 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":915.7,"y":528.3,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「枢纽（钟塔）」出发探索野性林下对应房间获取。"},{"id":"coating_map_11","cat":"coating","name":"镀层部件 #11（断脊）","en":"Coating Component #11","aliases":"镀层 护甲 部件 断脊","zone":"HUB","onMap":true,"x":811.3,"y":557.1,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"从「枢纽（断脊）」出发探索断脊对应房间获取。"},{"id":"coating_map_12","cat":"coating","name":"镀层部件 #12（<数据删除>）","en":"Coating Component #12","aliases":"镀层 护甲 部件 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":869.4,"y":569.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（钟塔）。钩右边的锚点跳到上面"},{"id":"coating_map_13","cat":"coating","name":"镀层部件 #13（<数据删除>）","en":"Coating Component #13","aliases":"镀层 护甲 部件 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":555.8,"y":582.2,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（居所）。强制战斗结束，开容器获得"},{"id":"coating_map_14","cat":"coating","name":"镀层部件 #14（储藏库）","en":"Coating Component #14","aliases":"镀层 护甲 部件 储藏库","zone":"TUBE_MAIN","onMap":true,"x":690.9,"y":779.7,"lower":true,"source":"地图探索","req":"雇佣记录 / 弹弓","route":"从「储藏库」出发探索储藏库对应房间获取。"},{"id":"coating_map_15","cat":"coating","name":"镀层部件 #15（坩埚）","en":"Coating Component #15","aliases":"镀层 护甲 部件 坩埚","zone":"CUVE_MAIN","onMap":true,"x":1138.8,"y":788.5,"lower":true,"source":"地图探索","req":"转轮 240° / 神行步","route":"从「枢纽（坩埚）」出发探索坩埚对应房间获取。"},{"id":"coating_map_16","cat":"coating","name":"镀层部件 #16（实验室）","en":"Coating Component #16","aliases":"镀层 护甲 部件 实验室","zone":"HALYNROOM","onMap":true,"x":465.7,"y":807.2,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"从「储藏库」出发探索实验室对应房间获取。"},{"id":"coating_map_17","cat":"coating","name":"镀层部件 #17（实验室）","en":"Coating Component #17","aliases":"镀层 护甲 部件 实验室","zone":"HALYNROOM","onMap":true,"x":812.7,"y":820.9,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。管道三岔路走左上"},{"id":"coating_map_18","cat":"coating","name":"镀层部件 #18（深渊）","en":"Coating Component #18","aliases":"镀层 护甲 部件 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1061.7,"y":862.7,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"coating_shop_1","cat":"coating","name":"镀层部件 #19（梅尔商店）","en":"Coating Component #19 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_2","cat":"coating","name":"镀层部件 #20（梅尔商店）","en":"Coating Component #20 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_3","cat":"coating","name":"镀层部件 #21（梅尔商店）","en":"Coating Component #21 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_4","cat":"coating","name":"镀层部件 #22（梅尔商店）","en":"Coating Component #22 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_5","cat":"coating","name":"镀层部件 #23（梅尔商店）","en":"Coating Component #23 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"coating_shop_6","cat":"coating","name":"镀层部件 #24（梅尔商店）","en":"Coating Component #24 (Shop)","aliases":"镀层 商店 梅尔","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"商店购买","req":"梅尔商店","route":"在断脊梅尔商店使用老旧核心与母贝购买。每集齐 4 个镀层部件修复 1 层防护涂层。"},{"id":"core_1","cat":"core","name":"老旧核心 #1（天界湾）","en":"Old Core #1","aliases":"老旧核心 核心 天界湾","zone":"TOWER","onMap":true,"x":759.1,"y":242.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"从「天空舱」出发探索天界湾对应房间获取。"},{"id":"core_2","cat":"core","name":"老旧核心 #2（天界湾）","en":"Old Core #2","aliases":"老旧核心 核心 天界湾","zone":"TOWER","onMap":true,"x":759.7,"y":291.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 神行步","route":"从「天空舱」出发探索天界湾对应房间获取。"},{"id":"core_3","cat":"core","name":"老旧核心 #3（步道）","en":"Old Core #3","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1049.9,"y":357.1,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「枢纽（穹）」出发探索步道对应房间获取。"},{"id":"core_4","cat":"core","name":"老旧核心 #4（苍穹林冠）","en":"Old Core #4","aliases":"老旧核心 核心 苍穹林冠","zone":"GAROOF_MAIN","onMap":true,"x":972.6,"y":386.1,"lower":false,"source":"地图探索","req":"滑翔翼 / 踏水步","route":"从「枢纽（穹）」出发探索苍穹林冠对应房间获取。"},{"id":"core_5","cat":"core","name":"老旧核心 #5（断脊）","en":"Old Core #5","aliases":"老旧核心 核心 断脊","zone":"HUB","onMap":true,"x":832.6,"y":389.9,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（钟塔）。需要神行步"},{"id":"core_6","cat":"core","name":"老旧核心 #6（苍穹林冠）","en":"Old Core #6","aliases":"老旧核心 核心 苍穹林冠","zone":"GAROOF_MAIN","onMap":true,"x":1026.3,"y":393.6,"lower":false,"source":"地图探索","req":"滑翔翼 / 踏水步","route":"从「枢纽（穹）」出发探索苍穹林冠对应房间获取。"},{"id":"core_7","cat":"core","name":"老旧核心 #7（步道）","en":"Old Core #7","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1140.7,"y":408.7,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"core_8","cat":"core","name":"老旧核心 #8（步道）","en":"Old Core #8","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1123.7,"y":420.5,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"core_9","cat":"core","name":"老旧核心 #9（钟塔）","en":"Old Core #9","aliases":"老旧核心 核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":870.1,"y":423.3,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"core_10","cat":"core","name":"老旧核心 #10（都市）","en":"Old Core #10","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":261.5,"y":435.9,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。需要神行步从左边房间爬上去"},{"id":"core_11","cat":"core","name":"老旧核心 #11（都市）","en":"Old Core #11","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":486.0,"y":448.7,"lower":false,"source":"地图探索","req":"发夹","route":"从「枢纽（居所）」出发探索都市对应房间获取。"},{"id":"core_12","cat":"core","name":"老旧核心 #12（安港）","en":"Old Core #12","aliases":"老旧核心 核心 安港","zone":"GABOU_MAIN","onMap":true,"x":920.8,"y":458.3,"lower":false,"source":"地图探索","req":"闪避","route":"从「枢纽（钟塔）」出发探索安港对应房间获取。"},{"id":"core_13","cat":"core","name":"老旧核心 #13（步道）","en":"Old Core #13","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1228.7,"y":471.2,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"从「步道塔楼」出发探索步道对应房间获取。"},{"id":"core_14","cat":"core","name":"老旧核心 #14（钟塔）","en":"Old Core #14","aliases":"老旧核心 核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":876.4,"y":471.4,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"最近枢纽：枢纽（钟塔）。站在树叶上按方向键下加跳跃穿过树叶"},{"id":"core_15","cat":"core","name":"老旧核心 #15（步道）","en":"Old Core #15","aliases":"老旧核心 核心 步道","zone":"GAVIN_MAIN","onMap":true,"x":1028.2,"y":471.6,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道入口。需要神行步"},{"id":"core_16","cat":"core","name":"老旧核心 #16（都市）","en":"Old Core #16","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":246.7,"y":477.3,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。右边隐藏下去"},{"id":"core_17","cat":"core","name":"老旧核心 #17（安港）","en":"Old Core #17","aliases":"老旧核心 核心 安港","zone":"GABOU_MAIN","onMap":true,"x":967.1,"y":477.8,"lower":false,"source":"地图探索","req":"闪避","route":"从「步道入口」出发探索安港对应房间获取。"},{"id":"core_18","cat":"core","name":"老旧核心 #18（都市）","en":"Old Core #18","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":271.2,"y":481.2,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。和庞西亚对话"},{"id":"core_19","cat":"core","name":"老旧核心 #19（钟塔）","en":"Old Core #19","aliases":"老旧核心 核心 钟塔","zone":"GABOU_BELLTOWER","onMap":true,"x":869.8,"y":511.1,"lower":false,"source":"地图探索","req":"闪避 / 滑翔翼","route":"从「枢纽（钟塔）」出发探索钟塔对应房间获取。"},{"id":"core_20","cat":"core","name":"老旧核心 #20（安港）","en":"Old Core #20","aliases":"老旧核心 核心 安港","zone":"GABOU_MAIN","onMap":true,"x":930.0,"y":511.6,"lower":false,"source":"地图探索","req":"闪避","route":"最近枢纽：枢纽（钟塔）。和欧兰忒对话"},{"id":"core_21","cat":"core","name":"老旧核心 #21（都市）","en":"Old Core #21","aliases":"老旧核心 核心 都市","zone":"LQCITY_MAIN","onMap":true,"x":213.9,"y":513.4,"lower":false,"source":"地图探索","req":"发夹","route":"从「血之圣所」出发探索都市对应房间获取。"},{"id":"core_22","cat":"core","name":"老旧核心 #22（断脊）","en":"Old Core #22","aliases":"老旧核心 核心 断脊","zone":"HUB","onMap":true,"x":755.9,"y":517.5,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。从隐藏花盆跳下"},{"id":"core_23","cat":"core","name":"老旧核心 #23（居所）","en":"Old Core #23","aliases":"老旧核心 核心 居所","zone":"LQRUINS_MAIN","onMap":true,"x":603.6,"y":520.3,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（居所）。初期可以下劈小怪上来，或者后期使用神行步"},{"id":"core_24","cat":"core","name":"老旧核心 #24（地基）","en":"Old Core #24","aliases":"老旧核心 核心 地基","zone":"LQUNDER_MAIN","onMap":true,"x":459.8,"y":526.5,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「城市大门」出发探索地基对应房间获取。"},{"id":"core_25","cat":"core","name":"老旧核心 #25（<数据删除>）","en":"Old Core #25","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":125.7,"y":532.6,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"从「<数据删除>（地基侧）」出发探索<数据删除>对应房间获取。"},{"id":"core_26","cat":"core","name":"老旧核心 #26（<数据删除>）","en":"Old Core #26","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":191.8,"y":532.8,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：血之圣所。需要神行步"},{"id":"core_27","cat":"core","name":"老旧核心 #27（野性林下）","en":"Old Core #27","aliases":"老旧核心 核心 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":872.7,"y":557.1,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：枢纽（钟塔）。从左边平台打花朵跳到对面，和阿周那对话"},{"id":"core_28","cat":"core","name":"老旧核心 #28（野性林下）","en":"Old Core #28","aliases":"老旧核心 核心 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":833.8,"y":557.7,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「枢纽（断脊）」出发探索野性林下对应房间获取。"},{"id":"core_29","cat":"core","name":"老旧核心 #29（野性林下）","en":"Old Core #29","aliases":"老旧核心 核心 野性林下","zone":"GAROOT_MAIN","onMap":true,"x":902.0,"y":564.5,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"从「枢纽（钟塔）」出发探索野性林下对应房间获取。"},{"id":"core_30","cat":"core","name":"老旧核心 #30（<数据删除>）","en":"Old Core #30","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":189.9,"y":565.4,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"从「储藏库穿梭机」出发探索<数据删除>对应房间获取。"},{"id":"core_31","cat":"core","name":"老旧核心 #31（<数据删除>）","en":"Old Core #31","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":408.9,"y":566.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。从房间左侧使用神行步上去，滑翔要右边"},{"id":"core_32","cat":"core","name":"老旧核心 #32（<数据删除>）","en":"Old Core #32","aliases":"老旧核心 核心 <数据删除>","zone":"SECURITY_MAIN","onMap":true,"x":352.8,"y":567.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。从右边入口滑冰，空中滑翔过来"},{"id":"core_33","cat":"core","name":"老旧核心 #33（储藏库）","en":"Old Core #33","aliases":"老旧核心 核心 储藏库","zone":"TUBE_MAIN","onMap":true,"x":584.5,"y":800.7,"lower":true,"source":"地图探索","req":"雇佣记录 / 弹弓","route":"从「储藏库」出发探索储藏库对应房间获取。"},{"id":"core_34","cat":"core","name":"老旧核心 #34（储藏库）","en":"Old Core #34","aliases":"老旧核心 核心 储藏库","zone":"TUBE_MAIN","onMap":true,"x":611.9,"y":829.5,"lower":true,"source":"地图探索","req":"雇佣记录 / 弹弓","route":"最近枢纽：储藏库。右边管道下去"},{"id":"core_35","cat":"core","name":"老旧核心 #35（实验室）","en":"Old Core #35","aliases":"老旧核心 核心 实验室","zone":"HALYNROOM","onMap":true,"x":511.9,"y":832.5,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"从「储藏库」出发探索实验室对应房间获取。"},{"id":"core_36","cat":"core","name":"老旧核心 #36（实验室）","en":"Old Core #36","aliases":"老旧核心 核心 实验室","zone":"HALYNROOM","onMap":true,"x":1090.5,"y":837.8,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：枢纽（深渊）。从枢纽（深渊）左侧通道向上爬，途中右转"},{"id":"core_37","cat":"core","name":"老旧核心 #37（深渊）","en":"Old Core #37","aliases":"老旧核心 核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1109.2,"y":855.4,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"core_38","cat":"core","name":"老旧核心 #38（深渊）","en":"Old Core #38","aliases":"老旧核心 核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1069.7,"y":886.8,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"core_39","cat":"core","name":"老旧核心 #39（深渊）","en":"Old Core #39","aliases":"老旧核心 核心 深渊","zone":"PEARLPIT_MAIN","onMap":true,"x":1053.7,"y":898.9,"lower":true,"source":"地图探索","req":"6 序列号 + 缺陷核心","route":"从「枢纽（深渊）」出发探索深渊对应房间获取。"},{"id":"boss_2wnn9ytcv9wclx1","cat":"boss","name":"伊吉斯，破旧的哨兵","en":"Egis","aliases":"Boss 首领 Egis","zone":"LQRUINS_MAIN","onMap":true,"x":644.6,"y":549.1,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（断脊）。游戏前期首个 Boss，击败后解锁发夹。"},{"id":"boss_jb7je8exuae6587","cat":"boss","name":"海琳博士","en":"Dr. Halyn","aliases":"Boss 首领 Dr. Halyn","zone":"HALYNROOM","onMap":true,"x":246.3,"y":854.0,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：枢纽（实验室）。实验室核心 Boss，击败后推进「手」主线。"},{"id":"boss_jaitew5uadidn2h","cat":"boss","name":"阿提，心之守声者","en":"Ati","aliases":"Boss 首领 Ati","zone":"HUB","onMap":true,"x":708.0,"y":487.5,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。集齐 4 个部位后开启的常规结局主线 Boss。"},{"id":"boss_4hj8ye5tq98ipdz","cat":"boss","name":"弗拉德","en":"Vlad / Twisted Baron","aliases":"Boss 首领 Twisted Baron VLAD","zone":"SANCTUARY","onMap":true,"x":861.2,"y":845.8,"lower":true,"source":"地图探索","req":"弹弓","route":"最近枢纽：枢纽（深渊）。制造商区终点 Boss；击败后从东北门装备「缺陷核心」进入深渊。"},{"id":"boss_h9uivjh7wva8w6a","cat":"boss","name":"朋友，嘿嘿","en":"The Friends :)","aliases":"Boss 首领 The Friends :)","zone":"GAVIN_MAIN","onMap":true,"x":1116.0,"y":436.9,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道塔楼。需「友好的邀请」进入苍穹林冠挑战。"},{"id":"boss_6tpiwrh27aw82gt","cat":"boss","name":"安希尔和塔尔加","en":"Anshel & Targa","aliases":"Boss 首领 Anshel & Targa","zone":"LQCITY_LIHO","onMap":true,"x":105.6,"y":448.7,"lower":false,"source":"地图探索","req":"神行步","route":"最近枢纽：血之圣所。血之圣所后双人强敌，掉落娜芙的先祖遗产。"},{"id":"boss_9egnl9lqoe4xox7","cat":"boss","name":"索尔和维恩","en":"Sol & Vin","aliases":"Boss 首领 Sol & Vin","zone":"LQCITY_MAIN","onMap":true,"x":394.1,"y":330.1,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：市政厅。双人 Boss 战；战后爬至升降梯前右侧取露拉的图章。"},{"id":"boss_ly4qu7oi0xjn2vf","cat":"boss","name":"ACAT，「母贝」雕刻师","en":"ACAT","aliases":"Boss 首领 ACAT","zone":"LQRUINS_MAIN","onMap":true,"x":543.0,"y":450.4,"lower":false,"source":"地图探索","req":"发夹 / 滑翔翼","route":"最近枢纽：枢纽（居所）。步道/断脊过渡区雕刻师 Boss。"},{"id":"boss_3vc32smswcgyclh","cat":"boss","name":"弗罗拉，有知觉的「珠」网","en":"FLORA","aliases":"Boss 首领 FLORA","zone":"SECURITY_MAIN","onMap":true,"x":895.4,"y":577.8,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：枢纽（钟塔）。野性林下 Boss；身后右侧拾取鸟舍通行卡。"},{"id":"boss_nvgmubyr80w2co4","cat":"boss","name":"乌鸦，自动化死神","en":"Crow","aliases":"Boss 首领 Crow","zone":"HUB","onMap":true,"x":770.8,"y":514.6,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（断脊）。击败后获得能力「收割者」。"},{"id":"boss_0hnzqqwp2p1bp69","cat":"boss","name":"波尔特门，海琳博士的223号试验品","en":"Experiment #223","aliases":"Boss 首领 Poltergates #223","zone":"LQUNDER_MAIN","onMap":true,"x":390.8,"y":530.7,"lower":false,"source":"地图探索","req":"发夹 / 闪避","route":"最近枢纽：城市大门。都市楼梯隐藏洞口下，击败后获取增强式闪避。"},{"id":"boss_zimwqhquk5k9w9v","cat":"boss","name":"希伊","en":"Shii","aliases":"Boss 首领 SHII 断脊守护者 最终 Boss 真结局","zone":"HUB","onMap":true,"x":1078.9,"y":298.1,"lower":false,"source":"地图探索","req":"无（初始中枢）","route":"最近枢纽：枢纽（典阁）。典阁 L-3 真结局最终战，击败达成真结局「欢迎回家」。"},{"id":"boss_7xd5uf33isz7ts6","cat":"boss","name":"隆布瑞","en":"Lombri / Fertiliser","aliases":"Boss 首领 Intrusive Fertiliser","zone":"GAVIN_MAIN","onMap":true,"x":1046.3,"y":518.3,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道入口。步道入口右侧缝隙下方的可选 Boss。"},{"id":"boss_ru5eksnm22u5dhy","cat":"boss","name":"纳布，「息」之「守声者」","en":"Nabuu","aliases":"Boss 首领 Nabuu","zone":"GAVIN_MAIN","onMap":true,"x":1031.9,"y":445.2,"lower":false,"source":"地图探索","req":"闪避 / 收割者","route":"最近枢纽：步道入口。步道塔楼上层「息」之守声者。"},{"id":"boss_8417tvqc2xf5dfw","cat":"boss","name":"卡尔德隆","en":"Calderon","aliases":"Boss 首领 Calderon","zone":"LQCITY_MAIN","onMap":true,"x":224.3,"y":484.2,"lower":false,"source":"地图探索","req":"发夹","route":"最近枢纽：血之圣所。地基冰区 Boss，击败后获得老式钥匙。"},{"id":"boss_5vojpfov7eu6fc5","cat":"boss","name":"气压，天气控制个体","en":"Atmos","aliases":"Boss 首领 Atmos","zone":"SECURITY_MAIN","onMap":true,"x":379.0,"y":578.7,"lower":false,"source":"地图探索","req":"滑翔翼 / 雇佣记录","route":"最近枢纽：城市大门。都市西北方向天气控制 Boss。"},{"id":"boss_7ef00fv2ifjahem","cat":"boss","name":"黛比，海琳博士的收集者","en":"Dr. Halyn's Collector","aliases":"Boss 首领 Debby / Collector","zone":"HALYNROOM","onMap":true,"x":641.2,"y":851.1,"lower":true,"source":"地图探索","req":"弹弓 / 切断的指尖","route":"最近枢纽：储藏库。储藏库四泵路线终点 Boss，击败后救出梅尔并解锁商店「感恩」。"},{"id":"boss_sawlong","cat":"boss","name":"锯龙（Sawlong · 储藏库追逐战）","en":"Sawlong","aliases":"Boss 首领 特殊 Sawlong","zone":"TUBE_MAIN","onMap":false,"x":null,"y":null,"lower":false,"source":"特殊遭遇","req":"雇佣记录 / 弹弓","route":"储藏库主线追逐战，全程依靠发夹钩锁连击不落地逃生（不计固定 Boss 房图标，归入特殊遭遇）。"},{"id":"boss_terror_ledge","cat":"boss","name":"平台骇魔（Terror of the Ledge · 断脊公寓区）","en":"Terror of the Ledge","aliases":"Boss 首领 特殊 Terror of the Ledge","zone":"HUB","onMap":false,"x":null,"y":null,"lower":false,"source":"特殊遭遇","req":"无（初始中枢）","route":"断脊公寓区精英强敌，无伤击败解锁成就「这次不行」（Not This Time）。"}],"reconciliation":{"total":183,"onMap":160,"offMap":23,"bySource":{"商店购买":20,"开局自带":1,"特殊遭遇":2}}};
 window.MIO_TILES = null;
+window.MIO_MOD_ICONS = null;
 </script>
 <script>
 (() => {
@@ -1270,7 +1531,9 @@ window.MIO_TILES = null;
   let chkStatusFilter = 'all';
   let itemSrcFilter = 'all';
   let itemCatFilter = 'all';
+  let modTapMode = 'detail'; // 'detail' | 'own' | 'equip'
   let customMapImg = null;
+  const getModIconSrc = iconKey => iconKey ? ('icons/trinkets/' + iconKey + '.webp') : '';
 
   const saveState = () => {
     try {
@@ -1317,7 +1580,45 @@ window.MIO_TILES = null;
     detailDialog.addEventListener('pointerdown', e => { pressedOut = outside(e, detailDialog); });
     detailDialog.addEventListener('pointerup', e => { if (pressedOut && outside(e, detailDialog)) detailDialog.close(); });
   }
-  detailDialog.addEventListener('close', () => { detailDialog.returnValue = ''; });
+  detailDialog.addEventListener('close', () => {
+    detailDialog.returnValue = '';
+    detailDialog.style.transform = '';
+    detailDialog.style.transition = '';
+  });
+  // Swipe-down-to-dismiss gesture on overlay drawer handle & header
+  let sheetDragY0 = null;
+  let sheetDragDy = 0;
+  const attachSheetDrag = el => {
+    if (!el) return;
+    el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      sheetDragY0 = e.clientY;
+      sheetDragDy = 0;
+      detailDialog.style.transition = 'none';
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (sheetDragY0 === null) return;
+      sheetDragDy = Math.max(0, e.clientY - sheetDragY0);
+      detailDialog.style.transform = `translateY(${sheetDragDy}px)`;
+    });
+    const endDrag = () => {
+      if (sheetDragY0 === null) return;
+      sheetDragY0 = null;
+      detailDialog.style.transition = 'transform 160ms ease';
+      if (sheetDragDy > 60) {
+        detailDialog.style.transform = 'translateY(100%)';
+        setTimeout(() => { if (detailDialog.open) detailDialog.close(); }, 120);
+      } else {
+        detailDialog.style.transform = '';
+      }
+      sheetDragDy = 0;
+    };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  };
+  attachSheetDrag($('sheetHandleZone'));
+  attachSheetDrag($('sheetHeadDrag'));
 
   // Coordinate shift for Station Alignment (0°, 120°, 240°)
   const getLowerShiftPx = () => ((3 - state.stationRot) % 3) * PERIOD_PX / 3;
@@ -1729,16 +2030,32 @@ window.MIO_TILES = null;
     renderMapOverlays();
   };
 
-  // Detail Bottom Sheet
+  // Detail Bottom Sheet (Pull-Up Overlay Drawer)
   const openDetailDialog = (kind, id) => {
     const body = $('sheetBody');
+    const footer = $('sheetFooter');
+    const iconEl = $('sheetIcon');
     body.innerHTML = '';
+    footer.innerHTML = '';
+    iconEl.hidden = true;
+    iconEl.removeAttribute('src');
+
     if (kind === 'item') {
       const it = ITEM_MAP[id];
       if (!it) return;
       const cat = CAT_MAP[it.cat];
       const z = ZONE_MAP[it.zone];
       const done = !!state.collected[it.id];
+      const isMod = it.cat === 'mod';
+      const eq = isMod && state.equippedMods.includes(it.id);
+      if (isMod && it.iconKey) {
+        const src = getModIconSrc(it.iconKey);
+        if (src) {
+          iconEl.src = src;
+          iconEl.alt = it.name;
+          iconEl.hidden = false;
+        }
+      }
       $('sheetTitle').textContent = it.name;
       $('sheetSub').textContent = `${cat.name}${it.en ? ' · ' + it.en : ''} · ${z ? z.name : it.zone}`;
       const statusBadge = it.onMap
@@ -1748,17 +2065,47 @@ window.MIO_TILES = null;
         <div class="btn-row">
           ${statusBadge}
           <span class="badge">${esc(it.source)}</span>
-          ${it.cat === 'mod' ? `<span class="badge brass">${it.cost < 0 ? '扩容 +' + Math.abs(it.cost) + ' 格' : '占用 ' + it.cost + ' 格'}</span>` : ''}
+          ${isMod ? `<span class="badge ${it.cost < 0 ? 'coral' : 'brass'}">${it.cost < 0 ? '扩容 +' + Math.abs(it.cost) + ' 格' : '占用 ' + it.cost + ' 格'}</span>` : ''}
+          ${isMod && it.matrixPosLabel ? `<span class="badge sky">${esc(it.matrixPosLabel)}</span>` : ''}
         </div>
         ${it.effect ? `<div class="sheet-kv"><strong>元件效果：</strong>${esc(it.effect)}</div>` : ''}
         <div class="sheet-kv"><strong>前置能力 / 条件：</strong>${esc(it.req || '无')}</div>
         <div class="sheet-kv"><strong>获取路线指引：</strong>${esc(it.route)}</div>
-        <div class="btn-row">
-          <button type="button" class="btn-sm ${done ? 'teal' : 'primary'}" id="sheetToggleCol">${done ? '✓ 已获取（点击撤销）' : '标记为已获取'}</button>
-          <button type="button" class="btn-sm" id="sheetCopyLink">复制直达链接</button>
-          <button type="button" class="btn-sm" id="sheetLocateBtn">${it.onMap ? '地图定位' : '区域参考'}</button>
-        </div>
       `;
+      if (isMod) {
+        footer.innerHTML = `
+          <div class="sheet-primary-actions">
+            <button type="button" class="btn-sm ${done ? 'teal' : 'primary'}" id="sheetToggleCol">${done ? '✓ 已获取（撤销）' : '标记为已获取'}</button>
+            <button type="button" class="btn-sm ${eq ? 'coral' : ''}" id="sheetToggleEquip">${eq ? '从矩阵卸下' : '装备到矩阵'}</button>
+          </div>
+          <div class="sheet-sub-actions">
+            <button type="button" class="btn-sm" id="sheetLocateBtn">${it.onMap ? '地图定位' : '区域参考'}</button>
+            <button type="button" class="btn-sm" id="sheetCopyLink">复制直达链接</button>
+          </div>
+        `;
+        $('sheetToggleEquip').addEventListener('click', () => {
+          if (state.equippedMods.includes(it.id)) {
+            state.equippedMods = state.equippedMods.filter(x => x !== it.id);
+            showToast('已卸下：' + it.name);
+          } else {
+            state.equippedMods.push(it.id);
+            showToast('已装备：' + it.name);
+          }
+          saveState();
+          renderModsView();
+          openDetailDialog('item', it.id);
+        });
+      } else {
+        footer.innerHTML = `
+          <div class="sheet-primary-actions">
+            <button type="button" class="btn-sm ${done ? 'teal' : 'primary'}" id="sheetToggleCol">${done ? '✓ 已获取（撤销）' : '标记为已获取'}</button>
+            <button type="button" class="btn-sm" id="sheetLocateBtn">${it.onMap ? '地图定位' : '区域参考'}</button>
+          </div>
+          <div class="sheet-sub-actions">
+            <button type="button" class="btn-sm" id="sheetCopyLink">复制直达链接</button>
+          </div>
+        `;
+      }
       $('sheetToggleCol').addEventListener('click', () => {
         toggleCollected(it.id);
         openDetailDialog('item', it.id);
@@ -1782,7 +2129,9 @@ window.MIO_TILES = null;
       body.innerHTML = `
         <div class="btn-row"><span class="badge teal">${lm.kind === 'shop' ? '梅尔商店' : '传送与存档枢纽'}</span><span class="badge">${lm.lower ? '下层空间站' : '上层空间站'}</span></div>
         <div class="sheet-kv"><strong>功能与位置：</strong>${esc(lm.route)}</div>
-        <div class="btn-row">
+      `;
+      footer.innerHTML = `
+        <div class="sheet-sub-actions">
           <button type="button" class="btn-sm primary" id="sheetLmLocate">地图居中聚焦</button>
         </div>
       `;
@@ -1798,7 +2147,11 @@ window.MIO_TILES = null;
       body.innerHTML = `
         <div class="sheet-kv"><strong>推荐前置：</strong>${esc(z.req)}</div>
         <div class="sheet-kv"><strong>区域指引：</strong>${esc(z.desc)}</div>
-        <div class="btn-row"><button type="button" class="btn-sm primary" id="sheetZoneLocate">定位该区域</button></div>
+      `;
+      footer.innerHTML = `
+        <div class="sheet-sub-actions">
+          <button type="button" class="btn-sm primary" id="sheetZoneLocate">定位该区域</button>
+        </div>
       `;
       $('sheetZoneLocate').addEventListener('click', () => {
         detailDialog.close();
@@ -1876,19 +2229,20 @@ window.MIO_TILES = null;
     ).join('') + `<span class="leg-item"><span class="cat-dot" style="background:#58b89d;border-radius:2px"></span>枢纽</span>`;
   };
 
-  // Allocation Matrix Tab (9x22 = 198 grid + 8·8·8·6·5 + 7 = 42 mods)
+  // Allocation Matrix Tab (authentic 9-row column-major grid + 1:1 8·8·8·6·5+7 layout)
   const calcMatrixStats = () => {
     const extOwned = DATA.items.filter(it => it.cat === 'mod_ext' && state.collected[it.id]).length;
     const baseCap = 25 + extOwned * 10;
     let used = 0;
     let bonus = 0;
+    const eqOrder = [];
     for (const id of state.equippedMods) {
       const m = ITEM_MAP[id];
       if (!m || m.cat !== 'mod') continue;
       if (m.cost < 0) bonus += Math.abs(m.cost);
-      else used += m.cost;
+      else { used += m.cost; eqOrder.push({ id: m.id, cost: m.cost }); }
     }
-    return { extOwned, baseCap, bonus, totalCap: baseCap + bonus, used };
+    return { extOwned, baseCap, bonus, totalCap: baseCap + bonus, used, eqOrder };
   };
 
   const renderModsView = () => {
@@ -1902,18 +2256,31 @@ window.MIO_TILES = null;
     const ownedMods = DATA.items.filter(it => it.cat === 'mod' && state.collected[it.id]).length;
     $('modOwnedBadge').textContent = `已收集 ${ownedMods}/42`;
 
-    // 9x22 = 198 cells (each cell = 1.07 slot unit visually, scaled so 198 grid matches real UI)
-    // Display 1 slot = 1 cell capped at 198 cells for crispness; show base open, bonus gained, and used
+    // Sync active mode buttons
+    document.querySelectorAll('#modModeBar .mod-mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.modMode === modTapMode);
+    });
+
+    // Dynamic 9-row column-major Allocation Matrix (>= 22 cols = 198 cells)
+    const cols = Math.max(22, Math.ceil(Math.max(st.totalCap, st.used) / 9));
+    const totalSquares = cols * 9;
+    const slotOwner = [];
+    for (const e of st.eqOrder) {
+      for (let k = 0; k < e.cost; k++) slotOwner.push(e.id);
+    }
+    const selId = state.selectedModId || 'mod_self_awareness';
     const grid = $('matrixGrid');
     grid.innerHTML = '';
-    const openUnits = Math.min(198, st.baseCap);
-    const bonusEnd = Math.min(198, st.baseCap + st.bonus);
-    const usedUnits = Math.min(198, st.used);
-    for (let i = 0; i < 198; i++) {
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    const openUnits = Math.min(totalSquares, st.baseCap);
+    const bonusEnd = Math.min(totalSquares, st.totalCap);
+    const usedUnits = Math.min(totalSquares, st.used);
+    for (let i = 0; i < totalSquares; i++) {
       const d = document.createElement('div');
       let cls = 'm-cell';
       if (i < usedUnits) {
         if (i >= bonusEnd) cls += ' over';
+        else if (slotOwner[i] === selId) cls += ' sel-used';
         else if (i >= openUnits) cls += ' bonus-used';
         else cls += ' used';
       } else if (i < openUnits) {
@@ -1925,72 +2292,70 @@ window.MIO_TILES = null;
       grid.appendChild(d);
     }
 
-    // 8·8·8·6·5 + 7 = 42 modifier chips
+    // Exact 1:1 8·8·8·6·5 + 7 official modifier icon tiles
     const modByName = Object.fromEntries(DATA.items.filter(it => it.cat === 'mod').map(m => [m.name, m]));
     const container = $('modRowsContainer');
     container.innerHTML = '';
-    const rowLabels = ['行 1（8）· 基础与经济', '行 2（8）· 生存与通用', '行 3（8）· 输出与战术', '行 4（6）· 机动与高费', '行 5（5）· 终局与特殊', '负费扩容行（7）· 代价换槽位'];
     DATA.matrixRows.forEach((names, rIdx) => {
-      if (rIdx === 5) container.appendChild(Object.assign(document.createElement('hr'), { className: 'mod-divider' }));
-      const lbl = document.createElement('div');
-      lbl.className = 'mod-row-label';
-      lbl.innerHTML = `<span>${rowLabels[rIdx]}</span><span>${names.length} 枚</span>`;
-      container.appendChild(lbl);
       const rowEl = document.createElement('div');
-      rowEl.className = 'mod-row';
+      rowEl.className = rIdx === 5 ? 'real-mod-row neg-row' : 'real-mod-row';
+      if (rIdx === 5) {
+        const lbl = document.createElement('span');
+        lbl.className = 'neg-row-label';
+        lbl.textContent = '负费扩容元件（+槽位 · 7 枚）';
+        rowEl.appendChild(lbl);
+      }
       for (const nm of names) {
+        if (nm === null) {
+          const sp = document.createElement('div');
+          sp.className = 'mod-spacer';
+          sp.setAttribute('aria-hidden', 'true');
+          rowEl.appendChild(sp);
+          continue;
+        }
         const m = modByName[nm];
         if (!m) continue;
         const eq = state.equippedMods.includes(m.id);
         const owned = !!state.collected[m.id];
-        const sel = state.selectedModId === m.id;
+        const sel = selId === m.id;
+        const iconSrc = getModIconSrc(m.iconKey);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'mod-chip' + (m.cost < 0 ? ' neg' : '') + (owned ? ' owned' : '') + (eq ? ' equipped' : '') + (sel ? ' selected' : '');
+        btn.className = 'mod-cell' + (m.cost < 0 ? ' neg' : '') + (owned ? ' owned' : '') + (eq ? ' equipped' : '') + (sel ? ' selected' : '');
         btn.dataset.modId = m.id;
-        btn.innerHTML = `<span class="mod-chip-name">${esc(m.name)}</span><span class="mod-chip-cost">${m.cost < 0 ? '+' + Math.abs(m.cost) : m.cost}格${eq ? ' ·已装' : ''}</span>`;
+        btn.title = `${m.name} (${m.en}) · ${m.cost < 0 ? '+' + Math.abs(m.cost) : m.cost}格`;
+        btn.setAttribute('aria-label', `${m.name}，${m.cost < 0 ? '扩容' + Math.abs(m.cost) + '格' : '占用' + m.cost + '格'}${owned ? '，已获取' : '，未获取'}${eq ? '，已装备' : ''}`);
+        btn.innerHTML =
+          (owned ? '<span class="mod-cell-own" aria-hidden="true">✓</span>' : '') +
+          `<span class="mod-cell-cost">${m.cost < 0 ? '+' + Math.abs(m.cost) : m.cost}</span>` +
+          (iconSrc ? `<img class="mod-cell-icon" src="${iconSrc}" alt="" loading="lazy" decoding="async">` : '') +
+          (eq ? '<span class="mod-cell-eqdot" aria-hidden="true"></span>' : '') +
+          `<span class="mod-cell-name">${esc(m.name)}</span>`;
         btn.addEventListener('click', () => {
           state.selectedModId = m.id;
-          saveState();
-          renderModsView();
+          if (modTapMode === 'own') {
+            toggleCollected(m.id);
+            showToast((state.collected[m.id] ? '已获取：' : '已取消：') + m.name);
+          } else if (modTapMode === 'equip') {
+            if (state.equippedMods.includes(m.id)) {
+              state.equippedMods = state.equippedMods.filter(x => x !== m.id);
+              showToast('已卸下：' + m.name);
+            } else {
+              state.equippedMods.push(m.id);
+              showToast('已装备：' + m.name);
+            }
+            saveState();
+            renderModsView();
+          } else {
+            saveState();
+            renderModsView();
+            openDetailDialog('item', m.id);
+          }
         });
         rowEl.appendChild(btn);
       }
       container.appendChild(rowEl);
     });
-
-    // Selected mod detail
-    const selMod = ITEM_MAP[state.selectedModId] || ITEM_MAP['mod_self_awareness'];
-    const eq = state.equippedMods.includes(selMod.id);
-    const owned = !!state.collected[selMod.id];
-    const dCard = $('modDetailCard');
-    dCard.innerHTML = `
-      <div class="card-head">
-        <div>
-          <h3 class="card-title">${esc(selMod.name)}</h3>
-          <div class="muted">${esc(selMod.en)} · ${esc(selMod.source)}</div>
-        </div>
-        <span class="badge ${selMod.cost < 0 ? 'coral' : 'brass'}">${selMod.cost < 0 ? '扩容 +' + Math.abs(selMod.cost) + ' 格' : '占用 ' + selMod.cost + ' 格'}</span>
-      </div>
-      <div class="sheet-kv" style="margin-bottom:8px"><strong>效果：</strong>${esc(selMod.effect)}</div>
-      <div class="sheet-kv" style="margin-bottom:10px"><strong>获取：</strong>${esc(selMod.route)}</div>
-      <div class="btn-row">
-        <button type="button" class="btn-sm ${eq ? 'coral' : 'primary'}" id="btnEquipMod">${eq ? '从矩阵卸下' : '装备到矩阵'}</button>
-        <button type="button" class="btn-sm ${owned ? 'teal' : ''}" id="btnOwnMod">${owned ? '✓ 已获取' : '标记已获取'}</button>
-        <button type="button" class="btn-sm" id="btnLocateMod">${selMod.onMap ? '地图定位' : '区域参考'}</button>
-      </div>
-    `;
-    $('btnEquipMod').addEventListener('click', () => {
-      if (state.equippedMods.includes(selMod.id)) {
-        state.equippedMods = state.equippedMods.filter(x => x !== selMod.id);
-      } else {
-        state.equippedMods.push(selMod.id);
-      }
-      saveState();
-      renderModsView();
-    });
-    $('btnOwnMod').addEventListener('click', () => toggleCollected(selMod.id));
-    $('btnLocateMod').addEventListener('click', () => locateItemOnMap(selMod.id));
   };
 
   // Search / Items Tab
@@ -2428,6 +2793,16 @@ window.MIO_TILES = null;
     $('customMapStatus').textContent = '当前：外链 WebP 瓦片图';
     drawTileCanvas();
     showToast('已恢复默认正交瓦片底图');
+  });
+
+  // Mod tap mode switcher (detail overlay / quick own / quick equip)
+  document.querySelectorAll('#modModeBar .mod-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      modTapMode = btn.dataset.modMode || 'detail';
+      renderModsView();
+      const labels = { detail: '点按弹出详情面板', own: '点按直接勾选已获取', equip: '点按直接装卸到矩阵' };
+      showToast(labels[modTapMode] || '');
+    });
   });
 
   // Mod presets
