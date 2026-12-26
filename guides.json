@@ -1,0 +1,36 @@
+{
+  "updatedAt": "2026-12-26",
+  "repoUrl": "https://github.com/cyrilkong/game-guides",
+  "guides": [
+    {
+      "id": "mio",
+      "title": "《秘奥：秘宇奥忆》全收集互动攻略",
+      "subtitle": "MIO: Memories in Orbit · 158 精确标点 / 183 收集项 / 分配矩阵",
+      "path": "mio/",
+      "offlinePath": "mio/mio-guide-offline.html",
+      "repoFolder": "mio",
+      "storageKey": "mio_guide_state_v1",
+      "totalItems": 183,
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "类银河城",
+        "正交瓦片地图",
+        "全收集"
+      ],
+      "apis": [
+        {
+          "label": "雪球 MIO 标点 API",
+          "url": "https://pb.xueqiumaps.cn/api/collections/mio_markers/records?page=1&perPage=500"
+        },
+        {
+          "label": "雪球 MIO 分类 API",
+          "url": "https://pb.xueqiumaps.cn/api/collections/mio_types/records?page=1&perPage=100"
+        },
+        {
+          "label": "MIO 原生正交地图数据",
+          "url": "https://mio-vessel-map.pages.dev/game-map-data.js"
+        }
+      ]
+    }
+  ]
+}
