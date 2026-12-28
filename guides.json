@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-28",
   "repoUrl": "https://github.com/cyrilkong/game-guides",
   "guides": [
     {
@@ -29,6 +29,49 @@
         {
           "label": "MIO 原生正交地图数据",
           "url": "https://mio-vessel-map.pages.dev/game-map-data.js"
+        }
+      ]
+    },
+    {
+      "id": "hollow-knight",
+      "title": "《空洞骑士》112% 全结局全收集攻略",
+      "subtitle": "Hollow Knight · 172 精确标点 / 220 收集项 / 4×10 护符盘 / 5+1 结局",
+      "path": "hollow-knight/",
+      "offlinePath": "hollow-knight/hollow-knight-guide-offline.html",
+      "repoFolder": "hollow-knight",
+      "storageKey": "hk_guide_state_v1",
+      "totalItems": 220,
+      "updatedAt": "2026-12-28",
+      "tags": [
+        "112%",
+        "全结局",
+        "1:1护符盘"
+      ],
+      "apis": []
+    },
+    {
+      "id": "silksong",
+      "title": "《空洞骑士：丝之歌》107% 全结局全收集攻略",
+      "subtitle": "Hollow Knight: Silksong · 含《悲恸之海》DLC · 190 精确标点 / 244 收集项 / 1:1 纹章盘 / 5+1 结局",
+      "path": "silksong/",
+      "offlinePath": "silksong/silksong-guide-offline.html",
+      "repoFolder": "silksong",
+      "storageKey": "silksong_guide_state_v1",
+      "totalItems": 244,
+      "updatedAt": "2026-12-28",
+      "tags": [
+        "107%",
+        "悲恸之海DLC",
+        "1:1纹章盘"
+      ],
+      "apis": [
+        {
+          "label": "雪球 丝之歌 标点 API",
+          "url": "https://pb.xueqiumaps.cn/api/collections/silksong_markers/records?page=1&perPage=200"
+        },
+        {
+          "label": "雪球 丝之歌 分类 API",
+          "url": "https://pb.xueqiumaps.cn/api/collections/silksong_types/records?page=1&perPage=100"
         }
       ]
     }
