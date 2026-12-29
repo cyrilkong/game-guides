@@ -1158,12 +1158,25 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
     updateTelemetry();
   };
 
+  const MIO_SHAPE_SZ = { dot: 11, key: 11, square: 14, shield: 14, circle: 15, plus: 16, hex: 16, triangle: 16, diamond: 17, star: 18, skull: 19 };
+  const isFilteredPoiMode = () => !DATA.categories.every(c => mapVisibleCats[c.id])
+    || (state.hideCollected && DATA.items.some(it => it.onMap && state.collected[it.id]))
+    || Boolean(focusTarget && focusTarget.kind === 'item');
   const updateCounterScales = () => {
+    const { s } = getProj();
+    const billboard = isFilteredPoiMode();
     const inv = clamp(1 / Math.pow(Math.max(cam.scale, 0.5), 0.72), 0.18, 1.08);
     const zInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.7), 0.65), 0.24, 1.05);
     const rInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.6), 0.55), 0.25, 1.0);
-    for (const el of document.querySelectorAll('#layerPins .pin-node, #layerLandmarks .lm-node')) {
-      el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${inv.toFixed(3)})`);
+    for (const el of document.querySelectorAll('#layerPins .pin-node')) {
+      const sz = Number(el.dataset.sz) || 15;
+      const sc = billboard ? Math.max(inv, 9.6 / Math.max(0.001, sz * cam.scale * s)) : inv;
+      el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${sc.toFixed(3)})`);
+    }
+    for (const el of document.querySelectorAll('#layerLandmarks .lm-node')) {
+      const isFoc = focusTarget && focusTarget.kind === 'landmark' && focusTarget.id === el.dataset.id;
+      const sc = isFoc ? Math.max(inv, 9.6 / Math.max(0.001, 13 * cam.scale * s)) : inv;
+      el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${sc.toFixed(3)})`);
     }
     for (const el of document.querySelectorAll('#layerZones .zone-node')) {
       const show = Number(el.dataset.tier) === 1 || cam.scale >= 1.8;
@@ -1171,7 +1184,10 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
       if (show) el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${zInv.toFixed(3)})`);
     }
     const ret = document.querySelector('#layerFocusReticle > g');
-    if (ret) ret.setAttribute('transform', `translate(${ret.dataset.x}, ${ret.dataset.y}) scale(${rInv.toFixed(3)})`);
+    if (ret) {
+      const rSc = Math.max(rInv, 24 / Math.max(0.001, 36 * cam.scale * s));
+      ret.setAttribute('transform', `translate(${ret.dataset.x}, ${ret.dataset.y}) scale(${rSc.toFixed(3)})`);
+    }
   };
   const applyTransform = () => {
     clampCam();
@@ -1231,7 +1247,7 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
       }
       const [dx, dy] = toDisplayXY(it.x, it.y, it.lower);
       const cat = CAT_MAP[it.cat], done = !!state.collected[it.id];
-      const g = svgEl('g', { class: 'pin-node', 'data-id': it.id, 'data-cat': it.cat, 'data-x': dx.toFixed(1), 'data-y': dy.toFixed(1), opacity: done && !isFoc ? '0.62' : '1' });
+      const g = svgEl('g', { class: 'pin-node', 'data-id': it.id, 'data-cat': it.cat, 'data-sz': String(MIO_SHAPE_SZ[cat.shape] || 15), 'data-x': dx.toFixed(1), 'data-y': dy.toFixed(1), opacity: done && !isFoc ? '0.62' : '1' });
       g.innerHTML = pinGlyph(cat, done) + (done ? `<path d="M-3.5,0 L-1,2.8 L4,-3" fill="none" stroke="#081210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '');
       g.addEventListener('click', e => { e.stopPropagation(); openDetailDialog('item', it.id); });
       pLayer.appendChild(g);
