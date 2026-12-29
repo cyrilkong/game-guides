@@ -3,1258 +3,561 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#0b1017">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1017'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='none' stroke='%23e6b85c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2358b89d'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0F1316">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1316'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='none' stroke='%23E8B752' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2346C4A6'/%3E%3C/svg%3E">
 <title>《秘奥：秘宇奥忆》手机端全收集攻略 SPA</title>
 <meta name="description" content="《秘奥：秘宇奥忆》(MIO: Memories in Orbit) 手机端互动地图、分配矩阵、全收集清单与路线指引。">
 <style>
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
 :root {
-  --bg: #0b1017;
-  --surface: #121923;
-  --surface-2: #182230;
-  --surface-3: #202d3e;
-  --border: rgba(218, 229, 245, 0.12);
-  --border-strong: rgba(230, 184, 92, 0.45);
-  --text: #eef2f7;
-  --text-muted: #98a9be;
-  --brass: #e6b85c;
-  --teal: #58b89d;
-  --sky: #68b0d8;
-  --coral: #e06c5b;
-  --radius: 10px;
-  --radius-sm: 7px;
-  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* STRICT STANDARDIZED M3E COMPONENT SIZING CONTRACT */
+  --sz-topbar-h: 56px;
+  --sz-chip-h: 34px;
+  --sz-toolbar-btn: 48px;
+  --sz-fab: 56px;
+  --sz-nav-h: 68px;
+  --sz-nav-pill-w: 58px;
+  --sz-nav-pill-h: 32px;
+  --sz-sheet-r: 28px;
+  --sz-card-r: 20px;
+  --sz-inner-r: 14px;
+  --sz-seg-h: 40px;
+  --sz-list-row-h: 68px;
+  --sz-cta-h: 48px;
+  --fs-hero: 28px;
+  --fs-title: 17px;
+  --fs-card: 15px;
+  --fs-body: 13.5px;
+  --fs-label: 12px;
+
+  /* 轨道机舱 · Vessel Ceramic Telemetry */
+  --c-canvas: #0F1316;
+  --c-low: #161C20;
+  --c-container: #1D252B;
+  --c-high: #253038;
+  --c-highest: #2F3C46;
+  --c-glass: rgba(22, 28, 32, 0.92);
+  --c-sheet-bg: rgba(22, 28, 32, 0.99);
+  --c-text: #EDF1F2;
+  --c-muted: #8FA0AA;
+  --c-border: rgba(232, 183, 82, 0.24);
+  --c-rim-w: 1.5px;
+  --c-primary: #E8B752;
+  --c-on-primary: #1E1502;
+  --c-primary-cont: #3C2F12;
+  --c-on-primary-cont: #FFE29E;
+  --c-ok: #46C4A6;
+  --c-warn: #EA6A5B;
+  --c-warn-bg: rgba(234, 106, 91, 0.13);
+  --c-warn-border: rgba(234, 106, 91, 0.36);
+  --c-danger: #FF9A8E;
+  --c-danger-bg: rgba(234, 106, 91, 0.14);
+  --c-danger-border: rgba(234, 106, 91, 0.38);
+  --c-sky: #7CC2E8;
+  --c-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --c-display-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --c-num-font: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
 html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  background: #06090e;
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
+  margin: 0; padding: 0; height: 100dvh; max-height: 100dvh; overflow: hidden;
+  background: #080B0D; color: var(--c-text);
+  font-family: var(--c-display-font); font-size: 14px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
 }
-body {
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-}
-button, input, select, textarea {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  touch-action: manipulation;
-}
-button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 2px;
+button, input, select, textarea, a { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; padding: 0; touch-action: manipulation; }
+a { text-decoration: none; }
+button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--c-primary); outline-offset: 2px;
 }
 
-/* App Shell: Zero-Overlap Flexbox */
 .app-shell {
-  width: 100%;
-  max-width: 560px;
-  height: 100dvh;
-  max-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  border-inline: 1px solid var(--border);
-  overflow: hidden;
+  position: relative; width: 100%; max-width: 430px; height: 100dvh; max-height: 100dvh;
+  margin: 0 auto; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--c-canvas);
+}
+@media (min-width: 432px) { .app-shell { border-inline: 1px solid var(--c-border); } }
+
+/* Shared 56px M3E Topbar Pill */
+.app-hdr-wrap {
+  flex: 0 0 auto; padding: max(8px, env(safe-area-inset-top, 0px)) 12px 6px;
+  background: var(--c-canvas); z-index: 25;
+}
+header.m3e-topbar {
+  height: var(--sz-topbar-h); border-radius: 9999px;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-border);
+  box-shadow: var(--c-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: center; padding: 0 8px 0 6px; gap: 6px;
+}
+.m3e-icon-btn {
+  width: 48px; height: 48px; flex: 0 0 48px; border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
+  transition: scale 120ms ease-out, background-color 140ms ease-out;
+}
+.m3e-icon-btn:active { scale: 0.94; background: var(--c-high); }
+.hdr-emblem {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; margin-left: 4px;
+  background: linear-gradient(135deg, #2D2A1F 0%, #161C20 100%);
+  border: 1px solid rgba(232, 183, 82, 0.36);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.m3e-top-title-group { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 2px; }
+.m3e-top-title { font-size: var(--fs-title); font-weight: 700; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3e-top-sub { font-family: var(--c-num-font); font-size: var(--fs-label); color: var(--c-muted); line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.m3e-pct-pill {
+  height: 36px; padding: 0 11px; border-radius: 9999px;
+  background: var(--c-primary-cont); color: var(--c-on-primary-cont);
+  border: var(--c-rim-w) solid var(--c-border);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--c-num-font); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-label); font-weight: 700; white-space: nowrap; flex: 0 0 auto;
 }
 
-/* Header */
-.app-header {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: max(8px, env(safe-area-inset-top, 0px)) 12px 7px;
-  background: linear-gradient(180deg, #161f2c 0%, #121923 100%);
-  border-bottom: 1px solid var(--border);
-}
-.brand {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.brand h1 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.brand-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.progress-pill {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 8px;
-  min-width: 96px;
-}
-.progress-pill-text {
-  font-size: 11px;
-  font-family: var(--mono);
-  color: var(--brass);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.mini-bar {
-  width: 100%;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-.mini-bar > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--teal), var(--brass));
-  width: 0%;
-  transition: width 0.2s ease;
-}
-
-/* Main view container */
-.app-main {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.view-panel {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.view-panel[hidden] { display: none !important; }
+.app-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.view-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 .scroll-view {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 10px 12px 18px;
-  overscroll-behavior: contain;
+  flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 6px 12px 20px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain;
 }
 
-/* Horizontal scroll bars with subtle edge fade */
-.h-strip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  padding: 5px 10px;
-}
-.h-strip::-webkit-scrollbar { display: none; }
-
-/* Map Toolbar */
-#mapToolbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.tool-btn {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 30px;
-  padding: 0 9px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 500;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
-}
-.tool-btn:hover { background: var(--surface-3); }
-.tool-btn[aria-pressed="true"], .tool-btn.active {
-  background: rgba(230, 184, 92, 0.18);
-  border-color: var(--brass);
-  color: var(--brass);
-}
-.tool-btn.teal[aria-pressed="true"] {
-  background: rgba(88, 184, 157, 0.18);
-  border-color: var(--teal);
-  color: var(--teal);
-}
-.tool-btn.icon-sq {
-  min-width: 30px;
-  padding: 0;
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* Status Telemetry Strip */
-#mapStatusBar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 3px 10px;
-  background: #0e141c;
-  border-bottom: 1px solid var(--border);
-  font-size: 10.5px;
-  color: var(--text-muted);
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-}
-#mapStatusBar > span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.status-accent { color: var(--brass); }
-
-/* Focus Banner (Normal flow, never overlaps map or buttons) */
-#mapFocusBanner {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  background: linear-gradient(90deg, rgba(230, 184, 92, 0.2), rgba(230, 184, 92, 0.08));
-  border-bottom: 1px solid var(--border-strong);
-}
-#mapFocusBanner[hidden] { display: none !important; }
-.focus-text {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #fde9b9;
-}
-.focus-text span.focus-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.focus-badge {
-  flex: 0 0 auto;
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: rgba(224, 108, 91, 0.25);
-  color: #ffc8bf;
-  border: 1px solid rgba(224, 108, 91, 0.5);
-}
-.focus-actions {
-  flex: 0 0 auto;
-  display: flex;
-  gap: 5px;
-}
-.focus-btn {
-  min-height: 28px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  font-weight: 600;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-2);
-  color: var(--brass);
-}
-.focus-btn.primary {
-  background: var(--brass);
-  color: #14171d;
-  border-color: var(--brass);
-}
-
-/* Category Solo Filter Bar */
-#catFilterBar {
-  background: #101620;
-  border-bottom: 1px solid var(--border);
-  padding: 4px 10px;
-}
-.cat-pill {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-}
-.cat-pill.on {
-  color: var(--text);
-  background: var(--surface-3);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-.cat-pill.solo {
-  color: #11151b;
-  background: var(--brass);
-  border-color: var(--brass);
-  font-weight: 600;
-}
-.cat-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-}
-.cat-ctrl {
-  flex: 0 0 auto;
-  min-height: 26px;
-  padding: 0 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  background: rgba(88, 184, 157, 0.14);
-  border: 1px solid rgba(88, 184, 157, 0.35);
-  color: var(--teal);
-}
-.cat-ctrl.warn {
-  background: rgba(230, 184, 92, 0.14);
-  border-color: rgba(230, 184, 92, 0.4);
-  color: var(--brass);
-}
-.cat-ctrl:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-
-/* Custom Map Calibration Bar */
-#mapCalibBar {
-  flex: 0 0 auto;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
-  padding: 7px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 11.5px;
-}
-#mapCalibBar[hidden] { display: none !important; }
-.calib-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.calib-slider {
-  flex: 1 1 82px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--text-muted);
-}
-.calib-slider input[type="range"] {
-  flex: 1 1 auto;
-  min-width: 48px;
-  accent-color: var(--brass);
-}
-.file-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--surface-3);
-  border: 1px solid var(--border-strong);
-  color: var(--brass);
-  font-size: 11px;
-  cursor: pointer;
-}
-.file-label input { display: none; }
-
-/* Map Viewport */
+/* Map View: Full-bleed Canvas (#0b1017 matched to orthogonal tile exterior) + Floating HUD */
+#view-map { background: #0b1017; }
 #mapViewport {
-  flex: 1 1 0;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
-  background: var(--bg);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  position: absolute; inset: 0; overflow: hidden;
+  background: #0b1017; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-#mapTileCanvas, #mapSvg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+#mapTileCanvas, #mapSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #mapSvg { pointer-events: none; }
 #mapSvg .pin-node, #mapSvg .lm-node, #mapSvg .zone-hit { pointer-events: auto; cursor: pointer; }
-
 @keyframes pulseRing {
   0% { r: 16; opacity: 0.95; }
   70% { r: 34; opacity: 0.15; }
   100% { r: 38; opacity: 0; }
 }
-.reticle-pulse {
-  animation: pulseRing 1.7s ease-out infinite;
-}
+.reticle-pulse { animation: pulseRing 1.7s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .reticle-pulse { animation: none; } }
 .zone-label-text {
-  font-family: var(--font);
-  font-weight: 700;
-  paint-order: stroke;
-  stroke: rgba(8, 12, 18, 0.92);
-  stroke-width: 3.5px;
-  stroke-linejoin: round;
-  pointer-events: none;
+  font-family: var(--c-display-font); font-weight: 700;
+  paint-order: stroke; stroke: rgba(8, 12, 18, 0.92); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none;
 }
 
-/* Legend Strip */
+/* Floating Chips (STRICTLY 34px) */
+.h-strip {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; white-space: nowrap; flex-shrink: 0;
+}
+.h-strip::-webkit-scrollbar { display: none; }
+#catFilterBar { position: absolute; top: 4px; left: 0; right: 0; z-index: 14; }
+.cat-pill, .cat-ctrl {
+  height: var(--sz-chip-h); min-height: var(--sz-chip-h); flex: 0 0 auto; padding: 0 10px;
+  border-radius: 10px; scroll-snap-align: start;
+  background: var(--c-container); color: var(--c-text);
+  border: var(--c-rim-w) solid var(--c-border);
+  font-size: var(--fs-label); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+#catFilterBar .cat-pill, #catFilterBar .cat-ctrl {
+  background: var(--c-glass); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.cat-pill:not(.on):not(.solo) { opacity: 0.52; color: var(--c-muted); }
+.cat-pill.on { color: var(--c-text); }
+.cat-pill.solo { background: var(--c-primary-cont); color: var(--c-on-primary-cont); border-color: var(--c-primary); opacity: 1; }
+.cat-ctrl.warn { color: var(--c-primary); border-color: rgba(232, 183, 82, 0.45); }
+.cat-ctrl:disabled { opacity: 0.38; cursor: default; }
+.cat-dot { width: 8px; height: 8px; border-radius: 9999px; flex: 0 0 8px; }
+
+/* Custom Map Calibration Overlay */
+#mapCalibBar {
+  position: absolute; top: 50px; left: 12px; right: 12px; z-index: 15;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-border); border-radius: 16px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12px;
+  box-shadow: var(--c-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.calib-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.calib-slider { flex: 1 1 82px; display: flex; align-items: center; gap: 4px; font-family: var(--c-num-font); font-size: 12px; color: var(--c-muted); }
+.calib-slider input[type="range"] { flex: 1 1 auto; min-width: 48px; accent-color: var(--c-primary); }
+.file-label {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 11px;
+  border-radius: 9999px; background: var(--c-high); border: 1px solid var(--c-border);
+  color: var(--c-primary); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.file-label input { display: none; }
+
+/* Optional Toggleable Legend Card */
 #mapLegend {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 4px 10px;
-  font-size: 10.5px;
-  color: var(--text-muted);
+  position: absolute; left: 12px; right: 80px; bottom: 92px; z-index: 13;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-border);
+  border-radius: 14px; padding: 8px 10px; font-size: 12px; color: var(--c-muted);
+  display: flex; flex-wrap: wrap; gap: 6px 10px; box-shadow: var(--c-shadow);
 }
-.leg-item {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
+.leg-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 
-/* Bottom Navigation */
-.bottom-nav {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  background: #101620;
-  border-top: 1px solid var(--border);
-  padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+/* Floating Bottom-Left Focus Pill + Status Pill + Station Rotation Pill */
+.m3e-focus-bar {
+  position: absolute; left: 12px; bottom: 14px; max-width: calc(100% - 88px); z-index: 12;
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none;
 }
-.nav-btn {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 50px;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 500;
+.m3e-focus-pill {
+  pointer-events: auto; min-height: 40px; padding: 4px 6px 4px 12px; border-radius: 9999px;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-primary);
+  box-shadow: var(--c-shadow); color: var(--c-text); font-size: 12px; font-weight: 600;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; max-width: 100%;
 }
-.nav-btn svg { width: 19px; height: 19px; }
-.nav-btn[aria-current="page"] {
-  color: var(--brass);
+.focus-text { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 5px; }
+.focus-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-badge {
+  flex: 0 0 auto; font-size: 12px; padding: 1px 6px; border-radius: 9999px;
+  background: var(--c-danger-bg); color: var(--c-danger); border: 1px solid var(--c-danger-border);
 }
-.nav-btn[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset: 0 18% auto;
-  border-block-start: 2.5px solid var(--brass);
-}
+.focus-actions { flex: 0 0 auto; display: flex; gap: 4px; }
+.focus-btn { height: 28px; padding: 0 9px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
+.focus-btn.primary { background: var(--c-primary); color: var(--c-on-primary); }
 
-/* Cards & Common Elements */
+.status-row { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.m3e-status-pill {
+  pointer-events: auto; height: 30px; padding: 0 10px; border-radius: 9999px;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-border);
+  color: var(--c-muted); font-family: var(--c-num-font); font-variant-numeric: tabular-nums;
+  font-size: 12px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.rot-pill {
+  pointer-events: auto; height: 30px; padding: 0 10px; border-radius: 9999px; flex: 0 0 auto;
+  background: var(--c-primary-cont); color: var(--c-on-primary-cont);
+  border: var(--c-rim-w) solid var(--c-border); font-family: var(--c-num-font);
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.rot-pill:active { scale: 0.94; }
+
+/* Floating Right Controls & STRICTLY CIRCULAR 56×56px FAB */
+.m3e-float-right {
+  position: absolute; right: 12px; bottom: 14px; z-index: 16;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none;
+}
+.m3e-vtoolbar {
+  width: 52px; padding: 2px; border-radius: 26px;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-border);
+  box-shadow: var(--c-shadow); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: auto;
+}
+.m3e-float-right:has(.m3e-fab-menu:not([hidden])) .m3e-vtoolbar { display: none; }
+.m3e-vt-btn {
+  width: var(--sz-toolbar-btn); height: var(--sz-toolbar-btn); border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--c-muted);
+}
+.m3e-vt-btn:active { scale: 0.93; }
+.m3e-vt-btn[aria-pressed="true"] { background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
+.m3e-fab {
+  width: var(--sz-fab); height: var(--sz-fab); flex: 0 0 var(--sz-fab);
+  border-radius: 9999px; background: var(--c-primary); color: var(--c-on-primary);
+  box-shadow: var(--c-shadow); display: inline-flex; align-items: center; justify-content: center;
+  pointer-events: auto; transition: scale 120ms ease-out;
+}
+.m3e-fab:active { scale: 0.93; }
+.m3e-fab svg { transition: transform 220ms ease-out; }
+.m3e-fab[aria-expanded="true"] svg { transform: rotate(45deg); }
+.m3e-fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: bottom right; }
+@media (prefers-reduced-motion: no-preference) {
+  .m3e-fab-menu:not([hidden]) {
+    animation: fab-menu-in 240ms ease-out both;
+    animation: fab-menu-in 280ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1) both;
+  }
+}
+@keyframes fab-menu-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.m3e-fab-item {
+  height: 42px; padding: 0 14px; border-radius: 9999px;
+  background: var(--c-primary-cont); color: var(--c-on-primary-cont);
+  border: var(--c-rim-w) solid var(--c-border); box-shadow: var(--c-shadow);
+  font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; pointer-events: auto;
+}
+.m3e-fab-item[aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+
+/* Cards, Badges & Segmented Controls */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 11px 12px;
-  margin-bottom: 10px;
+  background: var(--c-container); border: var(--c-rim-w) solid var(--c-border);
+  border-radius: var(--sz-card-r); padding: 12px; flex-shrink: 0;
 }
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-.card-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-.muted { color: var(--text-muted); font-size: 12px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.card-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+.muted { color: var(--c-muted); font-size: 12px; }
 .badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: 5px;
-  font-size: 10.5px;
-  font-weight: 600;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  white-space: nowrap;
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px;
+  font-size: 12px; font-weight: 700; background: var(--c-high); border: 1px solid var(--c-border);
+  color: var(--c-muted); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-.badge.brass { color: var(--brass); border-color: rgba(230, 184, 92, 0.45); background: rgba(230, 184, 92, 0.12); }
-.badge.teal { color: var(--teal); border-color: rgba(88, 184, 157, 0.45); background: rgba(88, 184, 157, 0.12); }
-.badge.coral { color: #ffaaa0; border-color: rgba(224, 108, 91, 0.45); background: rgba(224, 108, 91, 0.14); }
-.badge.sky { color: #a7d6f0; border-color: rgba(104, 176, 216, 0.45); background: rgba(104, 176, 216, 0.14); }
+.badge.brass { color: var(--c-on-primary-cont); border-color: rgba(232, 183, 82, 0.45); background: var(--c-primary-cont); }
+.badge.teal { color: var(--c-ok); border-color: rgba(70, 196, 166, 0.45); background: rgba(70, 196, 166, 0.12); }
+.badge.coral { color: var(--c-danger); border-color: var(--c-danger-border); background: var(--c-danger-bg); }
+.badge.sky { color: var(--c-sky); border-color: rgba(124, 194, 232, 0.45); background: rgba(124, 194, 232, 0.12); }
+
+/* Segmented Telemetry Progress Track */
+.mini-bar {
+  width: 100%; height: 8px; border-radius: 4px; background: var(--c-highest); overflow: hidden;
+  background-image: repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(15, 19, 22, 0.55) 10px, rgba(15, 19, 22, 0.55) 12px);
+}
+.mini-bar > span { display: block; height: 100%; background: var(--c-primary); width: 0%; transition: width 0.2s ease; }
 
 .btn-sm {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 29px;
-  padding: 0 9px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 32px; min-height: 32px; padding: 0 11px; border-radius: 9999px;
+  font-size: 12px; font-weight: 700; background: var(--c-high);
+  border: 1px solid var(--c-border); color: var(--c-text); white-space: nowrap; flex: 0 0 auto;
 }
-.btn-sm.primary {
-  background: var(--brass);
-  color: #14171d;
-  border-color: var(--brass);
-}
-.btn-sm.teal {
-  background: rgba(88, 184, 157, 0.18);
-  color: var(--teal);
-  border-color: rgba(88, 184, 157, 0.5);
-}
-.btn-sm.danger {
-  background: rgba(224, 108, 91, 0.18);
-  color: #ffaaa0;
-  border-color: rgba(224, 108, 91, 0.45);
-}
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.btn-sm:active { scale: 0.95; }
+.btn-sm.primary { background: var(--c-primary-cont); color: var(--c-on-primary-cont); border-color: var(--c-primary); }
+.btn-sm.teal { background: rgba(70, 196, 166, 0.16); color: var(--c-ok); border-color: rgba(70, 196, 166, 0.48); }
+.btn-sm.danger { background: var(--c-danger-bg); color: var(--c-danger); border-color: var(--c-danger-border); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Search Input */
-.search-bar {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  background: var(--bg);
-  padding: 8px 12px 6px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.search-input-wrap {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.search-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 36px;
-  padding: 0 11px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 13.5px;
-}
-.search-input:focus { border-color: var(--brass); outline: none; }
-
-/* Item cards */
-.item-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 9px 11px;
-  margin-bottom: 8px;
-}
-.item-row.done {
-  border-color: rgba(88, 184, 157, 0.35);
-  background: rgba(20, 32, 34, 0.72);
-}
-.item-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.item-title-wrap {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.item-name {
-  font-weight: 600;
-  font-size: 13.5px;
-  word-break: break-word;
-}
-.item-row.done .item-name {
-  color: var(--teal);
-  text-decoration: line-through;
-  text-decoration-color: rgba(88, 184, 157, 0.6);
-}
-.item-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.item-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
-}
-.check-btn {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-  background: var(--surface-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: transparent;
-  font-size: 14px;
-  font-weight: 800;
-}
-.check-btn.checked {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: #0b1414;
-}
-
-/* Allocation Matrix (authentic 9-row column-major grid + 1:1 8·8·8·6·5+7 layout) */
-.matrix-card {
-  padding: 9px 9px 8px;
-  margin-bottom: 8px;
-}
+/* ===== 1:1 Allocation Matrix & 8·8·8·6·5 + 7 Official Trinket Icons (matches user's image_2.png) ===== */
+#view-mods .scroll-view { padding: 3px 10px 6px; gap: 6px; overflow-y: auto; }
+.matrix-card { padding: 7px 8px 7px; border-radius: 18px; }
 .matrix-panel-mesh {
-  background-color: #131922;
+  background-color: #13191D;
   background-image:
-    linear-gradient(30deg, rgba(230, 184, 92, 0.04) 1px, transparent 1px),
-    linear-gradient(150deg, rgba(230, 184, 92, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(230, 184, 92, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(30deg, rgba(232, 183, 82, 0.04) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(232, 183, 82, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 .matrix-grid {
-  display: grid;
-  grid-template-rows: repeat(9, 1fr);
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 2px;
-  padding: 5px;
-  background: #090e14;
-  border: 1px solid rgba(230, 184, 92, 0.28);
-  border-radius: 6px;
+  display: grid; grid-template-rows: repeat(9, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr;
+  gap: 2px; padding: 4px; background: #090C0F; border: 1px solid rgba(232, 183, 82, 0.28); border-radius: 8px;
 }
-.m-cell {
-  aspect-ratio: 1 / 1;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  transition: background-color 0.12s, border-color 0.12s;
-}
-.m-cell.open {
-  background: rgba(230, 184, 92, 0.06);
-  border-color: rgba(230, 184, 92, 0.56);
-}
-.m-cell.used {
-  background: var(--brass);
-  border-color: #f7dfaa;
-}
-.m-cell.sel-used {
-  background: #fff1cf;
-  border-color: #ffffff;
-  box-shadow: 0 0 5px rgba(255, 245, 215, 0.72);
-}
-.m-cell.bonus {
-  background: rgba(224, 108, 91, 0.22);
-  border-color: rgba(224, 108, 91, 0.72);
-}
-.m-cell.bonus-used {
-  background: #e06c5b;
-  border-color: #ffc8bf;
-}
-.m-cell.over {
-  background: #f04d4d;
-  border-color: #ffd0d0;
-}
+.m-cell { aspect-ratio: 1 / 1; border-radius: 1px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.055); }
+.m-cell.open { background: rgba(232, 183, 82, 0.08); border-color: rgba(232, 183, 82, 0.56); }
+.m-cell.used { background: var(--c-primary); border-color: #FFE29E; }
+.m-cell.sel-used { background: #FFF2CF; border-color: #FFFFFF; box-shadow: 0 0 5px rgba(255, 245, 215, 0.72); }
+.m-cell.bonus { background: rgba(234, 106, 91, 0.22); border-color: rgba(234, 106, 91, 0.72); }
+.m-cell.bonus-used { background: #EA6A5B; border-color: #FFC8BF; }
+.m-cell.over { background: #F04D4D; border-color: #FFD0D0; }
 
+/* 3-Segment M3E Switcher (STRICTLY 40px) */
 .mod-mode-bar {
-  display: flex;
-  gap: 4px;
-  margin: 5px 0 8px;
+  height: var(--sz-seg-h); flex: 0 0 var(--sz-seg-h); border-radius: 9999px;
+  background: var(--c-canvas); border: 1px solid var(--c-border);
+  padding: 3px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 3px 0 6px;
 }
-.mod-mode-btn {
-  flex: 1 1 0;
-  min-height: 27px;
-  padding: 0 6px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-}
-.mod-mode-btn.active {
-  background: var(--brass);
-  border-color: var(--brass);
-  color: #14171d;
-}
-.mod-mode-btn.active[data-mod-mode="own"] {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: #0b1414;
-}
-.mod-mode-btn.active[data-mod-mode="equip"] {
-  background: #68b0d8;
-  border-color: #68b0d8;
-  color: #09131a;
-}
+.mod-mode-btn { border-radius: 9999px; font-size: 12px; font-weight: 700; color: var(--c-muted); white-space: nowrap; }
+.mod-mode-btn.active { background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
+.mod-mode-btn.active[data-mod-mode="own"] { background: rgba(70, 196, 166, 0.24); color: var(--c-ok); }
+.mod-mode-btn.active[data-mod-mode="equip"] { background: rgba(124, 194, 232, 0.24); color: var(--c-sky); }
 
-.mod-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.real-mod-row {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 3px;
-}
+.mod-rows { display: flex; flex-direction: column; gap: 3px; }
+.real-mod-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
 .real-mod-row.neg-row {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  padding-top: 11px;
-  margin-top: 6px;
-  border-top: 1px dashed rgba(224, 108, 91, 0.36);
-  position: relative;
+  grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
+  padding-top: 11px; margin-top: 5px; border-top: 1px dashed rgba(234, 106, 91, 0.44); position: relative;
 }
 .neg-row-label {
-  position: absolute;
-  top: -7.5px;
-  left: 6px;
-  padding: 0 5px;
-  font-size: 9.5px;
-  font-weight: 600;
-  color: #ffaaa0;
-  background: #131922;
-  letter-spacing: 0.02em;
+  position: absolute; top: -8px; left: 6px; padding: 0 5px;
+  font-size: 10px; font-weight: 700; color: #FFAAA0; background: #13191D; letter-spacing: 0.02em;
 }
-.mod-spacer {
-  pointer-events: none;
-  visibility: hidden;
-}
+.mod-spacer { pointer-events: none; visibility: hidden; }
 .mod-cell {
-  aspect-ratio: 1 / 1.15;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1px;
-  padding: 2px 1px 2px;
-  border-radius: 5px;
-  background: rgba(12, 17, 25, 0.56);
-  border: 1px solid rgba(218, 229, 245, 0.09);
-  position: relative;
-  text-align: center;
-  transition: transform 0.08s, border-color 0.12s, background-color 0.12s;
+  aspect-ratio: 1 / 1.02; min-width: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; gap: 1px; padding: 2px 1px;
+  border-radius: 7px; background: rgba(12, 16, 20, 0.72); border: 1px solid rgba(232, 183, 82, 0.16);
+  position: relative; text-align: center; transition: transform 0.08s, border-color 0.12s, background-color 0.12s;
 }
-.mod-cell:active {
-  transform: scale(0.94);
+.mod-cell:active { transform: scale(0.94); }
+.mod-cell.neg { background: rgba(234, 106, 91, 0.08); border-color: rgba(234, 106, 91, 0.42); }
+.mod-cell.owned { border-color: rgba(70, 196, 166, 0.56); background: rgba(19, 32, 34, 0.78); }
+.mod-cell.equipped { background: radial-gradient(circle at center, rgba(232, 183, 82, 0.28) 0%, rgba(18, 24, 28, 0.9) 85%); border-color: var(--c-primary); }
+.mod-cell.neg.equipped { background: radial-gradient(circle at center, rgba(234, 106, 91, 0.34) 0%, rgba(28, 18, 20, 0.9) 85%); border-color: #FF8F80; }
+.mod-cell.selected::before, .mod-cell.selected::after {
+  content: ""; position: absolute; width: 6px; height: 6px; border-color: #FFF3D6; border-style: solid; pointer-events: none;
 }
-.mod-cell.neg {
-  background: rgba(224, 108, 91, 0.08);
-  border-color: rgba(224, 108, 91, 0.34);
-}
-.mod-cell.owned {
-  border-color: rgba(88, 184, 157, 0.48);
-  background: rgba(17, 28, 34, 0.72);
-}
-.mod-cell.equipped {
-  background: radial-gradient(circle at center, rgba(230, 184, 92, 0.28) 0%, rgba(18, 25, 35, 0.85) 85%);
-  border-color: rgba(230, 184, 92, 0.82);
-}
-.mod-cell.neg.equipped {
-  background: radial-gradient(circle at center, rgba(224, 108, 91, 0.34) 0%, rgba(28, 18, 20, 0.88) 85%);
-  border-color: #ff8f80;
-}
-.mod-cell.selected::before,
-.mod-cell.selected::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-color: #fff3d6;
-  border-style: solid;
-  pointer-events: none;
-}
-.mod-cell.selected::before {
-  top: -1px;
-  left: -1px;
-  border-width: 2px 0 0 2px;
-  border-top-left-radius: 3px;
-}
-.mod-cell.selected::after {
-  bottom: -1px;
-  right: -1px;
-  border-width: 0 2px 2px 0;
-  border-bottom-right-radius: 3px;
-}
-.mod-cell-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  pointer-events: none;
-  margin-top: 6px;
-  opacity: 0.42;
-  filter: grayscale(0.55);
-  transition: opacity 0.12s, filter 0.12s;
-}
-.mod-cell.owned .mod-cell-icon,
-.mod-cell.equipped .mod-cell-icon {
-  opacity: 1;
-  filter: none;
-}
+.mod-cell.selected::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+.mod-cell.selected::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+.mod-cell-icon { width: 22px; height: 22px; object-fit: contain; pointer-events: none; margin-top: 6px; opacity: 0.46; filter: grayscale(0.45); }
+.mod-cell.owned .mod-cell-icon, .mod-cell.equipped .mod-cell-icon { opacity: 1; filter: none; }
 .mod-cell-own {
-  position: absolute;
-  top: 1px;
-  left: 1.5px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--teal);
-  color: #081412;
-  font-size: 7.5px;
-  font-weight: 900;
-  line-height: 11px;
-  text-align: center;
-  pointer-events: none;
+  position: absolute; top: 1px; left: 1.5px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--c-ok); color: #081412; font-size: 7.5px; font-weight: 900; line-height: 11px; text-align: center; pointer-events: none;
 }
 .mod-cell-cost {
-  position: absolute;
-  top: 1px;
-  right: 2px;
-  font-family: var(--mono);
-  font-size: 7.5px;
-  font-weight: 700;
-  line-height: 1;
-  color: rgba(230, 184, 92, 0.88);
-  pointer-events: none;
+  position: absolute; top: 1px; right: 2px; font-family: var(--c-num-font);
+  font-size: 7.5px; font-weight: 800; line-height: 1; color: rgba(232, 183, 82, 0.92); pointer-events: none;
 }
-.mod-cell.neg .mod-cell-cost {
-  color: #ffaaa0;
-}
+.mod-cell.neg .mod-cell-cost { color: #FFAAA0; }
 .mod-cell-eqdot {
-  position: absolute;
-  bottom: 13px;
-  right: 2px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--brass);
-  box-shadow: 0 0 4px var(--brass);
-  pointer-events: none;
+  position: absolute; bottom: 12px; right: 2px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--c-primary); box-shadow: 0 0 4px var(--c-primary); pointer-events: none;
 }
-.mod-cell.neg .mod-cell-eqdot {
-  background: #ff8f80;
-  box-shadow: 0 0 4px #ff8f80;
-}
+.mod-cell.neg .mod-cell-eqdot { background: #FF8F80; box-shadow: 0 0 4px #FF8F80; }
 .mod-cell-name {
-  width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 8px;
-  font-weight: 600;
-  line-height: 1.15;
-  color: rgba(238, 242, 247, 0.65);
-  pointer-events: none;
+  width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 7.5px; font-weight: 600; line-height: 1.15; color: rgba(237, 241, 242, 0.72); pointer-events: none;
 }
-.mod-cell.owned .mod-cell-name,
-.mod-cell.equipped .mod-cell-name {
-  color: #eef2f7;
-}
-.mod-hint-row {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-  font-size: 10px;
-  color: var(--text-muted);
-}
+.mod-cell.owned .mod-cell-name, .mod-cell.equipped .mod-cell-name { color: #EDF1F2; }
+.mod-hint-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 11px; color: var(--c-muted); }
 
-/* Details Accordion */
-details.grp {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 8px;
-  overflow: hidden;
+/* Search View */
+.search-bar { padding: 4px 12px 6px; background: var(--c-canvas); flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+.search-input-wrap {
+  display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 6px 0 12px;
+  border-radius: 14px; background: var(--c-container); border: var(--c-rim-w) solid var(--c-border);
 }
-details.grp > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
+.search-input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--c-text); font-size: 13.5px; outline: none; }
+.search-input::placeholder { color: var(--c-muted); }
+
+.item-row {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--c-container); border: var(--c-rim-w) solid var(--c-border);
+  border-radius: 16px; padding: 10px;
 }
+.item-row.done { opacity: 0.7; border-color: rgba(70, 196, 166, 0.36); }
+.item-top { display: flex; align-items: center; gap: 8px; }
+.item-title-wrap { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
+.item-thumb {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+  background: var(--c-low); border: 1px solid var(--c-border); object-fit: contain; padding: 3px;
+}
+.item-name { font-weight: 700; font-size: 14px; word-break: break-word; }
+.item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; color: var(--c-muted); padding-left: 36px; }
+.item-actions { display: flex; gap: 6px; padding-left: 36px; }
+.check-btn {
+  flex: 0 0 28px; width: 28px; height: 28px; border-radius: 8px;
+  border: 2px solid var(--c-muted); background: transparent; color: #081412;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900;
+}
+.check-btn.checked { background: var(--c-ok); border-color: var(--c-ok); }
+
+/* Checklist & Zones */
+.recon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+.recon-box { background: var(--c-low); border: 1px solid var(--c-border); border-radius: 12px; padding: 8px 10px; }
+.recon-num { font-family: var(--c-num-font); font-size: 17px; font-weight: 800; color: var(--c-primary); }
+details.grp { background: var(--c-container); border: var(--c-rim-w) solid var(--c-border); border-radius: 18px; overflow: hidden; flex-shrink: 0; }
+details.grp > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; cursor: pointer; font-weight: 700; font-size: 14px; }
 details.grp > summary::-webkit-details-marker { display: none; }
-.grp-body {
-  padding: 0 10px 10px;
-  border-top: 1px solid var(--border);
-}
-.chk-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 2px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
+.grp-body { padding: 0 12px 10px; border-top: 1px solid var(--c-border); }
+.chk-line { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .chk-line:last-child { border-bottom: none; }
-.chk-line-main {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.chk-line-name {
-  font-size: 12.5px;
-  font-weight: 500;
-  word-break: break-word;
-}
-.chk-line.done .chk-line-name {
-  color: var(--teal);
-  text-decoration: line-through;
-}
+.chk-line-main { flex: 1 1 auto; min-width: 0; }
+.chk-line-name { font-size: 13px; font-weight: 700; word-break: break-word; }
+.chk-line.done .chk-line-name { color: var(--c-ok); text-decoration: line-through; }
 
-/* JSON Backup inline panel */
-.backup-panel {
-  margin-top: 8px;
-  padding: 9px;
-  border-radius: 8px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.backup-panel[hidden] { display: none !important; }
-.backup-panel textarea {
-  width: 100%;
-  min-height: 88px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: #0c1219;
-  padding: 7px;
-  font-family: var(--mono);
-  font-size: 11px;
-  resize: vertical;
-}
+.backup-panel { margin-top: 8px; padding: 10px; border-radius: 14px; background: var(--c-low); border: 1px solid var(--c-border); display: flex; flex-direction: column; gap: 8px; }
+.backup-panel textarea { width: 100%; min-height: 88px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-canvas); padding: 8px; font-family: var(--c-num-font); font-size: 12px; resize: vertical; }
+.lm-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lm-chip { height: 32px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: rgba(70, 196, 166, 0.12); border: 1px solid rgba(70, 196, 166, 0.36); color: #A8ECE0; }
 
-/* Zones */
-.lm-chip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
+/* Bottom M3E ShortNavigationBar (STRICTLY 68px, Pill 58×32px) */
+nav.bottom-nav {
+  height: calc(var(--sz-nav-h) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto;
+  padding: 4px 4px max(4px, env(safe-area-inset-bottom, 0px));
+  background: var(--c-low); border-top: var(--c-rim-w) solid var(--c-border);
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 20;
 }
-.lm-chip {
-  min-height: 27px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  background: rgba(88, 184, 157, 0.12);
-  border: 1px solid rgba(88, 184, 157, 0.35);
-  color: #a6e3d1;
+.nav-btn { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--c-muted); padding: 0; }
+.nav-btn:active { scale: 0.95; }
+.m3e-nav-pill {
+  width: var(--sz-nav-pill-w); height: var(--sz-nav-pill-h); border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
+.nav-btn[aria-current="page"] { color: var(--c-text); }
+.nav-btn[aria-current="page"] .m3e-nav-pill { background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
+.m3e-nav-label { font-size: 12px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.nav-btn[aria-current="page"] .m3e-nav-label { font-weight: 700; }
 
-/* Reconciliation grid */
-.recon-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  margin-top: 8px;
-}
-.recon-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 6px 8px;
-}
-.recon-num {
-  font-family: var(--mono);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--brass);
-}
-
-/* Native Dialog Pull-Up Overlay Drawer Pane */
-@keyframes sheetUp {
-  from { transform: translateY(100%); opacity: 0.7; }
-  to { transform: translateY(0); opacity: 1; }
-}
+/* Native Top-Layer Pull-Up Drawer (<dialog closedby="any">) */
 dialog#detailDialog {
-  width: min(100%, 540px);
-  max-width: 100%;
-  max-height: 82dvh;
-  margin: auto auto 0;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-bottom: none;
-  border-radius: 16px 16px 0 0;
-  background: var(--surface);
-  color: var(--text);
-  overflow: hidden;
-  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
+  position: fixed; inset: auto 0 0 0; margin: 0 auto;
+  width: min(430px, 100vw); max-width: 100vw; max-height: 86dvh; overflow: hidden;
+  padding: 0; border: 0; border-top-left-radius: var(--sz-sheet-r); border-top-right-radius: var(--sz-sheet-r);
+  background: var(--c-sheet-bg); color: var(--c-text);
+  border-top: var(--c-rim-w) solid var(--c-border);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+  display: none; flex-direction: column; opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.25s; transition-timing-function: ease-out; transition-behavior: allow-discrete;
 }
-dialog#detailDialog[open] {
-  display: flex;
-  flex-direction: column;
-  animation: sheetUp 180ms cubic-bezier(0.2, 0.85, 0.25, 1);
+@media (prefers-reduced-motion: no-preference) { dialog#detailDialog { transform: translateY(40px); } }
+dialog#detailDialog[open] { display: flex; }
+dialog#detailDialog[open]:where(:not([data-closing])) { opacity: 1; }
+@starting-style { dialog#detailDialog[open]:where(:not([data-closing])) { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog#detailDialog[open]:where(:not([data-closing])) { transform: translateY(0); }
+  @starting-style { dialog#detailDialog[open]:where(:not([data-closing])) { transform: translateY(48px); } }
 }
-@media (prefers-reduced-motion: reduce) {
-  dialog#detailDialog[open] { animation: none; }
-}
-dialog#detailDialog:modal {
-  overscroll-behavior: contain;
-}
+dialog#detailDialog:modal { overscroll-behavior: contain; }
 dialog#detailDialog::backdrop {
-  background: rgba(4, 7, 12, 0.56);
-  overflow: hidden;
-  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0); backdrop-filter: blur(0px);
+  overflow: hidden; overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.25s; transition-timing-function: ease-out; transition-behavior: allow-discrete;
 }
-.sheet-handle-zone {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: center;
-  padding: 8px 0 4px;
-  background: var(--surface-2);
-  touch-action: none;
-  cursor: grab;
-}
-.sheet-handle {
-  width: 38px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(230, 184, 92, 0.48);
-}
-.sheet-head {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 4px 14px 10px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-  touch-action: none;
-}
-.sheet-head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
+dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-color: rgba(8, 11, 13, 0.6); backdrop-filter: blur(4px); }
+@starting-style { dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-color: rgba(0, 0, 0, 0); backdrop-filter: blur(0px); } }
+@media (prefers-reduced-motion: reduce) { dialog#detailDialog, dialog#detailDialog::backdrop { transition-duration: 0.12s; } }
+
+.sheet-handle-zone { height: 22px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; flex-shrink: 0; }
+.sheet-handle { width: 32px; height: 4px; border-radius: 9999px; background: var(--c-muted); opacity: 0.45; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 8px 12px 16px; border-bottom: 1px solid var(--c-border); touch-action: none; flex-shrink: 0; }
+.sheet-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
 .sheet-icon {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  border-radius: 7px;
-  padding: 4px;
-  background: #0d131c;
-  border: 1px solid rgba(230, 184, 92, 0.35);
-  object-fit: contain;
+  flex: 0 0 52px; width: 52px; height: 52px; border-radius: 14px; padding: 6px;
+  background: var(--c-canvas); border: 1.5px solid var(--c-border); object-fit: contain;
 }
-.sheet-icon[hidden] { display: none !important; }
-.sheet-head h1 {
-  margin: 0;
-  font-size: 15.5px;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-.sheet-close {
-  flex: 0 0 auto;
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: 7px;
-  background: var(--surface-3);
-  border: 1px solid var(--border);
-  font-size: 16px;
-}
-.sheet-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 11px 14px 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.sheet-kv {
-  background: #0d131c;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12.5px;
-}
-.sheet-kv strong { color: var(--brass); }
+.sheet-head h1 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+.sheet-close { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 9999px; color: var(--c-text); font-size: 22px; display: inline-flex; align-items: center; justify-content: center; }
+.sheet-close:active { background: var(--c-high); }
+.sheet-body { flex: 1 1 auto; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; }
+.sheet-kv { background: var(--c-high); border: 1px solid var(--c-border); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+.sheet-kv strong { color: var(--c-primary); }
 .sheet-footer {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 9px 14px max(12px, env(safe-area-inset-bottom, 0px));
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
+  flex: 0 0 auto; padding: 10px 16px max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--c-low); border-top: 1px solid var(--c-border);
 }
-.sheet-primary-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
+.sheet-cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sheet-cta-grid > button {
+  height: var(--sz-cta-h); min-height: var(--sz-cta-h); border-radius: 9999px;
+  font-size: 13.5px; font-weight: 700; padding: 0 12px;
+  background: var(--c-high); border: 1px solid var(--c-border); color: var(--c-text);
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
 }
-.sheet-primary-actions > button {
-  min-height: 38px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.sheet-sub-actions {
-  display: flex;
-  gap: 6px;
-}
-.sheet-sub-actions > button {
-  flex: 1 1 0;
-  min-height: 31px;
-}
+.sheet-cta-grid > button:active { scale: 0.97; }
+.sheet-cta-grid > button.primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-on-primary); }
+.sheet-cta-grid > button.teal { background: rgba(70, 196, 166, 0.2); border-color: var(--c-ok); color: var(--c-ok); }
+.sheet-cta-grid > button.coral { background: var(--c-danger-bg); border-color: var(--c-danger-border); color: var(--c-danger); }
 
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: 64px;
-  transform: translateX(-50%);
-  z-index: 40;
-  background: #1b2838;
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 12px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-  white-space: nowrap;
+  position: fixed; left: 50%; bottom: calc(var(--sz-nav-h) + 14px); transform: translateX(-50%); z-index: 40;
+  max-width: min(380px, calc(100vw - 28px)); background: var(--c-highest); color: var(--c-text);
+  border: 1.5px solid var(--c-primary); border-radius: 12px; padding: 9px 14px; font-size: 12px; font-weight: 600;
+  pointer-events: none; opacity: 0; transition: opacity 0.18s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: var(--c-shadow);
 }
 .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="app-shell">
-  <header class="app-header">
-    <div class="brand">
-      <h1>秘奥：秘宇奥忆</h1>
-      <span class="brand-sub">容器号互动探索 · 全收集攻略</span>
-    </div>
-    <div class="progress-pill" aria-label="总体收集进度">
-      <span class="progress-pill-text" id="hdrProgressText">0/183 · 0%</span>
-      <div class="mini-bar"><span id="hdrProgressBar"></span></div>
-    </div>
-  </header>
+  <div class="app-hdr-wrap">
+    <header class="m3e-topbar app-header">
+      <a class="m3e-icon-btn" href="../" hidden id="hubBackLink" aria-label="返回攻略库">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <span class="hdr-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 48 48"><polygon points="24,6 42,24 24,42 6,24" fill="none" stroke="#E8B752" stroke-width="3"/><polygon points="24,14 34,24 24,34 14,24" fill="#46C4A6"/><circle cx="24" cy="24" r="3.5" fill="#FFE29E"/></svg>
+      </span>
+      <div class="m3e-top-title-group">
+        <div class="m3e-top-title">秘奥：秘宇奥忆</div>
+        <div class="m3e-top-sub" id="pinTelemetry">精确定位 160 · 非地图 23</div>
+      </div>
+      <div class="m3e-pct-pill" id="hdrProgressText">0/183 · 0%</div>
+      <span id="hdrProgressBar" hidden></span>
+    </header>
+  </div>
 
   <main class="app-main">
     <!-- MAP VIEW -->
     <section id="view-map" class="view-panel" aria-label="互动地图">
-      <div id="mapToolbar" class="h-strip" role="toolbar" aria-label="地图工具栏">
-        <button type="button" class="tool-btn" id="btnFitMap">全图</button>
-        <button type="button" class="tool-btn icon-sq" id="btnZoomIn" aria-label="放大">+</button>
-        <button type="button" class="tool-btn icon-sq" id="btnZoomOut" aria-label="缩小">−</button>
-        <button type="button" class="tool-btn" id="btnCleanMap" aria-pressed="false">干净地图</button>
-        <button type="button" class="tool-btn teal" id="btnHideCollected" aria-pressed="false">隐藏已获取</button>
-        <button type="button" class="tool-btn teal" id="btnToggleLandmarks" aria-pressed="true">枢纽</button>
-        <button type="button" class="tool-btn" id="btnRotateStation" title="切换空间站下层转轮角度">转轮 0°</button>
-        <button type="button" class="tool-btn" id="btnToggleCalib" aria-pressed="false">底图校准</button>
-      </div>
-
-      <div id="mapStatusBar">
-        <span id="tileTelemetry">瓦片 L0 (4/64) · 100%</span>
-        <span id="pinTelemetry">精确定位 160 · 非地图 23</span>
-        <span id="rotTelemetry" class="status-accent">下层 0°</span>
-      </div>
-
-      <div id="mapFocusBanner" hidden>
-        <div class="focus-text">
-          <span class="focus-name" id="focusBannerName">正在只看：—</span>
-          <span class="focus-badge" id="focusRefBadge" hidden>区域参考</span>
-        </div>
-        <div class="focus-actions">
-          <button type="button" class="focus-btn primary" id="btnFocusDetail">查看详情</button>
-          <button type="button" class="focus-btn" id="btnExitFocus">退出聚焦</button>
-        </div>
-      </div>
-
-      <div id="catFilterBar" class="h-strip" role="region" aria-label="分类单选筛选">
-        <button type="button" class="cat-ctrl" id="btnCatAll">全显</button>
-        <button type="button" class="cat-ctrl" id="btnCatNone">全隐</button>
-        <button type="button" class="cat-ctrl warn" id="btnCatRestore" disabled>返回筛选前</button>
-      </div>
-
-      <div id="mapCalibBar" hidden>
-        <div class="calib-row">
-          <label class="file-label">
-            导入自定义底图
-            <input type="file" id="customMapInput" accept="image/*">
-          </label>
-          <button type="button" class="btn-sm" id="btnResetMap">重置默认底图</button>
-          <span class="muted" id="customMapStatus">当前：正交原生瓦片图</span>
-        </div>
-        <div class="calib-row">
-          <label class="calib-slider">X<input type="range" id="calibX" min="-200" max="200" step="1" value="0"><span id="calibXVal">0</span></label>
-          <label class="calib-slider">Y<input type="range" id="calibY" min="-200" max="200" step="1" value="0"><span id="calibYVal">0</span></label>
-          <label class="calib-slider">缩放<input type="range" id="calibS" min="0.5" max="2.0" step="0.01" value="1"><span id="calibSVal">1.00</span></label>
-        </div>
-      </div>
-
       <div id="mapViewport" tabindex="0" aria-label="容器号正交探索地图视口">
         <canvas id="mapTileCanvas"></canvas>
         <svg id="mapSvg" viewBox="0 0 1362 926" preserveAspectRatio="xMidYMid meet">
@@ -1267,31 +570,94 @@ dialog#detailDialog::backdrop {
         </svg>
       </div>
 
-      <div id="mapLegend" class="h-strip" aria-label="地图图例"></div>
+      <div id="catFilterBar" class="h-strip" role="region" aria-label="分类单选筛选">
+        <button type="button" class="cat-ctrl" id="btnCatAll">全显</button>
+        <button type="button" class="cat-ctrl" id="btnCatNone">全隐</button>
+        <button type="button" class="cat-ctrl warn" id="btnCatRestore" disabled>返回筛选前</button>
+      </div>
+
+      <div id="mapCalibBar" hidden>
+        <div class="calib-row">
+          <label class="file-label">导入自定义底图<input type="file" id="customMapInput" accept="image/*"></label>
+          <button type="button" class="btn-sm" id="btnResetMap">重置默认</button>
+          <span class="muted" id="customMapStatus">当前：正交原生瓦片图</span>
+        </div>
+        <div class="calib-row">
+          <label class="calib-slider">X<input type="range" id="calibX" min="-200" max="200" step="1" value="0"><span id="calibXVal">0</span></label>
+          <label class="calib-slider">Y<input type="range" id="calibY" min="-200" max="200" step="1" value="0"><span id="calibYVal">0</span></label>
+          <label class="calib-slider">缩放<input type="range" id="calibS" min="0.5" max="2.0" step="0.01" value="1"><span id="calibSVal">1.00</span></label>
+        </div>
+      </div>
+
+      <div id="mapLegend" hidden aria-label="地图图例"></div>
+
+      <div class="m3e-focus-bar">
+        <div id="mapFocusBanner" class="m3e-focus-pill" hidden>
+          <div class="focus-text">
+            <span class="focus-name" id="focusBannerName">正在只看：—</span>
+            <span class="focus-badge" id="focusRefBadge" hidden>区域参考</span>
+          </div>
+          <div class="focus-actions">
+            <button type="button" class="focus-btn primary" id="btnFocusDetail">详情</button>
+            <button type="button" class="focus-btn" id="btnExitFocus">退出</button>
+          </div>
+        </div>
+        <div class="status-row">
+          <div id="mapStatusBar" class="m3e-status-pill">
+            <span id="tileTelemetry">瓦片 L0 (4/64) · 100%</span>
+            <span id="rotTelemetry" hidden>下层 0°</span>
+          </div>
+          <button type="button" class="rot-pill" id="btnRotateStation" title="切换空间站下层转轮角度">转轮 0°</button>
+        </div>
+      </div>
+
+      <div class="m3e-float-right">
+        <div class="m3e-fab-menu" id="mapFabMenu" hidden>
+          <button type="button" class="m3e-fab-item" id="btnToggleLandmarks" aria-pressed="true">枢纽图标</button>
+          <button type="button" class="m3e-fab-item" id="btnZoomIn">放大 +</button>
+          <button type="button" class="m3e-fab-item" id="btnZoomOut">缩小 −</button>
+          <button type="button" class="m3e-fab-item" id="btnToggleCalib" aria-pressed="false">底图校准</button>
+          <button type="button" class="m3e-fab-item" id="btnToggleLegend" aria-pressed="false">图例说明</button>
+        </div>
+        <div class="m3e-vtoolbar" aria-label="地图快捷操作">
+          <button type="button" class="m3e-vt-btn" id="btnCleanMap" aria-pressed="false" aria-label="干净地图" title="干净地图">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.58 10.58a2 2 0 102.84 2.84"/><path d="M9.88 5.09A9.77 9.77 0 0112 4.9c5.18 0 9.18 3.63 10.22 7.1a10.4 10.4 0 01-2.55 4.02M6.1 6.1A10.7 10.7 0 001.78 12c1.04 3.47 5.04 7.1 10.22 7.1 1.48 0 2.9-.3 4.18-.82"/></svg>
+          </button>
+          <button type="button" class="m3e-vt-btn" id="btnHideCollected" aria-pressed="false" aria-label="隐藏已获取" title="隐藏已获取">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </button>
+          <button type="button" class="m3e-vt-btn" id="btnFitMap" aria-label="全图视角" title="全图">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          </button>
+        </div>
+        <button type="button" class="m3e-fab" id="mapFab" aria-expanded="false" aria-label="展开地图菜单">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
     </section>
 
-    <!-- MODIFIERS / MATRIX VIEW (Authentic 1:1 in-game layout + pull-up overlay drawer) -->
+    <!-- MODIFIERS / MATRIX VIEW (1:1 9x22 + 8·8·8·6·5 + 7 official trinket icons) -->
     <section id="view-mods" class="view-panel" hidden aria-label="调整元件与分配矩阵">
-      <div class="scroll-view" style="padding:8px 8px 12px">
+      <div class="scroll-view">
         <div class="card matrix-card">
           <div class="card-head" style="margin-bottom:4px">
-            <h2 class="card-title" style="font-size:13.5px">分配矩阵 (9×22 · 实机列填充)</h2>
+            <h2 class="card-title">分配矩阵 (9×22 · 列填充)</h2>
             <span class="badge brass" id="modSlotBadge">已用 5 / 可用 25 格</span>
           </div>
-          <div class="muted" id="modSlotDetail" style="font-size:11px;margin-bottom:4px">基础 25 格 + 扩展 0 格（0/7）+ 负费扩容 0 格</div>
-          <div class="mini-bar" style="margin:0 0 6px"><span id="modSlotBar"></span></div>
+          <div class="muted" id="modSlotDetail" style="margin-bottom:4px">基础 25 格 + 扩展 0 格（0/7）+ 负费扩容 0 格</div>
+          <div class="mini-bar" style="margin-bottom:6px"><span id="modSlotBar"></span></div>
           <div id="matrixGrid" class="matrix-grid" aria-label="分配矩阵网格"></div>
-          <div class="btn-row" style="margin-top:6px;gap:4px">
-            <button type="button" class="btn-sm" data-preset="explore" style="min-height:26px;font-size:11px;padding:0 7px">探索</button>
-            <button type="button" class="btn-sm" data-preset="boss" style="min-height:26px;font-size:11px;padding:0 7px">Boss</button>
-            <button type="button" class="btn-sm" data-preset="crucible" style="min-height:26px;font-size:11px;padding:0 7px">坩埚</button>
-            <button type="button" class="btn-sm danger" data-preset="clear" style="min-height:26px;font-size:11px;padding:0 7px">全卸下</button>
+          <div class="btn-row" style="margin-top:7px;gap:5px">
+            <button type="button" class="btn-sm" data-preset="explore" style="height:30px;min-height:30px">探索</button>
+            <button type="button" class="btn-sm" data-preset="boss" style="height:30px;min-height:30px">Boss</button>
+            <button type="button" class="btn-sm" data-preset="crucible" style="height:30px;min-height:30px">坩埚</button>
+            <button type="button" class="btn-sm danger" data-preset="clear" style="height:30px;min-height:30px">全卸下</button>
           </div>
         </div>
 
-        <div class="card matrix-card matrix-panel-mesh" style="margin-bottom:0">
+        <div class="card matrix-card matrix-panel-mesh">
           <div class="card-head" style="margin-bottom:2px">
-            <h2 class="card-title" style="font-size:13.5px">调整元件 · 1:1 实机排布 (8·8·8·6·5+7)</h2>
+            <h2 class="card-title">调整元件 · 1:1 (8·8·8·6·5+7)</h2>
             <span class="badge teal" id="modOwnedBadge">已收集 0/42</span>
           </div>
           <div class="mod-mode-bar" id="modModeBar" role="group" aria-label="点按模式">
@@ -1301,8 +667,8 @@ dialog#detailDialog::backdrop {
           </div>
           <div id="modRowsContainer" class="mod-rows"></div>
           <div class="mod-hint-row">
-            <span>✓ 绿标=已获取 · 金点=已装备 · 白亮格=当前选中</span>
-            <span>点击弹出详情面板</span>
+            <span>✓ 绿标=已获取 · 金点=已装备 · 白亮格=选中</span>
+            <span>点击弹出抽屉</span>
           </div>
         </div>
       </div>
@@ -1312,20 +678,21 @@ dialog#detailDialog::backdrop {
     <section id="view-items" class="view-panel" hidden aria-label="道具搜索">
       <div class="search-bar">
         <div class="search-input-wrap">
-          <input type="search" id="itemSearchInput" class="search-input" placeholder="搜索道具、英文名、别名、区域（如：流云步 / 希伊 / 钟楼）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--c-muted);flex:0 0 18px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="itemSearchInput" class="search-input" placeholder="搜索道具、英文名、别名、区域">
           <button type="button" class="btn-sm" id="btnClearSearch">清空</button>
         </div>
         <div id="itemSourceFilter" class="h-strip" style="padding:0">
           <button type="button" class="cat-pill solo" data-src="all">全部来源</button>
-          <button type="button" class="cat-pill" data-src="map">精确定位 (160)</button>
-          <button type="button" class="cat-pill" data-src="shop">商店与开局 (21)</button>
-          <button type="button" class="cat-pill" data-src="pending">特殊遭遇 (2)</button>
+          <button type="button" class="cat-pill on" data-src="map">精确定位 (160)</button>
+          <button type="button" class="cat-pill on" data-src="shop">商店与开局 (21)</button>
+          <button type="button" class="cat-pill on" data-src="pending">特殊遭遇 (2)</button>
         </div>
         <div id="itemCatFilter" class="h-strip" style="padding:0"></div>
       </div>
       <div class="scroll-view">
-        <div class="muted" id="itemResultCount" style="margin-bottom:7px">共 183 项</div>
-        <div id="itemListContainer"></div>
+        <div class="muted" id="itemResultCount" style="font-weight:600">共 183 项</div>
+        <div id="itemListContainer" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
     </section>
 
@@ -1355,7 +722,7 @@ dialog#detailDialog::backdrop {
           </div>
         </div>
 
-        <div id="checklistGroups"></div>
+        <div id="checklistGroups" style="display:flex;flex-direction:column;gap:8px"></div>
 
         <div class="card">
           <div class="card-head">
@@ -1363,15 +730,12 @@ dialog#detailDialog::backdrop {
             <span class="badge">本地存储</span>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn-sm teal" id="btnExportJson">导出 JSON 备份</button>
-            <button type="button" class="btn-sm" id="btnToggleImport">导入 JSON 恢复</button>
+            <button type="button" class="btn-sm teal" id="btnExportJson">导出 JSON</button>
+            <button type="button" class="btn-sm" id="btnToggleImport">导入恢复</button>
           </div>
           <div id="importPanel" class="backup-panel" hidden>
-            <div class="muted">粘贴备份 JSON 或选择 `.json` 文件（将校验格式，不使用弹窗 confirm）：</div>
-            <label class="file-label" style="width:fit-content">
-              选择 JSON 文件
-              <input type="file" id="importFileInput" accept="application/json,.json">
-            </label>
+            <div class="muted">粘贴备份 JSON 或选择 .json 文件：</div>
+            <label class="file-label" style="width:fit-content">选择 JSON 文件<input type="file" id="importFileInput" accept="application/json,.json"></label>
             <textarea id="importTextarea" placeholder='{"version":1,"collected":{...}}'></textarea>
             <div class="btn-row">
               <button type="button" class="btn-sm teal" id="btnImportMerge">合并导入</button>
@@ -1402,40 +766,38 @@ dialog#detailDialog::backdrop {
             每次交付 1 件古董后在任意枢纽休息刷新位置：筒仓（弗罗拉后）→ 断脊希伊旁 → 断脊右侧梅尔商店附近 → 安港欧兰忒右 → 步道入口枢纽右 → 下层都市血之圣所外 → 上层都市（索尔与维恩路线后）→ L1 断脊左侧。
           </div>
         </details>
-        <div id="zonesListContainer"></div>
+        <div id="zonesListContainer" style="display:flex;flex-direction:column;gap:10px"></div>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav" aria-label="主导航">
     <button type="button" class="nav-btn" data-view="map" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      <span>地图</span>
+      <span class="m3e-nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M9 3L3 5.5v15L9 18l6 3 6-2.5v-15L15 6 9 3zM9 3v15M15 6v15"/></svg></span>
+      <span class="m3e-nav-label">地图</span>
     </button>
     <button type="button" class="nav-btn" data-view="mods">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span>元件</span>
+      <span class="m3e-nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg></span>
+      <span class="m3e-nav-label">元件</span>
     </button>
     <button type="button" class="nav-btn" data-view="items">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <span>道具</span>
+      <span class="m3e-nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <span class="m3e-nav-label">搜索</span>
     </button>
     <button type="button" class="nav-btn" data-view="checklist">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span>清单</span>
+      <span class="m3e-nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 12l3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="m3e-nav-label">清单</span>
     </button>
     <button type="button" class="nav-btn" data-view="zones">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-      <span>区域</span>
+      <span class="m3e-nav-pill"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+      <span class="m3e-nav-label">区域</span>
     </button>
   </nav>
 </div>
 
 <!-- Native Dialog Pull-Up Overlay Drawer Pane -->
 <dialog id="detailDialog" closedby="any" aria-labelledby="sheetTitle">
-  <div class="sheet-handle-zone" id="sheetHandleZone" aria-hidden="true">
-    <div class="sheet-handle"></div>
-  </div>
+  <div class="sheet-handle-zone" id="sheetHandleZone" aria-hidden="true"><div class="sheet-handle"></div></div>
   <div class="sheet-head" id="sheetHeadDrag">
     <div class="sheet-head-left">
       <img id="sheetIcon" class="sheet-icon" alt="" hidden>
@@ -1444,9 +806,7 @@ dialog#detailDialog::backdrop {
         <div class="muted" id="sheetSub"></div>
       </div>
     </div>
-    <form method="dialog">
-      <button type="submit" class="sheet-close" aria-label="关闭详情">×</button>
-    </form>
+    <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="关闭详情">×</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
   <div class="sheet-footer" id="sheetFooter"></div>
@@ -1480,8 +840,19 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
   const ITEM_MAP = Object.fromEntries(DATA.items.map(i => [i.id, i]));
   const LM_MAP = Object.fromEntries(DATA.landmarks.map(l => [l.id, l]));
 
-  const DEFAULT_VISIBLE = () => Object.fromEntries(DATA.categories.map(c => [c.id, true]));
+  const $ = id => document.getElementById(id);
+  const svgEl = (tag, attrs = {}) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
+  if (location.protocol.startsWith('http') && location.pathname.includes('/mio')) $('hubBackLink').hidden = false;
+  try { localStorage.setItem('game_guides_last_visited_v1', JSON.stringify({ id: 'mio', ts: Date.now() })); } catch (_) {}
+
+  const DEFAULT_VISIBLE = () => Object.fromEntries(DATA.categories.map(c => [c.id, true]));
   const loadState = () => {
     const base = {
       collected: {},
@@ -1519,22 +890,23 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
   };
 
   const state = loadState();
-  // Session filter & focus state
   let mapVisibleCats = DEFAULT_VISIBLE();
   let prevVisibleCats = null;
-  let focusTarget = null; // { kind: 'item'|'landmark'|'zone', id, name, x, y, lower, isZoneRef }
+  let focusTarget = null;
   let currentView = 'map';
   let chkGroupMode = 'cat';
   let chkStatusFilter = 'all';
   let itemSrcFilter = 'all';
   let itemCatFilter = 'all';
-  let modTapMode = 'detail'; // 'detail' | 'own' | 'equip'
+  let modTapMode = 'detail';
   let customMapImg = null;
+
+  // Native dual-mode icon resolver (embedded offline base64 OR external GitHub Pages WebP)
   const getModIconSrc = iconKey => {
     if (!iconKey) return '';
-    return window.MIO_MOD_ICONS && window.MIO_MOD_ICONS[iconKey]
-      ? 'data:image/webp;base64,' + window.MIO_MOD_ICONS[iconKey]
-      : '';
+    return (window.MIO_MOD_ICONS && window.MIO_MOD_ICONS[iconKey])
+      ? ('data:image/webp;base64,' + window.MIO_MOD_ICONS[iconKey])
+      : ('icons/trinkets/' + iconKey + '.webp');
   };
 
   const saveState = () => {
@@ -1552,77 +924,78 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
     } catch (_) {}
   };
 
-  // DOM helpers
-  const $ = id => document.getElementById(id);
-  const svgEl = (tag, attrs = {}) => {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-    return el;
-  };
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-
   let toastTimer = 0;
   const showToast = msg => {
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+  const clearToast = () => { clearTimeout(toastTimer); $('toast').classList.remove('show'); };
+
+  const setFabOpen = open => {
+    $('mapFabMenu').hidden = !open;
+    $('mapFab').setAttribute('aria-expanded', String(open));
+  };
+  $('mapFab').addEventListener('click', () => setFabOpen($('mapFabMenu').hidden));
+
+  // Native <dialog closedby="any"> discrete top-layer exit helpers
+  let supportsDisplayTransition;
+  const canTransitionDisplay = () => {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe); getComputedStyle(probe).display; probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block'; probe.remove();
+    return supportsDisplayTransition;
+  };
+  const supportsTopLayerExit = () => Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  const closeTopLayer = async el => {
+    if (!el.open) return;
+    if (!supportsTopLayerExit()) {
+      el.setAttribute('data-closing', '');
+      const anims = el.getAnimations({ subtree: true });
+      if (anims.length > 0) await Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(r => setTimeout(r, 420))]);
+      if (!el.hasAttribute('data-closing')) return;
+      el.removeAttribute('data-closing');
+    }
+    el.close();
   };
 
-  // Safari light-dismiss fallback for <dialog closedby="any">
   const detailDialog = $('detailDialog');
+  detailDialog.addEventListener('cancel', ev => { ev.preventDefault(); closeTopLayer(detailDialog); });
   if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const outside = (e, d) => {
-      const r = d.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
+    const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
     let pressedOut = false;
     detailDialog.addEventListener('pointerdown', e => { pressedOut = outside(e, detailDialog); });
-    detailDialog.addEventListener('pointerup', e => { if (pressedOut && outside(e, detailDialog)) detailDialog.close(); });
+    detailDialog.addEventListener('pointerup', e => { if (pressedOut && outside(e, detailDialog)) closeTopLayer(detailDialog); });
   }
+  $('sheetCloseBtn').addEventListener('click', () => closeTopLayer(detailDialog));
   detailDialog.addEventListener('close', () => {
-    detailDialog.returnValue = '';
-    detailDialog.style.transform = '';
-    detailDialog.style.transition = '';
+    detailDialog.returnValue = ''; detailDialog.style.transform = ''; detailDialog.style.transition = '';
   });
-  // Swipe-down-to-dismiss gesture on overlay drawer handle & header
-  let sheetDragY0 = null;
-  let sheetDragDy = 0;
+  let sheetDragY0 = null, sheetDragDy = 0;
   const attachSheetDrag = el => {
     if (!el) return;
     el.addEventListener('pointerdown', e => {
       if (e.target.closest('button')) return;
-      sheetDragY0 = e.clientY;
-      sheetDragDy = 0;
-      detailDialog.style.transition = 'none';
-      el.setPointerCapture(e.pointerId);
+      sheetDragY0 = e.clientY; sheetDragDy = 0; detailDialog.style.transition = 'none'; el.setPointerCapture(e.pointerId);
     });
     el.addEventListener('pointermove', e => {
       if (sheetDragY0 === null) return;
-      sheetDragDy = Math.max(0, e.clientY - sheetDragY0);
-      detailDialog.style.transform = `translateY(${sheetDragDy}px)`;
+      sheetDragDy = Math.max(0, e.clientY - sheetDragY0); detailDialog.style.transform = `translateY(${sheetDragDy}px)`;
     });
     const endDrag = () => {
       if (sheetDragY0 === null) return;
-      sheetDragY0 = null;
-      detailDialog.style.transition = 'transform 160ms ease';
-      if (sheetDragDy > 60) {
-        detailDialog.style.transform = 'translateY(100%)';
-        setTimeout(() => { if (detailDialog.open) detailDialog.close(); }, 120);
-      } else {
-        detailDialog.style.transform = '';
-      }
+      sheetDragY0 = null; detailDialog.style.transition = '';
+      if (sheetDragDy > 60) closeTopLayer(detailDialog); else detailDialog.style.transform = '';
       sheetDragDy = 0;
     };
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('pointerup', endDrag); el.addEventListener('pointercancel', endDrag);
   };
   attachSheetDrag($('sheetHandleZone'));
   attachSheetDrag($('sheetHeadDrag'));
 
-  // Coordinate shift for Station Alignment (0°, 120°, 240°)
+  // Station Alignment (0°, 120°, 240°)
   const getLowerShiftPx = () => ((3 - state.stationRot) % 3) * PERIOD_PX / 3;
   const toDisplayXY = (x, y, lower) => {
     if (!lower || state.stationRot === 0) return [x, y];
@@ -1635,184 +1008,111 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
   // Camera & Projection
   const cam = { x: 0, y: 0, scale: 1 };
   let animRaf = 0;
-
   const getProj = () => {
     const vp = $('mapViewport');
-    const rectW = Math.max(1, vp.clientWidth);
-    const rectH = Math.max(1, vp.clientHeight);
+    const rectW = Math.max(1, vp.clientWidth), rectH = Math.max(1, vp.clientHeight);
     const s = Math.min(rectW / MAP_W, rectH / MAP_H);
-    const ox = (rectW - MAP_W * s) * 0.5;
-    const oy = (rectH - MAP_H * s) * 0.5;
-    return { rectW, rectH, s, ox, oy };
+    return { rectW, rectH, s, ox: (rectW - MAP_W * s) * 0.5, oy: (rectH - MAP_H * s) * 0.5 };
   };
-
   const fitMap = (redraw = true) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
-    const { rectW, rectH, s, ox, oy } = getProj();
-    const pad = 12;
-    const targetScale = clamp(Math.min((rectW - pad * 2) / (MAP_W * s), (rectH - pad * 2) / (MAP_H * s)), 0.72, 1.4);
+    const { rectW, rectH, s } = getProj();
+    const padX = 12, padY = 56;
+    const targetScale = clamp(Math.min((rectW - padX * 2) / (MAP_W * s), Math.max(120, rectH - padY * 2) / (MAP_H * s)), 0.72, 1.4);
     cam.scale = targetScale;
     cam.x = (MAP_W * (1 - targetScale)) * 0.5;
     cam.y = (MAP_H * (1 - targetScale)) * 0.5;
-    if (redraw) {
-      applyTransform(false);
-      drawTileCanvas();
-    }
+    if (redraw) { applyTransform(false); drawTileCanvas(); }
   };
-
   const clampCam = () => {
     cam.scale = clamp(cam.scale, 0.72, 7.0);
     const { rectW, rectH, s, ox, oy } = getProj();
-    const mw = MAP_W * cam.scale * s;
-    const mh = MAP_H * cam.scale * s;
-    const marginX = Math.max(rectW * 0.35, 80);
-    const marginY = Math.max(rectH * 0.35, 80);
-    const minTx = rectW - mw - marginX;
-    const maxTx = marginX;
-    const minTy = rectH - mh - marginY;
-    const maxTy = marginY;
-    const tx = clamp(ox + cam.x * s, minTx, maxTx);
-    const ty = clamp(oy + cam.y * s, minTy, maxTy);
-    cam.x = (tx - ox) / s;
-    cam.y = (ty - oy) / s;
+    const mw = MAP_W * cam.scale * s, mh = MAP_H * cam.scale * s;
+    const marginX = Math.max(rectW * 0.35, 80), marginY = Math.max(rectH * 0.35, 80);
+    const tx = clamp(ox + cam.x * s, rectW - mw - marginX, marginX);
+    const ty = clamp(oy + cam.y * s, rectH - mh - marginY, marginY);
+    cam.x = (tx - ox) / s; cam.y = (ty - oy) / s;
   };
 
-  // Multi-level WebP Tile Pyramid with LRU Cache (L0 always resident)
-  const tileCache = new Map(); // key -> { img, loaded, lru }
-  let lruTick = 0;
-  let lastTileInfo = 'L0 (4/64)';
-
+  // Multi-level WebP Tile Pyramid (embedded base64 OR external tiles/*.webp)
+  const tileCache = new Map();
+  let lruTick = 0, lastTileInfo = 'L0 (4/64)';
   const requestTile = key => {
     let entry = tileCache.get(key);
-    if (entry) {
-      entry.lru = ++lruTick;
-      return entry;
-    }
-    const b64 = window.MIO_TILES[key];
-    if (!b64) return null;
+    if (entry) { entry.lru = ++lruTick; return entry; }
     const img = new Image();
+    img.decoding = 'async';
     entry = { img, loaded: false, lru: ++lruTick };
     tileCache.set(key, entry);
-    img.onload = () => {
-      entry.loaded = true;
-      if (currentView === 'map') drawTileCanvas();
-    };
-    img.src = 'data:image/webp;base64,' + b64;
-    // Evict oldest non-L0 tiles when exceeding LRU max
+    img.onload = () => { entry.loaded = true; if (currentView === 'map') drawTileCanvas(); };
+    if (window.MIO_TILES && window.MIO_TILES[key]) img.src = 'data:image/webp;base64,' + window.MIO_TILES[key];
+    else img.src = 'tiles/' + key + '.webp';
     if (tileCache.size > TILE_LRU_MAX) {
       const evictable = [];
-      for (const [k, v] of tileCache.entries()) {
-        if (!k.startsWith('0/')) evictable.push([k, v.lru]);
-      }
+      for (const [k, v] of tileCache.entries()) if (!k.startsWith('0/')) evictable.push([k, v.lru]);
       evictable.sort((a, b) => a[1] - b[1]);
-      while (tileCache.size > TILE_LRU_MAX && evictable.length > 0) {
-        const [oldKey] = evictable.shift();
-        tileCache.delete(oldKey);
-      }
+      while (tileCache.size > TILE_LRU_MAX && evictable.length > 0) tileCache.delete(evictable.shift()[0]);
     }
     return entry;
   };
-
-  // Pre-warm L0 (always resident)
   ['0/0_0', '0/1_0', '0/0_1', '0/1_1'].forEach(requestTile);
 
   const drawTileCanvas = () => {
     const canvas = $('mapTileCanvas');
     const { rectW, rectH, s, ox, oy } = getProj();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const pw = Math.max(1, Math.round(rectW * dpr));
-    const ph = Math.max(1, Math.round(rectH * dpr));
-    if (canvas.width !== pw || canvas.height !== ph) {
-      canvas.width = pw;
-      canvas.height = ph;
-    }
+    const pw = Math.max(1, Math.round(rectW * dpr)), ph = Math.max(1, Math.round(rectH * dpr));
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#0b1017';
-    ctx.fillRect(0, 0, rectW, rectH);
-
-    const txMap = ox + cam.x * s;
-    const tyMap = oy + cam.y * s;
-    const scMap = cam.scale * s;
+    ctx.fillStyle = '#0b1017'; ctx.fillRect(0, 0, rectW, rectH);
+    const txMap = ox + cam.x * s, tyMap = oy + cam.y * s, scMap = cam.scale * s;
 
     if (customMapImg) {
-      ctx.save();
-      ctx.translate(txMap + state.mapCalib.x * scMap, tyMap + state.mapCalib.y * scMap);
+      ctx.save(); ctx.translate(txMap + state.mapCalib.x * scMap, tyMap + state.mapCalib.y * scMap);
       ctx.scale(scMap * state.mapCalib.s, scMap * state.mapCalib.s);
-      ctx.drawImage(customMapImg, 0, 0, MAP_W, MAP_H);
-      ctx.restore();
-      lastTileInfo = '自定义底图';
-      updateTelemetry();
-      return;
+      ctx.drawImage(customMapImg, 0, 0, MAP_W, MAP_H); ctx.restore();
+      lastTileInfo = '自定义底图'; updateTelemetry(); return;
     }
 
-    // Choose target pyramid level from effective rendered pixel density (DPR-aware)
     const effectiveRes = (scMap * Math.max(dpr, 1.25) * MAP_W) / 1024;
     const targetZ = effectiveRes >= 2.2 ? 2 : (effectiveRes >= 1.1 ? 1 : 0);
     const activeLvl = LEVELS[targetZ];
     const shiftPx = getLowerShiftPx();
 
     const drawLevelPass = (lvl, offsetX, clipTop, clipBot) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, clipTop, rectW, clipBot - clipTop);
-      ctx.clip();
-      const visX0 = Math.max(0, (-txMap) / scMap - offsetX);
-      const visY0 = Math.max(0, (-tyMap) / scMap);
-      const visX1 = Math.min(MAP_W, (rectW - txMap) / scMap - offsetX);
-      const visY1 = Math.min(MAP_H, (rectH - tyMap) / scMap);
-      if (visX1 <= visX0 || visY1 <= visY0) {
-        ctx.restore();
-        return 0;
-      }
-      const scaleX = lvl.w / MAP_W;
-      const scaleY = lvl.h / MAP_H;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, clipTop, rectW, clipBot - clipTop); ctx.clip();
+      const visX0 = Math.max(0, (-txMap) / scMap - offsetX), visY0 = Math.max(0, (-tyMap) / scMap);
+      const visX1 = Math.min(MAP_W, (rectW - txMap) / scMap - offsetX), visY1 = Math.min(MAP_H, (rectH - tyMap) / scMap);
+      if (visX1 <= visX0 || visY1 <= visY0) { ctx.restore(); return 0; }
+      const scaleX = lvl.w / MAP_W, scaleY = lvl.h / MAP_H;
       const tx0 = clamp(Math.floor((visX0 * scaleX) / lvl.tileSize), 0, lvl.cols - 1);
       const tx1 = clamp(Math.floor((visX1 * scaleX) / lvl.tileSize), 0, lvl.cols - 1);
       const ty0 = clamp(Math.floor((visY0 * scaleY) / lvl.tileSize), 0, lvl.rows - 1);
       const ty1 = clamp(Math.floor((visY1 * scaleY) / lvl.tileSize), 0, lvl.rows - 1);
       let drawn = 0;
-      for (let ty = ty0; ty <= ty1; ty++) {
-        for (let tx = tx0; tx <= tx1; tx++) {
-          const key = `${lvl.z}/${tx}_${ty}`;
-          const entry = requestTile(key);
-          if (!entry || !entry.loaded) continue;
-          const sx = tx * lvl.tileSize;
-          const sy = ty * lvl.tileSize;
-          const sw = Math.min(lvl.tileSize, lvl.w - sx);
-          const sh = Math.min(lvl.tileSize, lvl.h - sy);
-          const dx = txMap + (offsetX + sx / scaleX) * scMap - 0.35;
-          const dy = tyMap + (sy / scaleY) * scMap - 0.35;
-          const dw = (sw / scaleX) * scMap + 0.7;
-          const dh = (sh / scaleY) * scMap + 0.7;
-          ctx.drawImage(entry.img, dx, dy, dw, dh);
-          drawn++;
-        }
+      for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+        const entry = requestTile(`${lvl.z}/${tx}_${ty}`);
+        if (!entry || !entry.loaded) continue;
+        const sx = tx * lvl.tileSize, sy = ty * lvl.tileSize;
+        const sw = Math.min(lvl.tileSize, lvl.w - sx), sh = Math.min(lvl.tileSize, lvl.h - sy);
+        ctx.drawImage(entry.img, txMap + (offsetX + sx / scaleX) * scMap - 0.35, tyMap + (sy / scaleY) * scMap - 0.35, (sw / scaleX) * scMap + 0.7, (sh / scaleY) * scMap + 0.7);
+        drawn++;
       }
-      ctx.restore();
-      return drawn;
+      ctx.restore(); return drawn;
     };
 
     const seamScreenY = tyMap + SEAM_Y * scMap;
-    // Always draw L0 fallback first so drag/zoom never flashes black
-    if (state.stationRot === 0) {
-      drawLevelPass(LEVELS[0], 0, 0, rectH);
-    } else {
+    if (state.stationRot === 0) drawLevelPass(LEVELS[0], 0, 0, rectH);
+    else {
       drawLevelPass(LEVELS[0], 0, 0, clamp(seamScreenY, 0, rectH));
-      for (const k of [-1, 0, 1]) {
-        drawLevelPass(LEVELS[0], shiftPx + k * PERIOD_PX, clamp(seamScreenY, 0, rectH), rectH);
-      }
+      for (const k of [-1, 0, 1]) drawLevelPass(LEVELS[0], shiftPx + k * PERIOD_PX, clamp(seamScreenY, 0, rectH), rectH);
     }
-
-    let drawnActive = 0;
     if (targetZ > 0) {
-      if (state.stationRot === 0) {
-        drawnActive += drawLevelPass(activeLvl, 0, 0, rectH);
-      } else {
-        drawnActive += drawLevelPass(activeLvl, 0, 0, clamp(seamScreenY, 0, rectH));
-        for (const k of [-1, 0, 1]) {
-          drawnActive += drawLevelPass(activeLvl, shiftPx + k * PERIOD_PX, clamp(seamScreenY, 0, rectH), rectH);
-        }
+      if (state.stationRot === 0) drawLevelPass(activeLvl, 0, 0, rectH);
+      else {
+        drawLevelPass(activeLvl, 0, 0, clamp(seamScreenY, 0, rectH));
+        for (const k of [-1, 0, 1]) drawLevelPass(activeLvl, shiftPx + k * PERIOD_PX, clamp(seamScreenY, 0, rectH), rectH);
       }
     }
     const loadedTotal = [...tileCache.values()].filter(v => v.loaded).length;
@@ -1824,46 +1124,31 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
     const inv = clamp(1 / Math.pow(Math.max(cam.scale, 0.5), 0.72), 0.36, 1.08);
     const zInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.7), 0.65), 0.42, 1.05);
     const rInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.6), 0.55), 0.45, 1.0);
-
     for (const el of document.querySelectorAll('#layerPins .pin-node, #layerLandmarks .lm-node')) {
-      const x = el.dataset.x;
-      const y = el.dataset.y;
-      el.setAttribute('transform', `translate(${x}, ${y}) scale(${inv.toFixed(3)})`);
+      el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${inv.toFixed(3)})`);
     }
     for (const el of document.querySelectorAll('#layerZones .zone-node')) {
-      const tier = Number(el.dataset.tier);
-      const show = tier === 1 || cam.scale >= 1.8;
+      const show = Number(el.dataset.tier) === 1 || cam.scale >= 1.8;
       el.style.display = show ? '' : 'none';
-      if (show) {
-        el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${zInv.toFixed(3)})`);
-      }
+      if (show) el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${zInv.toFixed(3)})`);
     }
     const ret = document.querySelector('#layerFocusReticle > g');
-    if (ret) {
-      ret.setAttribute('transform', `translate(${ret.dataset.x}, ${ret.dataset.y}) scale(${rInv.toFixed(3)})`);
-    }
+    if (ret) ret.setAttribute('transform', `translate(${ret.dataset.x}, ${ret.dataset.y}) scale(${rInv.toFixed(3)})`);
   };
-
-  const applyTransform = (animate = false) => {
+  const applyTransform = () => {
     clampCam();
-    const world = $('mapWorld');
-    world.setAttribute('transform', `translate(${cam.x.toFixed(2)}, ${cam.y.toFixed(2)}) scale(${cam.scale.toFixed(4)})`);
-    updateCounterScales();
-    updateTelemetry();
-    if (!animate) return;
+    $('mapWorld').setAttribute('transform', `translate(${cam.x.toFixed(2)}, ${cam.y.toFixed(2)}) scale(${cam.scale.toFixed(4)})`);
+    updateCounterScales(); updateTelemetry();
   };
-
   const updateTelemetry = () => {
     $('tileTelemetry').textContent = `瓦片 ${lastTileInfo} · ${Math.round(cam.scale * 100)}%`;
-    $('pinTelemetry').textContent = `精确定位 ${DATA.reconciliation.onMap} · 非地图 ${DATA.reconciliation.offMap}`;
+    $('pinTelemetry').textContent = `精确 ${DATA.reconciliation.onMap} · 非地图 ${DATA.reconciliation.offMap}`;
     $('rotTelemetry').textContent = `下层 ${state.stationRot * 120}°`;
     $('btnRotateStation').textContent = `转轮 ${state.stationRot * 120}°`;
   };
 
-  // Pin shape builder
   const pinGlyph = (cat, collected) => {
-    const col = collected ? '#58b89d' : cat.color;
-    const stroke = '#0b1017';
+    const col = collected ? '#46C4A6' : cat.color, stroke = '#0B1017';
     if (cat.shape === 'diamond') return `<polygon points="0,-9 8.5,0 0,9 -8.5,0" fill="${col}" stroke="${stroke}" stroke-width="1.8"/>`;
     if (cat.shape === 'triangle') return `<polygon points="0,-9 8.5,7 -8.5,7" fill="${col}" stroke="${stroke}" stroke-width="1.8"/>`;
     if (cat.shape === 'square' || cat.shape === 'shield') return `<rect x="-7" y="-7" width="14" height="14" rx="2.5" fill="${col}" stroke="${stroke}" stroke-width="1.8"/>`;
@@ -1876,137 +1161,74 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
     return `<circle cx="0" cy="0" r="7.5" fill="${col}" stroke="${stroke}" stroke-width="1.8"/>`;
   };
 
-  // Overlay Rendering (strictly respects focusTarget, cleanMap, hideCollected, mapVisibleCats)
   const renderMapOverlays = () => {
-    const zLayer = $('layerZones');
-    const lLayer = $('layerLandmarks');
-    const pLayer = $('layerPins');
-    const rLayer = $('layerFocusReticle');
-    zLayer.innerHTML = '';
-    lLayer.innerHTML = '';
-    pLayer.innerHTML = '';
-    rLayer.innerHTML = '';
-
-    // 1. Zones (LOD tier 1 always shown; tier 2 shown >= 1.8x)
+    const zLayer = $('layerZones'), lLayer = $('layerLandmarks'), pLayer = $('layerPins'), rLayer = $('layerFocusReticle');
+    zLayer.innerHTML = ''; lLayer.innerHTML = ''; pLayer.innerHTML = ''; rLayer.innerHTML = '';
     for (const z of DATA.zones) {
       const [dx, dy] = toDisplayXY(z.cx, z.cy, z.lower);
       const g = svgEl('g', { class: 'zone-node', 'data-x': dx.toFixed(1), 'data-y': dy.toFixed(1), 'data-tier': z.tier });
-      const t = svgEl('text', {
-        class: 'zone-label-text',
-        'text-anchor': 'middle',
-        'dominant-baseline': 'middle',
-        'font-size': z.tier === 1 ? '18' : '13.5',
-        fill: z.tier === 1 ? 'rgba(244, 232, 200, 0.92)' : 'rgba(182, 210, 234, 0.88)',
-      });
-      t.textContent = z.name;
-      g.appendChild(t);
-      zLayer.appendChild(g);
+      const t = svgEl('text', { class: 'zone-label-text', 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': z.tier === 1 ? '18' : '13.5', fill: z.tier === 1 ? 'rgba(244,232,200,0.92)' : 'rgba(182,210,234,0.88)' });
+      t.textContent = z.name; g.appendChild(t); zLayer.appendChild(g);
     }
-
-    // 2. Landmarks (hidden when focusTarget isolates a different entity)
     const showLm = state.showLandmarks && !state.cleanMap;
     for (const lm of DATA.landmarks) {
-      const isFocusedLm = focusTarget && focusTarget.kind === 'landmark' && focusTarget.id === lm.id;
-      if (focusTarget && focusTarget.kind !== 'zone' && !isFocusedLm) continue;
+      const isFoc = focusTarget && focusTarget.kind === 'landmark' && focusTarget.id === lm.id;
+      if (focusTarget && focusTarget.kind !== 'zone' && !isFoc) continue;
       if (!focusTarget && !showLm) continue;
       const [dx, dy] = toDisplayXY(lm.x, lm.y, lm.lower);
-      const g = svgEl('g', {
-        class: 'lm-node',
-        'data-id': lm.id,
-        'data-x': dx.toFixed(1),
-        'data-y': dy.toFixed(1),
-      });
-      const fill = lm.kind === 'shop' ? '#e6b85c' : '#58b89d';
-      g.innerHTML = `<rect x="-6.5" y="-6.5" width="13" height="13" rx="3" fill="#0d1720" stroke="${fill}" stroke-width="2"/><circle cx="0" cy="0" r="2.6" fill="${fill}"/>`;
-      g.addEventListener('click', e => {
-        e.stopPropagation();
-        openDetailDialog('landmark', lm.id);
-      });
+      const g = svgEl('g', { class: 'lm-node', 'data-id': lm.id, 'data-x': dx.toFixed(1), 'data-y': dy.toFixed(1) });
+      const fill = lm.kind === 'shop' ? '#E8B752' : '#46C4A6';
+      g.innerHTML = `<rect x="-6.5" y="-6.5" width="13" height="13" rx="3" fill="#0F1316" stroke="${fill}" stroke-width="2"/><circle cx="0" cy="0" r="2.6" fill="${fill}"/>`;
+      g.addEventListener('click', e => { e.stopPropagation(); openDetailDialog('landmark', lm.id); });
       lLayer.appendChild(g);
     }
-
-    // 3. Exact Item Pins
     for (const it of DATA.items) {
       if (!it.onMap) continue;
-      const isFocusedItem = focusTarget && focusTarget.kind === 'item' && focusTarget.id === it.id;
-      if (focusTarget && focusTarget.kind !== 'zone' && !isFocusedItem) continue;
+      const isFoc = focusTarget && focusTarget.kind === 'item' && focusTarget.id === it.id;
+      if (focusTarget && focusTarget.kind !== 'zone' && !isFoc) continue;
       if (!focusTarget) {
         if (state.cleanMap) continue;
         if (!mapVisibleCats[it.cat]) continue;
         if (state.hideCollected && state.collected[it.id]) continue;
       }
       const [dx, dy] = toDisplayXY(it.x, it.y, it.lower);
-      const cat = CAT_MAP[it.cat];
-      const done = !!state.collected[it.id];
-      const g = svgEl('g', {
-        class: 'pin-node',
-        'data-id': it.id,
-        'data-cat': it.cat,
-        'data-x': dx.toFixed(1),
-        'data-y': dy.toFixed(1),
-        opacity: done && !isFocusedItem ? '0.62' : '1',
-      });
+      const cat = CAT_MAP[it.cat], done = !!state.collected[it.id];
+      const g = svgEl('g', { class: 'pin-node', 'data-id': it.id, 'data-cat': it.cat, 'data-x': dx.toFixed(1), 'data-y': dy.toFixed(1), opacity: done && !isFoc ? '0.62' : '1' });
       g.innerHTML = pinGlyph(cat, done) + (done ? `<path d="M-3.5,0 L-1,2.8 L4,-3" fill="none" stroke="#081210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '');
-      g.addEventListener('click', e => {
-        e.stopPropagation();
-        openDetailDialog('item', it.id);
-      });
+      g.addEventListener('click', e => { e.stopPropagation(); openDetailDialog('item', it.id); });
       pLayer.appendChild(g);
     }
-
-    // 4. Focus Reticle (pulsing crosshair)
     if (focusTarget) {
       const [dx, dy] = toDisplayXY(focusTarget.x, focusTarget.y, focusTarget.lower);
       const g = svgEl('g', { 'data-x': dx.toFixed(1), 'data-y': dy.toFixed(1) });
-      g.innerHTML = `
-        <circle class="reticle-pulse" cx="0" cy="0" r="18" fill="none" stroke="#e6b85c" stroke-width="2.5"/>
-        <circle cx="0" cy="0" r="17" fill="none" stroke="#e6b85c" stroke-width="2" stroke-dasharray="6 4"/>
-        <line x1="-26" y1="0" x2="-10" y2="0" stroke="#fde6a8" stroke-width="2.2"/>
-        <line x1="10" y1="0" x2="26" y2="0" stroke="#fde6a8" stroke-width="2.2"/>
-        <line x1="0" y1="-26" x2="0" y2="-10" stroke="#fde6a8" stroke-width="2.2"/>
-        <line x1="0" y1="10" x2="0" y2="26" stroke="#fde6a8" stroke-width="2.2"/>
-      `;
+      g.innerHTML = `<circle class="reticle-pulse" cx="0" cy="0" r="18" fill="none" stroke="#E8B752" stroke-width="2.5"/><circle cx="0" cy="0" r="17" fill="none" stroke="#E8B752" stroke-width="2" stroke-dasharray="6 4"/><line x1="-26" y1="0" x2="-10" y2="0" stroke="#FFE29E" stroke-width="2.2"/><line x1="10" y1="0" x2="26" y2="0" stroke="#FFE29E" stroke-width="2.2"/><line x1="0" y1="-26" x2="0" y2="-10" stroke="#FFE29E" stroke-width="2.2"/><line x1="0" y1="10" x2="0" y2="26" stroke="#FFE29E" stroke-width="2.2"/>`;
       rLayer.appendChild(g);
     }
-
     updateCounterScales();
   };
 
   const renderFocusBanner = () => {
     const banner = $('mapFocusBanner');
-    if (!focusTarget) {
-      banner.hidden = true;
-      return;
-    }
+    if (!focusTarget) { banner.hidden = true; return; }
     banner.hidden = false;
-    $('focusBannerName').textContent = `正在只看：${focusTarget.name}`;
+    $('focusBannerName').textContent = `只看：${focusTarget.name}`;
     $('focusRefBadge').hidden = !focusTarget.isZoneRef;
   };
-
-  // Synchronous race-free locate logic (NO animRaf race, NO auto-popup modal)
   const focusMapOn = (targetObj, targetScale = 2.55) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     if (detailDialog.open) detailDialog.close();
+    setFabOpen(false);
     focusTarget = targetObj;
-    switchView._skipCamSync = true;
-    switchView('map');
-    switchView._skipCamSync = false;
-
+    switchView._skipCamSync = true; switchView('map'); switchView._skipCamSync = false;
     const { rectW, rectH, s, ox, oy } = getProj();
     const [dx, dy] = toDisplayXY(targetObj.x, targetObj.y, targetObj.lower);
     cam.scale = targetScale;
     cam.x = (rectW * 0.5 - ox) / s - dx * cam.scale;
     cam.y = (rectH * 0.5 - oy) / s - dy * cam.scale;
-
-    renderFocusBanner();
-    renderMapOverlays();
-    applyTransform(false);
-    drawTileCanvas();
+    renderFocusBanner(); renderMapOverlays(); applyTransform(); drawTileCanvas();
   };
-
   const locateItemOnMap = itemId => {
-    const it = ITEM_MAP[itemId];
-    if (!it) return;
+    const it = ITEM_MAP[itemId]; if (!it) return;
     if (it.onMap && typeof it.x === 'number' && typeof it.y === 'number') {
       focusMapOn({ kind: 'item', id: it.id, name: it.name, x: it.x, y: it.y, lower: !!it.lower, isZoneRef: false }, 2.55);
     } else {
@@ -2014,346 +1236,194 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
       focusMapOn({ kind: 'item', id: it.id, name: it.name, x: z.cx, y: z.cy, lower: !!z.lower, isZoneRef: true }, 1.85);
     }
   };
-
   const locateLandmarkOnMap = lmId => {
-    const lm = LM_MAP[lmId];
-    if (!lm) return;
+    const lm = LM_MAP[lmId]; if (!lm) return;
     focusMapOn({ kind: 'landmark', id: lm.id, name: lm.name, x: lm.x, y: lm.y, lower: !!lm.lower, isZoneRef: false }, 2.55);
   };
-
   const locateZoneOnMap = zId => {
-    const z = ZONE_MAP[zId];
-    if (!z) return;
+    const z = ZONE_MAP[zId]; if (!z) return;
     focusMapOn({ kind: 'zone', id: z.id, name: `${z.name}（区域）`, x: z.cx, y: z.cy, lower: !!z.lower, isZoneRef: false }, 1.9);
   };
+  const exitFocus = () => { focusTarget = null; renderFocusBanner(); renderMapOverlays(); };
 
-  const exitFocus = () => {
-    focusTarget = null;
-    renderFocusBanner();
-    renderMapOverlays();
-  };
-
-  // Detail Bottom Sheet (Pull-Up Overlay Drawer)
+  // Detail Bottom Sheet
   const openDetailDialog = (kind, id) => {
-    const body = $('sheetBody');
-    const footer = $('sheetFooter');
-    const iconEl = $('sheetIcon');
-    body.innerHTML = '';
-    footer.innerHTML = '';
-    iconEl.hidden = true;
-    iconEl.removeAttribute('src');
-
+    const body = $('sheetBody'), footer = $('sheetFooter'), iconEl = $('sheetIcon');
+    body.innerHTML = ''; footer.innerHTML = ''; iconEl.hidden = true; iconEl.removeAttribute('src');
     if (kind === 'item') {
-      const it = ITEM_MAP[id];
-      if (!it) return;
-      const cat = CAT_MAP[it.cat];
-      const z = ZONE_MAP[it.zone];
-      const done = !!state.collected[it.id];
-      const isMod = it.cat === 'mod';
-      const eq = isMod && state.equippedMods.includes(it.id);
+      const it = ITEM_MAP[id]; if (!it) return;
+      const cat = CAT_MAP[it.cat], z = ZONE_MAP[it.zone], done = !!state.collected[it.id];
+      const isMod = it.cat === 'mod', eq = isMod && state.equippedMods.includes(it.id);
       if (isMod && it.iconKey) {
         const src = getModIconSrc(it.iconKey);
-        if (src) {
-          iconEl.src = src;
-          iconEl.alt = it.name;
-          iconEl.hidden = false;
-        }
+        if (src) { iconEl.src = src; iconEl.alt = it.name; iconEl.hidden = false; }
       }
       $('sheetTitle').textContent = it.name;
       $('sheetSub').textContent = `${cat.name}${it.en ? ' · ' + it.en : ''} · ${z ? z.name : it.zone}`;
       const statusBadge = it.onMap
-        ? `<span class="badge teal">地图精确标点</span>`
-        : `<span class="badge coral">${esc(it.source)}（无精确坐标）</span>`;
+        ? `<span class="badge teal">精确定位</span>`
+        : `<span class="badge coral">${esc(it.source)}</span>`;
       body.innerHTML = `
         <div class="btn-row">
           ${statusBadge}
-          <span class="badge">${esc(it.source)}</span>
           ${isMod ? `<span class="badge ${it.cost < 0 ? 'coral' : 'brass'}">${it.cost < 0 ? '扩容 +' + Math.abs(it.cost) + ' 格' : '占用 ' + it.cost + ' 格'}</span>` : ''}
           ${isMod && it.matrixPosLabel ? `<span class="badge sky">${esc(it.matrixPosLabel)}</span>` : ''}
         </div>
         ${it.effect ? `<div class="sheet-kv"><strong>元件效果：</strong>${esc(it.effect)}</div>` : ''}
         <div class="sheet-kv"><strong>前置能力 / 条件：</strong>${esc(it.req || '无')}</div>
-        <div class="sheet-kv"><strong>获取路线指引：</strong>${esc(it.route)}</div>
-      `;
+        <div class="sheet-kv"><strong>获取路线指引：</strong>${esc(it.route)}</div>`;
+      footer.innerHTML = `
+        <div class="sheet-cta-grid">
+          <button type="button" class="${done ? 'teal' : 'primary'}" id="sheetToggleCol">${done ? '✓ 已获取（撤销）' : '标记已获取'}</button>
+          ${isMod ? `<button type="button" class="${eq ? 'coral' : ''}" id="sheetToggleEquip">${eq ? '从矩阵卸下' : '装备到矩阵'}</button>` : ''}
+          <button type="button" id="sheetLocateBtn">${it.onMap ? '地图定位' : '区域参考'}</button>
+          <button type="button" id="sheetCopyLink">复制链接</button>
+        </div>`;
       if (isMod) {
-        footer.innerHTML = `
-          <div class="sheet-primary-actions">
-            <button type="button" class="btn-sm ${done ? 'teal' : 'primary'}" id="sheetToggleCol">${done ? '✓ 已获取（撤销）' : '标记为已获取'}</button>
-            <button type="button" class="btn-sm ${eq ? 'coral' : ''}" id="sheetToggleEquip">${eq ? '从矩阵卸下' : '装备到矩阵'}</button>
-          </div>
-          <div class="sheet-sub-actions">
-            <button type="button" class="btn-sm" id="sheetLocateBtn">${it.onMap ? '地图定位' : '区域参考'}</button>
-            <button type="button" class="btn-sm" id="sheetCopyLink">复制直达链接</button>
-          </div>
-        `;
         $('sheetToggleEquip').addEventListener('click', () => {
-          if (state.equippedMods.includes(it.id)) {
-            state.equippedMods = state.equippedMods.filter(x => x !== it.id);
-            showToast('已卸下：' + it.name);
-          } else {
-            state.equippedMods.push(it.id);
-            showToast('已装备：' + it.name);
-          }
-          saveState();
-          renderModsView();
-          openDetailDialog('item', it.id);
+          if (state.equippedMods.includes(it.id)) { state.equippedMods = state.equippedMods.filter(x => x !== it.id); showToast('已卸下：' + it.name); }
+          else { state.equippedMods.push(it.id); showToast('已装备：' + it.name); }
+          saveState(); renderModsView(); openDetailDialog('item', it.id);
         });
-      } else {
-        footer.innerHTML = `
-          <div class="sheet-primary-actions">
-            <button type="button" class="btn-sm ${done ? 'teal' : 'primary'}" id="sheetToggleCol">${done ? '✓ 已获取（撤销）' : '标记为已获取'}</button>
-            <button type="button" class="btn-sm" id="sheetLocateBtn">${it.onMap ? '地图定位' : '区域参考'}</button>
-          </div>
-          <div class="sheet-sub-actions">
-            <button type="button" class="btn-sm" id="sheetCopyLink">复制直达链接</button>
-          </div>
-        `;
       }
-      $('sheetToggleCol').addEventListener('click', () => {
-        toggleCollected(it.id);
-        openDetailDialog('item', it.id);
-      });
+      $('sheetToggleCol').addEventListener('click', () => { toggleCollected(it.id); openDetailDialog('item', it.id); });
       $('sheetCopyLink').addEventListener('click', () => {
         const url = `${location.origin}${location.pathname}#pin=${it.id}`;
         if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
-        location.hash = `pin=${it.id}`;
-        showToast('已复制直达链接 #pin=' + it.id);
+        location.hash = `pin=${it.id}`; showToast('已复制直达链接 #pin=' + it.id);
       });
-      $('sheetLocateBtn').addEventListener('click', () => {
-        detailDialog.close();
-        locateItemOnMap(it.id);
-      });
+      $('sheetLocateBtn').addEventListener('click', () => { detailDialog.close(); locateItemOnMap(it.id); });
     } else if (kind === 'landmark') {
-      const lm = LM_MAP[id];
-      if (!lm) return;
+      const lm = LM_MAP[id]; if (!lm) return;
       const z = ZONE_MAP[lm.zone];
       $('sheetTitle').textContent = lm.name;
       $('sheetSub').textContent = `${lm.kind === 'shop' ? '商店' : '网络门枢纽'} · ${z ? z.name : ''}`;
-      body.innerHTML = `
-        <div class="btn-row"><span class="badge teal">${lm.kind === 'shop' ? '梅尔商店' : '传送与存档枢纽'}</span><span class="badge">${lm.lower ? '下层空间站' : '上层空间站'}</span></div>
-        <div class="sheet-kv"><strong>功能与位置：</strong>${esc(lm.route)}</div>
-      `;
-      footer.innerHTML = `
-        <div class="sheet-sub-actions">
-          <button type="button" class="btn-sm primary" id="sheetLmLocate">地图居中聚焦</button>
-        </div>
-      `;
-      $('sheetLmLocate').addEventListener('click', () => {
-        detailDialog.close();
-        locateLandmarkOnMap(lm.id);
-      });
+      body.innerHTML = `<div class="btn-row"><span class="badge teal">${lm.kind === 'shop' ? '梅尔商店' : '传送与存档枢纽'}</span><span class="badge">${lm.lower ? '下层空间站' : '上层空间站'}</span></div><div class="sheet-kv"><strong>功能与位置：</strong>${esc(lm.route)}</div>`;
+      footer.innerHTML = `<div class="sheet-cta-grid" style="grid-template-columns:1fr"><button type="button" class="primary" id="sheetLmLocate">地图居中聚焦</button></div>`;
+      $('sheetLmLocate').addEventListener('click', () => { detailDialog.close(); locateLandmarkOnMap(lm.id); });
     } else if (kind === 'zone') {
-      const z = ZONE_MAP[id];
-      if (!z) return;
+      const z = ZONE_MAP[id]; if (!z) return;
       $('sheetTitle').textContent = z.name;
       $('sheetSub').textContent = `${z.en} · ${z.lower ? '下层空间站' : '上层空间站'}`;
-      body.innerHTML = `
-        <div class="sheet-kv"><strong>推荐前置：</strong>${esc(z.req)}</div>
-        <div class="sheet-kv"><strong>区域指引：</strong>${esc(z.desc)}</div>
-      `;
-      footer.innerHTML = `
-        <div class="sheet-sub-actions">
-          <button type="button" class="btn-sm primary" id="sheetZoneLocate">定位该区域</button>
-        </div>
-      `;
-      $('sheetZoneLocate').addEventListener('click', () => {
-        detailDialog.close();
-        locateZoneOnMap(z.id);
-      });
+      body.innerHTML = `<div class="sheet-kv"><strong>推荐前置：</strong>${esc(z.req)}</div><div class="sheet-kv"><strong>区域指引：</strong>${esc(z.desc)}</div>`;
+      footer.innerHTML = `<div class="sheet-cta-grid" style="grid-template-columns:1fr"><button type="button" class="primary" id="sheetZoneLocate">定位该区域</button></div>`;
+      $('sheetZoneLocate').addEventListener('click', () => { detailDialog.close(); locateZoneOnMap(z.id); });
     }
     if (!detailDialog.open) detailDialog.showModal();
   };
 
-  // Bidirectional collected toggle
   const toggleCollected = itemId => {
-    if (state.collected[itemId]) delete state.collected[itemId];
-    else state.collected[itemId] = true;
-    saveState();
-    syncAllUI();
+    if (state.collected[itemId]) delete state.collected[itemId]; else state.collected[itemId] = true;
+    saveState(); syncAllUI();
   };
-
   const syncHeaderProgress = () => {
-    const total = DATA.items.length;
-    const done = DATA.items.filter(it => state.collected[it.id]).length;
+    const total = DATA.items.length, done = DATA.items.filter(it => state.collected[it.id]).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     $('hdrProgressText').textContent = `${done}/${total} · ${pct}%`;
     $('hdrProgressBar').style.width = `${pct}%`;
   };
-
   const syncToolbarButtons = () => {
     $('btnCleanMap').setAttribute('aria-pressed', String(state.cleanMap));
-    $('btnCleanMap').textContent = state.cleanMap ? '显示所有道具' : '干净地图';
     $('btnHideCollected').setAttribute('aria-pressed', String(state.hideCollected));
     $('btnToggleLandmarks').setAttribute('aria-pressed', String(state.showLandmarks));
     updateTelemetry();
   };
-
-  // Category Solo Filter Bar
   const isAllVisible = () => DATA.categories.every(c => mapVisibleCats[c.id]);
-  const getSoloCat = () => {
-    const on = DATA.categories.filter(c => mapVisibleCats[c.id]);
-    return on.length === 1 ? on[0].id : null;
-  };
+  const getSoloCat = () => { const on = DATA.categories.filter(c => mapVisibleCats[c.id]); return on.length === 1 ? on[0].id : null; };
 
   const renderCatFilterBar = () => {
     const bar = $('catFilterBar');
     bar.querySelectorAll('.cat-pill').forEach(n => n.remove());
     const soloId = getSoloCat();
     $('btnCatRestore').disabled = !prevVisibleCats;
-
     for (const c of DATA.categories) {
       const subset = DATA.items.filter(it => it.cat === c.id && it.onMap);
       const rem = subset.filter(it => !state.collected[it.id]).length;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isOn = !!mapVisibleCats[c.id];
-      btn.className = 'cat-pill' + (soloId === c.id ? ' solo' : (isOn ? ' on' : ''));
+      const btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'cat-pill' + (soloId === c.id ? ' solo' : (mapVisibleCats[c.id] ? ' on' : ''));
       btn.innerHTML = `<span class="cat-dot" style="background:${c.color}"></span><span>${soloId === c.id ? '只看：' : ''}${c.short} ${rem}/${subset.length}</span>`;
       btn.addEventListener('click', () => {
         if (state.cleanMap) { state.cleanMap = false; syncToolbarButtons(); saveState(); }
-        if (soloId === c.id) {
-          mapVisibleCats = prevVisibleCats ? { ...prevVisibleCats } : DEFAULT_VISIBLE();
-          prevVisibleCats = null;
-        } else {
-          if (!prevVisibleCats) prevVisibleCats = { ...mapVisibleCats };
-          mapVisibleCats = Object.fromEntries(DATA.categories.map(x => [x.id, x.id === c.id]));
-        }
-        renderCatFilterBar();
-        renderMapOverlays();
+        if (soloId === c.id) { mapVisibleCats = prevVisibleCats ? { ...prevVisibleCats } : DEFAULT_VISIBLE(); prevVisibleCats = null; }
+        else { if (!prevVisibleCats) prevVisibleCats = { ...mapVisibleCats }; mapVisibleCats = Object.fromEntries(DATA.categories.map(x => [x.id, x.id === c.id])); }
+        renderCatFilterBar(); renderMapOverlays();
       });
       bar.appendChild(btn);
     }
   };
-
   const renderLegend = () => {
-    const el = $('mapLegend');
-    el.innerHTML = DATA.categories.map(c =>
-      `<span class="leg-item"><span class="cat-dot" style="background:${c.color}"></span>${c.short}</span>`
-    ).join('') + `<span class="leg-item"><span class="cat-dot" style="background:#58b89d;border-radius:2px"></span>枢纽</span>`;
+    $('mapLegend').innerHTML = DATA.categories.map(c => `<span class="leg-item"><span class="cat-dot" style="background:${c.color}"></span>${c.short}</span>`).join('') + `<span class="leg-item"><span class="cat-dot" style="background:#46C4A6;border-radius:2px"></span>枢纽</span>`;
   };
 
-  // Allocation Matrix Tab (authentic 9-row column-major grid + 1:1 8·8·8·6·5+7 layout)
+  // Allocation Matrix Tab (authentic 9-row column-major + 8·8·8·6·5 + 7 official trinket icons)
   const calcMatrixStats = () => {
     const extOwned = DATA.items.filter(it => it.cat === 'mod_ext' && state.collected[it.id]).length;
     const baseCap = 25 + extOwned * 10;
-    let used = 0;
-    let bonus = 0;
-    const eqOrder = [];
+    let used = 0, bonus = 0; const eqOrder = [];
     for (const id of state.equippedMods) {
-      const m = ITEM_MAP[id];
-      if (!m || m.cat !== 'mod') continue;
+      const m = ITEM_MAP[id]; if (!m || m.cat !== 'mod') continue;
       if (m.cost < 0) bonus += Math.abs(m.cost);
       else { used += m.cost; eqOrder.push({ id: m.id, cost: m.cost }); }
     }
     return { extOwned, baseCap, bonus, totalCap: baseCap + bonus, used, eqOrder };
   };
-
   const renderModsView = () => {
     const st = calcMatrixStats();
     $('modSlotBadge').textContent = `已用 ${st.used} / 可用 ${st.totalCap} 格`;
     $('modSlotBadge').className = 'badge ' + (st.used > st.totalCap ? 'coral' : 'brass');
     $('modSlotDetail').textContent = `基础 25 格 + 扩展 ${st.extOwned * 10} 格（${st.extOwned}/7）+ 负费扩容 ${st.bonus} 格`;
-    const pct = st.totalCap ? clamp((st.used / st.totalCap) * 100, 0, 100) : 0;
-    $('modSlotBar').style.width = `${pct}%`;
-
+    $('modSlotBar').style.width = `${st.totalCap ? clamp((st.used / st.totalCap) * 100, 0, 100) : 0}%`;
     const ownedMods = DATA.items.filter(it => it.cat === 'mod' && state.collected[it.id]).length;
     $('modOwnedBadge').textContent = `已收集 ${ownedMods}/42`;
+    document.querySelectorAll('#modModeBar .mod-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.modMode === modTapMode));
 
-    // Sync active mode buttons
-    document.querySelectorAll('#modModeBar .mod-mode-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.modMode === modTapMode);
-    });
-
-    // Dynamic 9-row column-major Allocation Matrix (>= 22 cols = 198 cells)
     const cols = Math.max(22, Math.ceil(Math.max(st.totalCap, st.used) / 9));
     const totalSquares = cols * 9;
     const slotOwner = [];
-    for (const e of st.eqOrder) {
-      for (let k = 0; k < e.cost; k++) slotOwner.push(e.id);
-    }
+    for (const e of st.eqOrder) for (let k = 0; k < e.cost; k++) slotOwner.push(e.id);
     const selId = state.selectedModId || 'mod_self_awareness';
-    const grid = $('matrixGrid');
-    grid.innerHTML = '';
-    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-    const openUnits = Math.min(totalSquares, st.baseCap);
-    const bonusEnd = Math.min(totalSquares, st.totalCap);
-    const usedUnits = Math.min(totalSquares, st.used);
+    const grid = $('matrixGrid'); grid.innerHTML = ''; grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    const openUnits = Math.min(totalSquares, st.baseCap), bonusEnd = Math.min(totalSquares, st.totalCap), usedUnits = Math.min(totalSquares, st.used);
     for (let i = 0; i < totalSquares; i++) {
       const d = document.createElement('div');
       let cls = 'm-cell';
-      if (i < usedUnits) {
-        if (i >= bonusEnd) cls += ' over';
-        else if (slotOwner[i] === selId) cls += ' sel-used';
-        else if (i >= openUnits) cls += ' bonus-used';
-        else cls += ' used';
-      } else if (i < openUnits) {
-        cls += ' open';
-      } else if (i < bonusEnd) {
-        cls += ' bonus';
-      }
-      d.className = cls;
-      grid.appendChild(d);
+      if (i < usedUnits) cls += i >= bonusEnd ? ' over' : (slotOwner[i] === selId ? ' sel-used' : (i >= openUnits ? ' bonus-used' : ' used'));
+      else if (i < openUnits) cls += ' open';
+      else if (i < bonusEnd) cls += ' bonus';
+      d.className = cls; grid.appendChild(d);
     }
 
-    // Exact 1:1 8·8·8·6·5 + 7 official modifier icon tiles
     const modByName = Object.fromEntries(DATA.items.filter(it => it.cat === 'mod').map(m => [m.name, m]));
-    const container = $('modRowsContainer');
-    container.innerHTML = '';
+    const container = $('modRowsContainer'); container.innerHTML = '';
     DATA.matrixRows.forEach((names, rIdx) => {
       const rowEl = document.createElement('div');
       rowEl.className = rIdx === 5 ? 'real-mod-row neg-row' : 'real-mod-row';
       if (rIdx === 5) {
-        const lbl = document.createElement('span');
-        lbl.className = 'neg-row-label';
-        lbl.textContent = '负费扩容元件（+槽位 · 7 枚）';
-        rowEl.appendChild(lbl);
+        const lbl = document.createElement('span'); lbl.className = 'neg-row-label'; lbl.textContent = '负费扩容元件（+槽位 · 7 枚）'; rowEl.appendChild(lbl);
       }
       for (const nm of names) {
-        if (nm === null) {
-          const sp = document.createElement('div');
-          sp.className = 'mod-spacer';
-          sp.setAttribute('aria-hidden', 'true');
-          rowEl.appendChild(sp);
-          continue;
-        }
-        const m = modByName[nm];
-        if (!m) continue;
-        const eq = state.equippedMods.includes(m.id);
-        const owned = !!state.collected[m.id];
-        const sel = selId === m.id;
+        if (nm === null) { const sp = document.createElement('div'); sp.className = 'mod-spacer'; sp.setAttribute('aria-hidden', 'true'); rowEl.appendChild(sp); continue; }
+        const m = modByName[nm]; if (!m) continue;
+        const eq = state.equippedMods.includes(m.id), owned = !!state.collected[m.id], sel = selId === m.id;
         const iconSrc = getModIconSrc(m.iconKey);
-        const btn = document.createElement('button');
-        btn.type = 'button';
+        const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'mod-cell' + (m.cost < 0 ? ' neg' : '') + (owned ? ' owned' : '') + (eq ? ' equipped' : '') + (sel ? ' selected' : '');
         btn.dataset.modId = m.id;
         btn.title = `${m.name} (${m.en}) · ${m.cost < 0 ? '+' + Math.abs(m.cost) : m.cost}格`;
         btn.setAttribute('aria-label', `${m.name}，${m.cost < 0 ? '扩容' + Math.abs(m.cost) + '格' : '占用' + m.cost + '格'}${owned ? '，已获取' : '，未获取'}${eq ? '，已装备' : ''}`);
-        btn.innerHTML =
-          (owned ? '<span class="mod-cell-own" aria-hidden="true">✓</span>' : '') +
+        btn.innerHTML = (owned ? '<span class="mod-cell-own" aria-hidden="true">✓</span>' : '') +
           `<span class="mod-cell-cost">${m.cost < 0 ? '+' + Math.abs(m.cost) : m.cost}</span>` +
           (iconSrc ? `<img class="mod-cell-icon" src="${iconSrc}" alt="" loading="lazy" decoding="async">` : '') +
           (eq ? '<span class="mod-cell-eqdot" aria-hidden="true"></span>' : '') +
           `<span class="mod-cell-name">${esc(m.name)}</span>`;
         btn.addEventListener('click', () => {
           state.selectedModId = m.id;
-          if (modTapMode === 'own') {
-            toggleCollected(m.id);
-            showToast((state.collected[m.id] ? '已获取：' : '已取消：') + m.name);
-          } else if (modTapMode === 'equip') {
-            if (state.equippedMods.includes(m.id)) {
-              state.equippedMods = state.equippedMods.filter(x => x !== m.id);
-              showToast('已卸下：' + m.name);
-            } else {
-              state.equippedMods.push(m.id);
-              showToast('已装备：' + m.name);
-            }
-            saveState();
-            renderModsView();
-          } else {
-            saveState();
-            renderModsView();
-            openDetailDialog('item', m.id);
-          }
+          if (modTapMode === 'own') { toggleCollected(m.id); showToast((state.collected[m.id] ? '已获取：' : '已取消：') + m.name); }
+          else if (modTapMode === 'equip') {
+            if (state.equippedMods.includes(m.id)) { state.equippedMods = state.equippedMods.filter(x => x !== m.id); showToast('已卸下：' + m.name); }
+            else { state.equippedMods.push(m.id); showToast('已装备：' + m.name); }
+            saveState(); renderModsView();
+          } else { saveState(); renderModsView(); openDetailDialog('item', m.id); }
         });
         rowEl.appendChild(btn);
       }
@@ -2361,26 +1431,20 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
     });
   };
 
-  // Search / Items Tab
+  // Search Tab
   const renderItemCatPills = () => {
-    const bar = $('itemCatFilter');
-    bar.innerHTML = '';
-    const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.className = 'cat-pill' + (itemCatFilter === 'all' ? ' solo' : '');
-    allBtn.textContent = '全部分类';
-    allBtn.addEventListener('click', () => { itemCatFilter = 'all'; renderItemCatPills(); renderItemsView(); });
-    bar.appendChild(allBtn);
+    const bar = $('itemCatFilter'); bar.innerHTML = '';
+    const allBtn = document.createElement('button'); allBtn.type = 'button';
+    allBtn.className = 'cat-pill ' + (itemCatFilter === 'all' ? 'solo' : 'on'); allBtn.textContent = '全部分类';
+    allBtn.addEventListener('click', () => { itemCatFilter = 'all'; renderItemCatPills(); renderItemsView(); }); bar.appendChild(allBtn);
     for (const c of DATA.categories) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cat-pill' + (itemCatFilter === c.id ? ' solo' : '');
-      btn.innerHTML = `<span class="cat-dot" style="background:${c.color}"></span><span>${c.short}</span>`;
-      btn.addEventListener('click', () => { itemCatFilter = c.id; renderItemCatPills(); renderItemsView(); });
-      bar.appendChild(btn);
+      const cnt = DATA.items.filter(i => i.cat === c.id).length;
+      const btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'cat-pill ' + (itemCatFilter === c.id ? 'solo' : 'on');
+      btn.innerHTML = `<span class="cat-dot" style="background:${c.color}"></span><span>${c.short} ${cnt}</span>`;
+      btn.addEventListener('click', () => { itemCatFilter = c.id; renderItemCatPills(); renderItemsView(); }); bar.appendChild(btn);
     }
   };
-
   const renderItemsView = () => {
     const q = $('itemSearchInput').value.trim().toLowerCase();
     const list = DATA.items.filter(it => {
@@ -2389,36 +1453,28 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
       if (itemSrcFilter === 'shop' && !['商店购买', '开局自带'].includes(it.source)) return false;
       if (itemSrcFilter === 'pending' && !['待补坐标', '特殊遭遇', '条件奖励'].includes(it.source)) return false;
       if (!q) return true;
-      const hay = `${it.name} ${it.en || ''} ${it.aliases || ''} ${ZONE_MAP[it.zone]?.name || ''} ${CAT_MAP[it.cat]?.name || ''} ${it.source}`.toLowerCase();
-      return hay.includes(q);
+      return `${it.name} ${it.en || ''} ${it.aliases || ''} ${ZONE_MAP[it.zone]?.name || ''} ${CAT_MAP[it.cat]?.name || ''} ${it.source}`.toLowerCase().includes(q);
     });
     $('itemResultCount').textContent = `命中 ${list.length} / ${DATA.items.length} 项`;
-    const box = $('itemListContainer');
-    box.innerHTML = '';
+    const box = $('itemListContainer'); box.innerHTML = '';
     for (const it of list) {
-      const cat = CAT_MAP[it.cat];
-      const z = ZONE_MAP[it.zone];
-      const done = !!state.collected[it.id];
-      const row = document.createElement('div');
-      row.className = 'item-row' + (done ? ' done' : '');
+      const cat = CAT_MAP[it.cat], z = ZONE_MAP[it.zone], done = !!state.collected[it.id];
+      const thumb = (it.cat === 'mod' && it.iconKey) ? `<img class="item-thumb" src="${getModIconSrc(it.iconKey)}" alt="" loading="lazy">` : '';
+      const row = document.createElement('div'); row.className = 'item-row' + (done ? ' done' : '');
       row.innerHTML = `
         <div class="item-top">
           <div class="item-title-wrap">
             <button type="button" class="check-btn ${done ? 'checked' : ''}" aria-label="切换收集状态">${done ? '✓' : ''}</button>
-            <span class="cat-dot" style="background:${cat.color}"></span>
+            ${thumb}
             <span class="item-name">${esc(it.name)}</span>
           </div>
           <span class="badge ${it.onMap ? 'teal' : 'coral'}">${it.onMap ? '精确定位' : esc(it.source)}</span>
         </div>
-        <div class="item-meta">
-          <span>${cat.name}</span><span>·</span><span>${z ? z.name : it.zone}</span>
-          ${it.en ? `<span>·</span><span>${esc(it.en)}</span>` : ''}
-        </div>
+        <div class="item-meta"><span class="cat-dot" style="background:${cat.color}"></span><span>${cat.name}</span><span>·</span><span>${z ? z.name : it.zone}</span>${it.en ? `<span>·</span><span>${esc(it.en)}</span>` : ''}</div>
         <div class="item-actions">
           <button type="button" class="btn-sm btn-detail">详情</button>
-          <button type="button" class="btn-sm ${it.onMap ? 'primary' : ''} btn-loc">${it.onMap ? '精确定位' : '区域参考'}</button>
-        </div>
-      `;
+          <button type="button" class="btn-sm ${it.onMap ? 'primary' : ''} btn-loc">${it.onMap ? '地图定位' : '区域参考'}</button>
+        </div>`;
       row.querySelector('.check-btn').addEventListener('click', () => toggleCollected(it.id));
       row.querySelector('.btn-detail').addEventListener('click', () => openDetailDialog('item', it.id));
       row.querySelector('.btn-loc').addEventListener('click', () => locateItemOnMap(it.id));
@@ -2428,60 +1484,32 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
 
   // Checklist Tab
   const renderChecklistView = () => {
-    const total = DATA.items.length;
-    const done = DATA.items.filter(it => state.collected[it.id]).length;
+    const total = DATA.items.length, done = DATA.items.filter(it => state.collected[it.id]).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     $('chkTotalBadge').textContent = `${done} / ${total} (${pct}%)`;
     $('chkTotalBar').style.width = `${pct}%`;
-
     const r = DATA.reconciliation;
     $('reconGrid').innerHTML = `
       <div class="recon-box"><div class="recon-num">${r.onMap}</div><div class="muted">地图精确标点</div></div>
       <div class="recon-box"><div class="recon-num">${r.bySource['商店购买'] || 0}</div><div class="muted">商店购买（非地图）</div></div>
       <div class="recon-box"><div class="recon-num">${r.bySource['开局自带'] || 0}</div><div class="muted">开局自带（非地图）</div></div>
-      <div class="recon-box"><div class="recon-num">${(r.bySource['待补坐标'] || 0) + (r.bySource['特殊遭遇'] || 0)}</div><div class="muted">待补坐标 / 特殊遭遇</div></div>
-    `;
-
-    const box = $('checklistGroups');
-    box.innerHTML = '';
+      <div class="recon-box"><div class="recon-num">${(r.bySource['待补坐标'] || 0) + (r.bySource['特殊遭遇'] || 0)}</div><div class="muted">待补坐标 / 特殊遭遇</div></div>`;
+    const box = $('checklistGroups'); box.innerHTML = '';
     const groups = chkGroupMode === 'cat'
       ? DATA.categories.map(c => ({ id: c.id, title: c.name, color: c.color, items: DATA.items.filter(i => i.cat === c.id) }))
-      : DATA.zones.map(z => ({ id: z.id, title: z.name, color: z.lower ? '#e06c5b' : '#58b89d', items: DATA.items.filter(i => i.zone === z.id) })).filter(g => g.items.length > 0);
-
+      : DATA.zones.map(z => ({ id: z.id, title: z.name, color: z.lower ? '#EA6A5B' : '#46C4A6', items: DATA.items.filter(i => i.zone === z.id) })).filter(g => g.items.length > 0);
     for (const g of groups) {
       const gDone = g.items.filter(i => state.collected[i.id]).length;
-      const filtered = g.items.filter(i => {
-        if (chkStatusFilter === 'missing') return !state.collected[i.id];
-        if (chkStatusFilter === 'done') return !!state.collected[i.id];
-        return true;
-      });
+      const filtered = g.items.filter(i => chkStatusFilter === 'missing' ? !state.collected[i.id] : (chkStatusFilter === 'done' ? !!state.collected[i.id] : true));
       if (filtered.length === 0 && chkStatusFilter !== 'all') continue;
-      const det = document.createElement('details');
-      det.className = 'grp';
-      if (chkStatusFilter === 'missing' && gDone < g.items.length) det.open = false;
+      const det = document.createElement('details'); det.className = 'grp';
       const gPct = g.items.length ? Math.round((gDone / g.items.length) * 100) : 0;
-      det.innerHTML = `
-        <summary>
-          <span style="display:flex;align-items:center;gap:6px"><span class="cat-dot" style="background:${g.color}"></span>${esc(g.title)}</span>
-          <span class="badge ${gDone === g.items.length ? 'teal' : ''}">${gDone}/${g.items.length} (${gPct}%)</span>
-        </summary>
-        <div class="grp-body">
-          <div class="mini-bar" style="margin:7px 0"><span style="width:${gPct}%"></span></div>
-        </div>
-      `;
+      det.innerHTML = `<summary><span style="display:flex;align-items:center;gap:7px"><span class="cat-dot" style="background:${g.color}"></span>${esc(g.title)}</span><span class="badge ${gDone === g.items.length ? 'teal' : ''}">${gDone}/${g.items.length} (${gPct}%)</span></summary><div class="grp-body"><div class="mini-bar" style="margin:8px 0"><span style="width:${gPct}%"></span></div></div>`;
       const body = det.querySelector('.grp-body');
       for (const it of filtered) {
         const doneIt = !!state.collected[it.id];
-        const line = document.createElement('div');
-        line.className = 'chk-line' + (doneIt ? ' done' : '');
-        line.innerHTML = `
-          <button type="button" class="check-btn ${doneIt ? 'checked' : ''}" aria-label="勾选">${doneIt ? '✓' : ''}</button>
-          <div class="chk-line-main">
-            <div class="chk-line-name">${esc(it.name)}</div>
-            <div class="muted" style="font-size:10.5px">${esc(ZONE_MAP[it.zone]?.name || '')} · ${it.onMap ? '精确定位' : esc(it.source)}</div>
-          </div>
-          <button type="button" class="btn-sm" style="min-height:25px;font-size:11px;padding:0 7px">${it.onMap ? '定位' : '详情'}</button>
-        `;
+        const line = document.createElement('div'); line.className = 'chk-line' + (doneIt ? ' done' : '');
+        line.innerHTML = `<button type="button" class="check-btn ${doneIt ? 'checked' : ''}" aria-label="勾选">${doneIt ? '✓' : ''}</button><div class="chk-line-main"><div class="chk-line-name">${esc(it.name)}</div><div class="muted">${esc(ZONE_MAP[it.zone]?.name || '')} · ${it.onMap ? '精确定位' : esc(it.source)}</div></div><button type="button" class="btn-sm ${it.onMap ? 'primary' : ''}">${it.onMap ? '定位' : '详情'}</button>`;
         line.querySelector('.check-btn').addEventListener('click', () => toggleCollected(it.id));
         line.querySelector('.btn-sm').addEventListener('click', () => it.onMap ? locateItemOnMap(it.id) : openDetailDialog('item', it.id));
         body.appendChild(line);
@@ -2492,39 +1520,19 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
 
   // Zones Tab
   const renderZonesView = () => {
-    const box = $('zonesListContainer');
-    box.innerHTML = '';
+    const box = $('zonesListContainer'); box.innerHTML = '';
     for (const z of DATA.zones) {
-      const zItems = DATA.items.filter(i => i.zone === z.id);
-      const zDone = zItems.filter(i => state.collected[i.id]).length;
+      const zItems = DATA.items.filter(i => i.zone === z.id), zDone = zItems.filter(i => state.collected[i.id]).length;
       const zPct = zItems.length ? Math.round((zDone / zItems.length) * 100) : 0;
       const zLms = DATA.landmarks.filter(l => l.zone === z.id);
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="card-head">
-          <div>
-            <h3 class="card-title">${esc(z.name)} <span class="muted" style="font-weight:400">${esc(z.en)}</span></h3>
-            <div class="muted">前置：${esc(z.req)}</div>
-          </div>
-          <span class="badge ${z.lower ? 'coral' : 'sky'}">${z.lower ? '下层' : '上层'} · ${zDone}/${zItems.length}</span>
-        </div>
-        <div class="mini-bar" style="margin-bottom:7px"><span style="width:${zPct}%"></span></div>
-        <p class="muted" style="margin:0 0 8px;line-height:1.5">${esc(z.desc)}</p>
-        <div class="btn-row">
-          <button type="button" class="btn-sm primary btn-zloc">定位区域</button>
-          <button type="button" class="btn-sm btn-zdet">查看详情</button>
-        </div>
-      `;
+      const card = document.createElement('div'); card.className = 'card';
+      card.innerHTML = `<div class="card-head"><div><h3 class="card-title">${esc(z.name)} <span class="muted" style="font-weight:400">${esc(z.en)}</span></h3><div class="muted">前置：${esc(z.req)}</div></div><span class="badge ${z.lower ? 'coral' : 'sky'}">${z.lower ? '下层' : '上层'} · ${zDone}/${zItems.length}</span></div><div class="mini-bar" style="margin-bottom:8px"><span style="width:${zPct}%"></span></div><p class="muted" style="margin:0 0 8px;line-height:1.5">${esc(z.desc)}</p><div class="btn-row"><button type="button" class="btn-sm primary btn-zloc">定位区域</button><button type="button" class="btn-sm btn-zdet">查看详情</button></div>`;
       card.querySelector('.btn-zloc').addEventListener('click', () => locateZoneOnMap(z.id));
       card.querySelector('.btn-zdet').addEventListener('click', () => openDetailDialog('zone', z.id));
       if (zLms.length > 0) {
-        const lmWrap = document.createElement('div');
-        lmWrap.className = 'lm-chip-list';
+        const lmWrap = document.createElement('div'); lmWrap.className = 'lm-chip-list';
         for (const lm of zLms) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'lm-chip';
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'lm-chip';
           b.textContent = `${lm.kind === 'shop' ? '商' : '枢'} · ${lm.name}`;
           b.addEventListener('click', () => locateLandmarkOnMap(lm.id));
           lmWrap.appendChild(b);
@@ -2536,427 +1544,166 @@ window.MIO_MOD_ICONS = {"ALEXANDERS_FATE":"UklGRuAKAABXRUJQVlA4WAoAAAAQAAAAPwAAP
   };
 
   const syncAllUI = () => {
-    syncHeaderProgress();
-    syncToolbarButtons();
-    renderCatFilterBar();
-    renderMapOverlays();
+    syncHeaderProgress(); syncToolbarButtons(); renderCatFilterBar(); renderMapOverlays();
     if (currentView === 'mods') renderModsView();
     if (currentView === 'items') renderItemsView();
     if (currentView === 'checklist') renderChecklistView();
     if (currentView === 'zones') renderZonesView();
   };
 
-  // Tab switching (with _skipCamSync guard to avoid rAF race during locate!)
   const switchView = view => {
     currentView = view;
-    for (const sec of document.querySelectorAll('.view-panel')) {
-      sec.hidden = sec.id !== `view-${view}`;
-    }
+    setFabOpen(false); clearToast();
+    for (const sec of document.querySelectorAll('.view-panel')) sec.hidden = sec.id !== `view-${view}`;
     for (const btn of document.querySelectorAll('.bottom-nav .nav-btn')) {
-      if (btn.dataset.view === view) btn.setAttribute('aria-current', 'page');
-      else btn.removeAttribute('aria-current');
+      if (btn.dataset.view === view) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
     }
-    if (view === 'map') {
-      if (!switchView._skipCamSync) {
-        applyTransform(false);
-        drawTileCanvas();
-      }
-    } else if (view === 'mods') {
-      renderModsView();
-    } else if (view === 'items') {
-      renderItemsView();
-    } else if (view === 'checklist') {
-      renderChecklistView();
-    } else if (view === 'zones') {
-      renderZonesView();
-    }
+    if (view === 'map') { if (!switchView._skipCamSync) { applyTransform(); drawTileCanvas(); } }
+    else if (view === 'mods') renderModsView();
+    else if (view === 'items') renderItemsView();
+    else if (view === 'checklist') renderChecklistView();
+    else if (view === 'zones') renderZonesView();
   };
   switchView._skipCamSync = false;
 
-  // IndexedDB custom base map persistence
-  const idbOpen = () => new Promise((resolve, reject) => {
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-  const saveCustomMapBlob = async blob => {
-    const db = await idbOpen();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put(blob, 'custom_map');
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-    });
-  };
-  const loadCustomMapBlob = async () => {
-    try {
-      const db = await idbOpen();
-      return await new Promise((res, rej) => {
-        const tx = db.transaction(IDB_STORE, 'readonly');
-        const req = tx.objectStore(IDB_STORE).get('custom_map');
-        req.onsuccess = () => res(req.result || null);
-        req.onerror = () => rej(req.error);
-      });
-    } catch (_) { return null; }
-  };
-  const clearCustomMapBlob = async () => {
-    const db = await idbOpen();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).delete('custom_map');
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-    });
-  };
-  const applyBlobToCustomMap = blob => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      customMapImg = img;
-      $('customMapStatus').textContent = '当前：已载入自定义底图';
-      drawTileCanvas();
-    };
-    img.src = url;
-  };
+  // IndexedDB Custom Base Map
+  const idbOpen = () => new Promise((res, rej) => { const req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE); req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+  const saveCustomMapBlob = async blob => { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(blob, 'custom_map'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); };
+  const loadCustomMapBlob = async () => { try { const db = await idbOpen(); return await new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readonly'); const rq = tx.objectStore(IDB_STORE).get('custom_map'); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); }); } catch (_) { return null; } };
+  const clearCustomMapBlob = async () => { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).delete('custom_map'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); };
+  const applyBlobToCustomMap = blob => { if (!blob) return; const img = new Image(); img.onload = () => { customMapImg = img; $('customMapStatus').textContent = '当前：已载入自定义底图'; drawTileCanvas(); }; img.src = URL.createObjectURL(blob); };
 
-  // Gestures: 1-finger pan, 2-finger pinch zoom, wheel zoom, double-tap zoom
-  const vp = $('mapViewport');
-  const pointers = new Map();
-  let lastPinchDist = 0;
-  let lastTapTime = 0;
-
+  // Gestures
+  const vp = $('mapViewport'), pointers = new Map();
+  let lastPinchDist = 0, lastTapTime = 0;
   const zoomAt = (factor, cx, cy) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     const { s, ox, oy } = getProj();
-    const wx = (cx - ox - cam.x * s) / (cam.scale * s);
-    const wy = (cy - oy - cam.y * s) / (cam.scale * s);
+    const wx = (cx - ox - cam.x * s) / (cam.scale * s), wy = (cy - oy - cam.y * s) / (cam.scale * s);
     const nextScale = clamp(cam.scale * factor, 0.72, 7.0);
-    cam.scale = nextScale;
-    cam.x = (cx - ox - wx * nextScale * s) / s;
-    cam.y = (cy - oy - wy * nextScale * s) / s;
-    applyTransform(false);
-    drawTileCanvas();
+    cam.scale = nextScale; cam.x = (cx - ox - wx * nextScale * s) / s; cam.y = (cy - oy - wy * nextScale * s) / s;
+    applyTransform(); drawTileCanvas();
   };
-
   vp.addEventListener('pointerdown', e => {
     if (e.target.closest('.pin-node, .lm-node')) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    vp.setPointerCapture(e.pointerId);
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      lastPinchDist = Math.hypot(b.x - a.x, b.y - a.y);
-    } else if (pointers.size === 1) {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); vp.setPointerCapture(e.pointerId);
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; lastPinchDist = Math.hypot(b.x - a.x, b.y - a.y); }
+    else if (pointers.size === 1) {
       const now = Date.now();
-      if (now - lastTapTime < 280) {
-        const r = vp.getBoundingClientRect();
-        zoomAt(cam.scale > 2.1 ? 0.5 : 1.9, e.clientX - r.left, e.clientY - r.top);
-      }
+      if (now - lastTapTime < 280) { const r = vp.getBoundingClientRect(); zoomAt(cam.scale > 2.1 ? 0.5 : 1.9, e.clientX - r.left, e.clientY - r.top); }
       lastTapTime = now;
     }
   });
   vp.addEventListener('pointermove', e => {
-    const prev = pointers.get(e.pointerId);
-    if (!prev) return;
+    const prev = pointers.get(e.pointerId); if (!prev) return;
     if (pointers.size === 1) {
-      const dx = e.clientX - prev.x;
-      const dy = e.clientY - prev.y;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      const { s } = getProj();
-      cam.x += dx / s;
-      cam.y += dy / s;
-      applyTransform(false);
-      drawTileCanvas();
+      const { s } = getProj(); cam.x += (e.clientX - prev.x) / s; cam.y += (e.clientY - prev.y) / s;
+      applyTransform(); drawTileCanvas();
     } else if (pointers.size === 2) {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      const [a, b] = [...pointers.values()];
-      const dist = Math.hypot(b.x - a.x, b.y - a.y);
-      if (lastPinchDist > 4) {
-        const r = vp.getBoundingClientRect();
-        zoomAt(dist / lastPinchDist, (a.x + b.x) * 0.5 - r.left, (a.y + b.y) * 0.5 - r.top);
-      }
+      const [a, b] = [...pointers.values()]; const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      if (lastPinchDist > 4) { const r = vp.getBoundingClientRect(); zoomAt(dist / lastPinchDist, (a.x + b.x) * 0.5 - r.left, (a.y + b.y) * 0.5 - r.top); }
       lastPinchDist = dist;
     }
   });
-  const endPtr = e => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) lastPinchDist = 0;
-  };
-  vp.addEventListener('pointerup', endPtr);
-  vp.addEventListener('pointercancel', endPtr);
-  vp.addEventListener('wheel', e => {
-    e.preventDefault();
-    const r = vp.getBoundingClientRect();
-    zoomAt(e.deltaY < 0 ? 1.18 : 0.85, e.clientX - r.left, e.clientY - r.top);
-  }, { passive: false });
+  const endPtr = e => { pointers.delete(e.pointerId); if (pointers.size < 2) lastPinchDist = 0; };
+  vp.addEventListener('pointerup', endPtr); vp.addEventListener('pointercancel', endPtr);
+  vp.addEventListener('wheel', e => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.18 : 0.85, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 
-  // Bind UI controls
-  document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
-  });
-  $('btnFitMap').addEventListener('click', () => fitMap(true));
-  $('btnZoomIn').addEventListener('click', () => {
-    const { rectW, rectH } = getProj();
-    zoomAt(1.35, rectW * 0.5, rectH * 0.5);
-  });
-  $('btnZoomOut').addEventListener('click', () => {
-    const { rectW, rectH } = getProj();
-    zoomAt(0.74, rectW * 0.5, rectH * 0.5);
-  });
-  $('btnCleanMap').addEventListener('click', () => {
-    state.cleanMap = !state.cleanMap;
-    saveState();
-    syncToolbarButtons();
-    renderMapOverlays();
-  });
-  $('btnHideCollected').addEventListener('click', () => {
-    state.hideCollected = !state.hideCollected;
-    saveState();
-    syncToolbarButtons();
-    renderMapOverlays();
-  });
-  $('btnToggleLandmarks').addEventListener('click', () => {
-    state.showLandmarks = !state.showLandmarks;
-    saveState();
-    syncToolbarButtons();
-    renderMapOverlays();
-  });
+  // Bind controls
+  document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+  $('btnFitMap').addEventListener('click', () => { fitMap(true); showToast('已回到全图视角'); });
+  $('btnZoomIn').addEventListener('click', () => { const { rectW, rectH } = getProj(); zoomAt(1.35, rectW * 0.5, rectH * 0.5); });
+  $('btnZoomOut').addEventListener('click', () => { const { rectW, rectH } = getProj(); zoomAt(0.74, rectW * 0.5, rectH * 0.5); });
+  $('btnCleanMap').addEventListener('click', () => { state.cleanMap = !state.cleanMap; saveState(); syncToolbarButtons(); renderMapOverlays(); showToast(state.cleanMap ? '已开启干净地图' : '已显示所有道具'); });
+  $('btnHideCollected').addEventListener('click', () => { state.hideCollected = !state.hideCollected; saveState(); syncToolbarButtons(); renderMapOverlays(); showToast(state.hideCollected ? '已隐藏已获取' : '已显示已获取'); });
+  $('btnToggleLandmarks').addEventListener('click', () => { state.showLandmarks = !state.showLandmarks; saveState(); syncToolbarButtons(); renderMapOverlays(); setFabOpen(false); });
+  $('btnToggleLegend').addEventListener('click', () => { const lg = $('mapLegend'); lg.hidden = !lg.hidden; $('btnToggleLegend').setAttribute('aria-pressed', String(!lg.hidden)); setFabOpen(false); });
   $('btnRotateStation').addEventListener('click', () => {
-    state.stationRot = (state.stationRot + 1) % 3;
-    saveState();
-    syncToolbarButtons();
-    renderMapOverlays();
-    drawTileCanvas();
+    state.stationRot = (state.stationRot + 1) % 3; saveState(); syncToolbarButtons(); renderMapOverlays(); drawTileCanvas();
     showToast(`空间站下层转轮已切换至 ${state.stationRot * 120}°`);
   });
-  $('btnToggleCalib').addEventListener('click', () => {
-    const bar = $('mapCalibBar');
-    bar.hidden = !bar.hidden;
-    $('btnToggleCalib').setAttribute('aria-pressed', String(!bar.hidden));
-  });
-  $('btnFocusDetail').addEventListener('click', () => {
-    if (focusTarget) openDetailDialog(focusTarget.kind, focusTarget.id);
-  });
+  $('btnToggleCalib').addEventListener('click', () => { const bar = $('mapCalibBar'); bar.hidden = !bar.hidden; $('btnToggleCalib').setAttribute('aria-pressed', String(!bar.hidden)); setFabOpen(false); });
+  $('btnFocusDetail').addEventListener('click', () => { if (focusTarget) openDetailDialog(focusTarget.kind, focusTarget.id); });
   $('btnExitFocus').addEventListener('click', exitFocus);
+  $('btnCatAll').addEventListener('click', () => { if (!prevVisibleCats && !isAllVisible()) prevVisibleCats = { ...mapVisibleCats }; mapVisibleCats = DEFAULT_VISIBLE(); state.cleanMap = false; saveState(); syncToolbarButtons(); renderCatFilterBar(); renderMapOverlays(); });
+  $('btnCatNone').addEventListener('click', () => { if (!prevVisibleCats) prevVisibleCats = { ...mapVisibleCats }; mapVisibleCats = Object.fromEntries(DATA.categories.map(c => [c.id, false])); renderCatFilterBar(); renderMapOverlays(); });
+  $('btnCatRestore').addEventListener('click', () => { if (!prevVisibleCats) return; mapVisibleCats = { ...prevVisibleCats }; prevVisibleCats = null; renderCatFilterBar(); renderMapOverlays(); });
 
-  $('btnCatAll').addEventListener('click', () => {
-    if (!prevVisibleCats && !isAllVisible()) prevVisibleCats = { ...mapVisibleCats };
-    mapVisibleCats = DEFAULT_VISIBLE();
-    state.cleanMap = false;
-    saveState();
-    syncToolbarButtons();
-    renderCatFilterBar();
-    renderMapOverlays();
-  });
-  $('btnCatNone').addEventListener('click', () => {
-    if (!prevVisibleCats) prevVisibleCats = { ...mapVisibleCats };
-    mapVisibleCats = Object.fromEntries(DATA.categories.map(c => [c.id, false]));
-    renderCatFilterBar();
-    renderMapOverlays();
-  });
-  $('btnCatRestore').addEventListener('click', () => {
-    if (!prevVisibleCats) return;
-    mapVisibleCats = { ...prevVisibleCats };
-    prevVisibleCats = null;
-    renderCatFilterBar();
-    renderMapOverlays();
-  });
-
-  // Calibration sliders & custom map
   const syncCalibSliders = () => {
-    $('calibX').value = String(state.mapCalib.x);
-    $('calibY').value = String(state.mapCalib.y);
-    $('calibS').value = String(state.mapCalib.s);
-    $('calibXVal').textContent = String(state.mapCalib.x);
-    $('calibYVal').textContent = String(state.mapCalib.y);
-    $('calibSVal').textContent = state.mapCalib.s.toFixed(2);
+    $('calibX').value = String(state.mapCalib.x); $('calibY').value = String(state.mapCalib.y); $('calibS').value = String(state.mapCalib.s);
+    $('calibXVal').textContent = String(state.mapCalib.x); $('calibYVal').textContent = String(state.mapCalib.y); $('calibSVal').textContent = state.mapCalib.s.toFixed(2);
   };
-  ['calibX', 'calibY', 'calibS'].forEach(id => {
-    $(id).addEventListener('input', () => {
-      state.mapCalib = { x: Number($('calibX').value), y: Number($('calibY').value), s: Number($('calibS').value) };
-      syncCalibSliders();
-      saveState();
-      drawTileCanvas();
-    });
-  });
-  $('customMapInput').addEventListener('change', async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    await saveCustomMapBlob(file);
-    applyBlobToCustomMap(file);
-    showToast('已保存自定义底图至本地 IndexedDB');
-  });
-  $('btnResetMap').addEventListener('click', async () => {
-    customMapImg = null;
-    state.mapCalib = { x: 0, y: 0, s: 1 };
-    syncCalibSliders();
-    saveState();
-    try { await clearCustomMapBlob(); } catch (_) {}
-    $('customMapStatus').textContent = '当前：正交原生瓦片图';
-    drawTileCanvas();
-    showToast('已恢复默认正交瓦片底图');
-  });
+  ['calibX', 'calibY', 'calibS'].forEach(id => $(id).addEventListener('input', () => { state.mapCalib = { x: Number($('calibX').value), y: Number($('calibY').value), s: Number($('calibS').value) }; syncCalibSliders(); saveState(); drawTileCanvas(); }));
+  $('customMapInput').addEventListener('change', async e => { const file = e.target.files?.[0]; if (!file) return; await saveCustomMapBlob(file); applyBlobToCustomMap(file); showToast('已保存自定义底图'); });
+  $('btnResetMap').addEventListener('click', async () => { customMapImg = null; state.mapCalib = { x: 0, y: 0, s: 1 }; syncCalibSliders(); saveState(); try { await clearCustomMapBlob(); } catch (_) {} $('customMapStatus').textContent = '当前：正交原生瓦片图'; drawTileCanvas(); showToast('已恢复默认正交底图'); });
 
-  // Mod tap mode switcher (detail overlay / quick own / quick equip)
-  document.querySelectorAll('#modModeBar .mod-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      modTapMode = btn.dataset.modMode || 'detail';
-      renderModsView();
-      const labels = { detail: '点按弹出详情面板', own: '点按直接勾选已获取', equip: '点按直接装卸到矩阵' };
-      showToast(labels[modTapMode] || '');
-    });
-  });
-
-  // Mod presets
+  document.querySelectorAll('#modModeBar .mod-mode-btn').forEach(btn => btn.addEventListener('click', () => {
+    modTapMode = btn.dataset.modMode || 'detail'; renderModsView();
+    showToast(({ detail: '点按弹出详情面板', own: '点按直接勾选已获取', equip: '点按直接装卸到矩阵' })[modTapMode] || '');
+  }));
   const PRESETS = {
     explore: ['mod_self_awareness', 'mod_maintenance_hack', 'mod_effective_dismantlement', 'mod_energy_leecher', 'mod_glitch_trail', 'mod_sunsail'],
     boss: ['mod_self_awareness', 'mod_analyser', 'mod_protective_overlay', 'mod_enhanced_dodge', 'mod_kinetic_thrust', 'mod_sharpened_hairpin'],
     crucible: ['mod_self_awareness', 'mod_gratitude', 'mod_energy_leecher', 'mod_enhanced_dodge', 'mod_nacre_drought'],
     clear: [],
   };
-  document.querySelectorAll('[data-preset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const ids = PRESETS[btn.dataset.preset] || [];
-      state.equippedMods = ids.filter(id => ITEM_MAP[id]);
-      saveState();
-      renderModsView();
-      showToast('已切换预设搭配：' + btn.textContent);
-    });
-  });
+  document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+    state.equippedMods = (PRESETS[btn.dataset.preset] || []).filter(id => ITEM_MAP[id]); saveState(); renderModsView(); showToast('已切换预设：' + btn.textContent);
+  }));
 
-  // Search bindings
   $('itemSearchInput').addEventListener('input', renderItemsView);
-  $('btnClearSearch').addEventListener('click', () => {
-    $('itemSearchInput').value = '';
+  $('btnClearSearch').addEventListener('click', () => { $('itemSearchInput').value = ''; renderItemsView(); $('itemSearchInput').focus(); });
+  document.querySelectorAll('#itemSourceFilter .cat-pill').forEach(btn => btn.addEventListener('click', () => {
+    itemSrcFilter = btn.dataset.src;
+    document.querySelectorAll('#itemSourceFilter .cat-pill').forEach(b => { b.classList.toggle('solo', b === btn); b.classList.toggle('on', b !== btn); });
     renderItemsView();
-    $('itemSearchInput').focus();
-  });
-  document.querySelectorAll('#itemSourceFilter .cat-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      itemSrcFilter = btn.dataset.src;
-      document.querySelectorAll('#itemSourceFilter .cat-pill').forEach(b => b.classList.toggle('solo', b === btn));
-      renderItemsView();
-    });
-  });
-
-  // Checklist controls & JSON backup/import (zero confirm())
-  $('btnGroupCat').addEventListener('click', () => {
-    chkGroupMode = 'cat';
-    $('btnGroupCat').classList.add('primary');
-    $('btnGroupZone').classList.remove('primary');
-    renderChecklistView();
-  });
-  $('btnGroupZone').addEventListener('click', () => {
-    chkGroupMode = 'zone';
-    $('btnGroupZone').classList.add('primary');
-    $('btnGroupCat').classList.remove('primary');
-    renderChecklistView();
-  });
-  document.querySelectorAll('[data-chk-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      chkStatusFilter = btn.dataset.chkFilter;
-      document.querySelectorAll('[data-chk-filter]').forEach(b => b.classList.toggle('primary', b === btn));
-      renderChecklistView();
-    });
-  });
+  }));
+  $('btnGroupCat').addEventListener('click', () => { chkGroupMode = 'cat'; $('btnGroupCat').classList.add('primary'); $('btnGroupZone').classList.remove('primary'); renderChecklistView(); });
+  $('btnGroupZone').addEventListener('click', () => { chkGroupMode = 'zone'; $('btnGroupZone').classList.add('primary'); $('btnGroupCat').classList.remove('primary'); renderChecklistView(); });
+  document.querySelectorAll('[data-chk-filter]').forEach(btn => btn.addEventListener('click', () => { chkStatusFilter = btn.dataset.chkFilter; document.querySelectorAll('[data-chk-filter]').forEach(b => b.classList.toggle('primary', b === btn)); renderChecklistView(); }));
 
   $('btnExportJson').addEventListener('click', () => {
-    const payload = JSON.stringify({
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      collected: state.collected,
-      equippedMods: state.equippedMods,
-      stationRot: state.stationRot,
-    }, null, 2);
-    const blob = new Blob([payload], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'mio-guide-backup.json';
-    a.click();
+    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), collected: state.collected, equippedMods: state.equippedMods, stationRot: state.stationRot }, null, 2);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' })); a.download = 'mio-guide-backup.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     if (navigator.clipboard) navigator.clipboard.writeText(payload).catch(() => {});
     showToast('已导出 JSON 备份文件');
   });
-  $('btnToggleImport').addEventListener('click', () => {
-    $('importPanel').hidden = !$('importPanel').hidden;
-    $('importStatus').textContent = '';
-  });
-  $('btnImportCancel').addEventListener('click', () => {
-    $('importPanel').hidden = true;
-    $('importStatus').textContent = '';
-  });
-  $('importFileInput').addEventListener('change', async e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    $('importTextarea').value = await f.text();
-  });
+  $('btnToggleImport').addEventListener('click', () => { $('importPanel').hidden = !$('importPanel').hidden; $('importStatus').textContent = ''; });
+  $('btnImportCancel').addEventListener('click', () => { $('importPanel').hidden = true; $('importStatus').textContent = ''; });
+  $('importFileInput').addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) $('importTextarea').value = await f.text(); });
   const handleImport = mode => {
     const raw = $('importTextarea').value.trim();
     if (!raw) { $('importStatus').textContent = '请先粘贴或选择备份 JSON。'; return; }
-    let parsed;
-    try { parsed = JSON.parse(raw); } catch (err) { $('importStatus').textContent = 'JSON 格式无效：' + err.message; return; }
-    if (!parsed || typeof parsed.collected !== 'object' || Array.isArray(parsed.collected)) {
-      $('importStatus').textContent = '缺少合法的 collected 字段。';
-      return;
-    }
-    const validCol = {};
-    for (const [k, v] of Object.entries(parsed.collected)) {
-      if (v && ITEM_MAP[k]) validCol[k] = true;
-    }
-    if (mode === 'replace') {
-      state.collected = validCol;
-      if (Array.isArray(parsed.equippedMods)) state.equippedMods = parsed.equippedMods.filter(id => ITEM_MAP[id]);
-    } else {
-      Object.assign(state.collected, validCol);
-    }
-    saveState();
-    syncAllUI();
-    $('importStatus').textContent = `导入成功（${mode === 'replace' ? '覆盖' : '合并'} ${Object.keys(validCol).length} 项记录）。`;
-    showToast('进度已恢复');
+    let parsed; try { parsed = JSON.parse(raw); } catch (err) { $('importStatus').textContent = 'JSON 格式无效：' + err.message; return; }
+    if (!parsed || typeof parsed.collected !== 'object' || Array.isArray(parsed.collected)) { $('importStatus').textContent = '缺少合法的 collected 字段。'; return; }
+    const validCol = {}; for (const [k, v] of Object.entries(parsed.collected)) if (v && ITEM_MAP[k]) validCol[k] = true;
+    if (mode === 'replace') { state.collected = validCol; if (Array.isArray(parsed.equippedMods)) state.equippedMods = parsed.equippedMods.filter(id => ITEM_MAP[id]); }
+    else Object.assign(state.collected, validCol);
+    saveState(); syncAllUI(); $('importStatus').textContent = `导入成功（${mode === 'replace' ? '覆盖' : '合并'} ${Object.keys(validCol).length} 项记录）。`; showToast('进度已恢复');
   };
   $('btnImportMerge').addEventListener('click', () => handleImport('merge'));
   $('btnImportReplace').addEventListener('click', () => handleImport('replace'));
 
-  // Hash deep link (#pin=<id>)
   const handleHash = () => {
-    const m = location.hash.match(/^#pin=([a-zA-Z0-9_-]+)$/);
-    if (!m) return;
+    const m = location.hash.match(/^#pin=([a-zA-Z0-9_-]+)$/); if (!m) return;
     const id = m[1];
-    if (ITEM_MAP[id]) {
-      locateItemOnMap(id);
-      openDetailDialog('item', id);
-    } else if (LM_MAP[id]) {
-      locateLandmarkOnMap(id);
-      openDetailDialog('landmark', id);
-    }
+    if (ITEM_MAP[id]) { locateItemOnMap(id); openDetailDialog('item', id); }
+    else if (LM_MAP[id]) { locateLandmarkOnMap(id); openDetailDialog('landmark', id); }
   };
   window.addEventListener('hashchange', handleHash);
-  window.addEventListener('resize', () => {
-    if (currentView === 'map') {
-      applyTransform(false);
-      drawTileCanvas();
-    }
-  });
+  window.addEventListener('resize', () => { if (currentView === 'map') { applyTransform(); drawTileCanvas(); } });
 
-  // Expose minimal debug hooks for automated verification
   window.__MIO_DEBUG__ = {
     getCam: () => ({ ...cam }),
     getState: () => ({ collectedCount: Object.keys(state.collected).length, stationRot: state.stationRot, cleanMap: state.cleanMap, focusTarget }),
-    locateItem: locateItemOnMap,
-    fitMap,
-    zoomTo: (sc) => {
-      const { rectW, rectH } = getProj();
-      zoomAt(sc / cam.scale, rectW * 0.5, rectH * 0.5);
-    },
+    locateItem: locateItemOnMap, fitMap,
+    zoomTo: sc => { const { rectW, rectH } = getProj(); zoomAt(sc / cam.scale, rectW * 0.5, rectH * 0.5); },
   };
 
-  // Init
-  renderLegend();
-  syncCalibSliders();
-  renderItemCatPills();
-  syncAllUI();
-  fitMap(true);
+  renderLegend(); syncCalibSliders(); renderItemCatPills(); syncAllUI(); fitMap(true);
   loadCustomMapBlob().then(blob => { if (blob) applyBlobToCustomMap(blob); });
   handleHash();
 })();

@@ -3,261 +3,461 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#0b1017">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1017'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='none' stroke='%23e6b85c' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%2358b89d'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F4F7FB">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B57D0'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23D3E3FD'/%3E%3C/svg%3E">
 <title>个人游戏攻略 SPA 库</title>
-<meta name="description" content="个人手机端互动游戏攻略库：静态零费用托管、支持实时拉取 CORS 开放的游戏地图数据 API 与一键清理存档缓存。">
+<meta name="description" content="个人手机端互动游戏攻略库：统一 Antigravity 浅色书架、各游戏独立主题皮肤、CORS API 实时拉取与本地存储管理。">
 <style>
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
 :root {
-  --bg: #0b1017;
-  --surface: #121923;
-  --surface-2: #182230;
-  --surface-3: #202d3e;
-  --border: rgba(218, 229, 245, 0.12);
-  --border-strong: rgba(230, 184, 92, 0.45);
-  --text: #eef2f7;
-  --muted: #98a9be;
-  --brass: #e6b85c;
-  --teal: #58b89d;
-  --sky: #68b0d8;
-  --coral: #e06c5b;
-  --radius: 11px;
-  --radius-sm: 7px;
-  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* STRICT STANDARDIZED M3E COMPONENT SIZING CONTRACT */
+  --sz-topbar-h: 56px;
+  --sz-chip-h: 34px;
+  --sz-toolbar-btn: 48px;
+  --sz-fab: 56px;
+  --sz-nav-h: 68px;
+  --sz-nav-pill-w: 58px;
+  --sz-nav-pill-h: 32px;
+  --sz-sheet-r: 28px;
+  --sz-card-r: 20px;
+  --sz-inner-r: 14px;
+  --sz-seg-h: 40px;
+  --sz-list-row-h: 68px;
+  --sz-hub-card-h: 82px;
+  --sz-cta-h: 48px;
+  --fs-hero: 28px;
+  --fs-title: 17px;
+  --fs-card: 15px;
+  --fs-body: 13.5px;
+  --fs-label: 12px;
+
+  /* UNIFIED HUB SKIN: Antigravity Light Mode */
+  --c-canvas: #F4F7FB;
+  --c-low: #EEF3F9;
+  --c-container: #FFFFFF;
+  --c-high: #E7EEF7;
+  --c-highest: #DCE6F2;
+  --c-glass: rgba(255, 255, 255, 0.92);
+  --c-sheet-bg: #FFFFFF;
+  --c-text: #111827;
+  --c-muted: #526071;
+  --c-border: rgba(15, 23, 42, 0.09);
+  --c-primary: #0B57D0;
+  --c-on-primary: #FFFFFF;
+  --c-primary-cont: #D3E3FD;
+  --c-on-primary-cont: #0842A0;
+  --c-ok: #137333;
+  --c-warn: #B06000;
+  --c-warn-bg: #FEF3DC;
+  --c-warn-border: rgba(176, 96, 0, 0.28);
+  --c-danger: #B3261E;
+  --c-danger-bg: #FCE8E6;
+  --c-danger-border: rgba(179, 38, 30, 0.26);
+  --c-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --c-hero-grad: linear-gradient(135deg, #FFFFFF 0%, #EDF4FF 100%);
+  --c-rim-w: 1px;
+  --c-display-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --c-num-font: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
 }
-*, *::before, *::after { box-sizing: border-box; }
+
 html, body {
-  margin: 0; padding: 0; height: 100%;
-  background: #06090e; color: var(--text);
-  font-family: var(--font); font-size: 14px; line-height: 1.48;
-  -webkit-font-smoothing: antialiased;
+  margin: 0; padding: 0; height: 100dvh; max-height: 100dvh; overflow: hidden;
+  background: #E8EEF5; color: var(--c-text);
+  font-family: var(--c-display-font); font-size: 14px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
 }
-body { display: flex; justify-content: center; overflow: hidden; }
 button, input, textarea, a { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: none; padding: 0; touch-action: manipulation; }
 a { text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--brass); outline-offset: 2px;
+  outline: 2px solid var(--c-primary); outline-offset: 2px;
 }
 
 .app-shell {
-  width: 100%; max-width: 560px; height: 100dvh; max-height: 100dvh;
-  display: flex; flex-direction: column;
-  background: var(--bg); border-inline: 1px solid var(--border); overflow: hidden;
+  position: relative; width: 100%; max-width: 430px; height: 100dvh; max-height: 100dvh;
+  margin: 0 auto; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--c-canvas);
 }
-.app-header {
-  flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: max(10px, env(safe-area-inset-top, 0px)) 13px 9px;
-  background: linear-gradient(180deg, #161f2c 0%, #121923 100%);
-  border-bottom: 1px solid var(--border);
+@media (min-width: 432px) { .app-shell { border-inline: 1px solid var(--c-border); } }
+
+/* Shared 56px M3E Topbar Pill */
+.m3e-topbar-wrap { flex: 0 0 auto; padding: max(10px, env(safe-area-inset-top, 0px)) 12px 6px; background: var(--c-canvas); z-index: 20; }
+.m3e-topbar {
+  height: var(--sz-topbar-h); border-radius: 9999px;
+  background: var(--c-glass); border: var(--c-rim-w) solid var(--c-border);
+  box-shadow: var(--c-shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  display: flex; align-items: center; padding: 0 8px 0 4px; gap: 4px;
 }
-.app-header h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
-.sub { font-size: 11px; color: var(--muted); }
-.hdr-link {
-  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 9px;
-  border-radius: 7px; font-size: 11.5px; font-weight: 600;
-  background: var(--surface-2); border: 1px solid var(--border); color: var(--brass);
+.m3e-icon-btn {
+  width: 48px; height: 48px; flex: 0 0 48px; border-radius: 9999px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--c-text);
+}
+.m3e-icon-btn:active { scale: 0.94; background: var(--c-high); }
+.m3e-top-title-group { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.m3e-top-title { font-size: var(--fs-title); font-weight: 700; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3e-top-sub { font-size: var(--fs-label); color: var(--c-muted); line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.m3e-hdr-pill {
+  height: 36px; padding: 0 11px; border-radius: 9999px;
+  background: var(--c-primary-cont); color: var(--c-on-primary-cont);
+  border: 1px solid rgba(11, 87, 208, 0.14);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--fs-label); font-weight: 700; white-space: nowrap; flex: 0 0 auto;
 }
 
-.app-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.view-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px 22px; overscroll-behavior: contain; }
-.view-panel[hidden] { display: none !important; }
+.app-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.view-panel {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 4px 12px 92px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain;
+}
+#view-api, #view-cleanup { padding-bottom: 24px; }
 
+/* Filter Chips (STRICTLY 34px) */
+.m3e-chips-row { display: flex; gap: 6px; padding: 2px 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; flex-shrink: 0; }
+.m3e-chips-row::-webkit-scrollbar { display: none; }
+.m3e-chip {
+  height: var(--sz-chip-h); min-height: var(--sz-chip-h); flex: 0 0 auto; padding: 0 12px;
+  border-radius: 10px; scroll-snap-align: start; background: var(--c-container); color: var(--c-text);
+  border: 1px solid var(--c-border); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  font-size: var(--fs-label); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.m3e-chip:active { scale: 0.96; }
+.m3e-chip[aria-pressed="true"] { background: var(--c-primary-cont); color: var(--c-on-primary-cont); border-color: var(--c-primary); }
+
+/* Search Box */
+.hub-search-box {
+  display: flex; align-items: center; gap: 6px; height: 44px; flex: 0 0 44px; padding: 0 10px 0 12px;
+  border-radius: 14px; background: var(--c-container); border: 1px solid var(--c-border);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+.hub-search-input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--c-text); font-size: 13.5px; outline: none; }
+.hub-search-input::placeholder { color: var(--c-muted); }
+
+/* Dynamic Hero Card */
+.hub-hero {
+  position: relative; overflow: hidden; background: var(--c-hero-grad);
+  border: 1px solid rgba(11, 87, 208, 0.14); border-radius: var(--sz-card-r); padding: 15px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 16px rgba(11, 87, 208, 0.07); flex-shrink: 0;
+}
+.hub-hero-motif { position: absolute; right: -16px; top: -16px; width: 130px; height: 130px; opacity: 0.14; pointer-events: none; }
+.hub-hero-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--c-primary); }
+.hub-skin-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; flex: 0 0 8px; }
+.hub-hero-title { font-size: 20px; font-weight: 800; margin: 2px 0 0; line-height: 25px; }
+.hub-hero-sub { font-size: 12px; color: var(--c-muted); line-height: 16px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.hub-hero-track { width: 100%; height: 8px; border-radius: 9999px; background: var(--c-highest); overflow: hidden; }
+.hub-hero-fill { display: block; height: 100%; border-radius: inherit; transition: width 240ms ease-out; }
+.hub-hero-actions { display: flex; align-items: center; gap: 8px; }
+.hub-hero-actions .m3e-cta-primary { flex: 1 1 auto; }
+.hub-more-btn {
+  width: 48px; height: 48px; flex: 0 0 48px; border-radius: 9999px;
+  background: var(--c-high); border: 1px solid var(--c-border); color: var(--c-text);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+.hub-section-label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--c-muted); padding: 4px 2px 0; flex-shrink: 0; }
+
+/* 82px Standardized Shelf Card (Zero Button Soup!) */
+#guidesList, #localSpasList { display: flex; flex-direction: column; gap: 8px; }
+.hub-game-card {
+  height: var(--sz-hub-card-h); min-height: var(--sz-hub-card-h); max-height: var(--sz-hub-card-h);
+  border-radius: 18px; background: var(--c-container); border: 1px solid var(--c-border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); padding: 0 4px 0 10px;
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.hub-card-main { flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; gap: 10px; text-align: left; }
+.hub-emblem { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14); }
+.hub-card-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.hub-card-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hub-card-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hub-card-title a:hover { color: var(--c-primary); }
+.hub-skin-tag { font-size: 12px; font-weight: 600; color: var(--c-muted); background: var(--c-low); border: 1px solid var(--c-border); padding: 1px 6px; border-radius: 6px; white-space: nowrap; flex: 0 0 auto; line-height: 16px; }
+.hub-card-sub { font-size: 12px; color: var(--c-muted); line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub-card-prog { display: flex; align-items: center; gap: 8px; }
+.hub-mini-track { flex: 1 1 auto; height: 5px; border-radius: 9999px; background: var(--c-highest); overflow: hidden; }
+.hub-mini-fill { height: 100%; border-radius: inherit; display: block; }
+.hub-mini-num { font-family: var(--c-num-font); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; color: var(--c-muted); white-space: nowrap; }
+.hub-kebab-btn { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; color: var(--c-muted); }
+.hub-kebab-btn:active { background: var(--c-high); }
+
+/* Generic M3E Cards & Controls */
 .card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 12px; margin-bottom: 11px;
+  background: var(--c-container); border: 1px solid var(--c-border);
+  border-radius: var(--sz-card-r); padding: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); flex-shrink: 0;
 }
-.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.card-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.35; }
-.muted { color: var(--muted); font-size: 12px; }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.card-title { margin: 0; font-size: 15px; font-weight: 700; }
+.muted { color: var(--c-muted); font-size: 12px; overflow-wrap: break-word; }
+.mono { font-family: var(--c-num-font); font-variant-numeric: tabular-nums; }
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--c-low); border: 1px solid var(--c-border); color: var(--c-muted); }
+.badge.sky { color: var(--c-on-primary-cont); border-color: rgba(11, 87, 208, 0.2); background: var(--c-primary-cont); }
+.badge.teal { color: var(--c-ok); border-color: rgba(19, 115, 51, 0.26); background: #E6F4EA; }
+.badge.brass { color: var(--c-warn); border-color: var(--c-warn-border); background: var(--c-warn-bg); }
 
-.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
-.badge {
-  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px;
-  font-size: 11px; font-weight: 600; white-space: nowrap;
-  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+/* Standardized 48px CTAs & Compact Pills */
+.m3e-cta-primary, .m3e-cta-secondary, .m3e-cta-danger {
+  height: var(--sz-cta-h); min-height: var(--sz-cta-h); border-radius: 9999px;
+  font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 0 14px; white-space: nowrap; transition: scale 120ms ease-out;
 }
-.badge.brass { color: var(--brass); border-color: rgba(230,184,92,0.42); background: rgba(230,184,92,0.12); }
-.badge.teal { color: var(--teal); border-color: rgba(88,184,157,0.42); background: rgba(88,184,157,0.12); }
-.badge.coral { color: #ffaaa0; border-color: rgba(224,108,91,0.45); background: rgba(224,108,91,0.14); }
-.badge.sky { color: #a7d6f0; border-color: rgba(104,176,216,0.42); background: rgba(104,176,216,0.12); }
-
-.bar { width: 100%; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 5px 0 9px; }
-.bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--brass)); width: 0%; transition: width 0.2s; }
+.m3e-cta-primary { background: var(--c-primary); color: var(--c-on-primary); }
+.m3e-cta-secondary { background: var(--c-high); color: var(--c-text); border: 1px solid var(--c-border); }
+.m3e-cta-danger { background: var(--c-danger-bg); color: var(--c-danger); border: 1px solid var(--c-danger-border); }
+.m3e-cta-primary:active, .m3e-cta-secondary:active, .m3e-cta-danger:active { scale: 0.97; }
 
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-height: 33px; padding: 0 11px; border-radius: var(--radius-sm);
-  font-size: 12.5px; font-weight: 600;
-  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-  cursor: pointer;
+  height: 36px; min-height: 36px; padding: 0 12px; border-radius: 9999px;
+  font-size: 12.5px; font-weight: 700; background: var(--c-high); border: 1px solid var(--c-border); color: var(--c-text); white-space: nowrap;
 }
-.btn:hover { background: var(--surface-3); }
-.btn.primary { background: var(--brass); color: #14171d; border-color: var(--brass); }
-.btn.teal { background: rgba(88,184,157,0.16); color: var(--teal); border-color: rgba(88,184,157,0.45); }
-.btn.danger { background: rgba(224,108,91,0.15); color: #ffaaa0; border-color: rgba(224,108,91,0.42); }
-.btn.sm { min-height: 28px; padding: 0 8px; font-size: 11.5px; }
+.btn.primary { background: var(--c-primary); color: var(--c-on-primary); border-color: var(--c-primary); }
+.btn.teal { background: #E6F4EA; color: var(--c-ok); border-color: rgba(19, 115, 51, 0.28); }
+.btn.danger { background: var(--c-danger-bg); color: var(--c-danger); border-color: var(--c-danger-border); }
+.btn.sm { height: 32px; min-height: 32px; padding: 0 10px; font-size: 12px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
 .file-btn input { display: none; }
 
 .input, .textarea {
-  width: 100%; border-radius: 8px; background: #0c1219;
-  border: 1px solid var(--border); color: var(--text); padding: 8px 10px; font-size: 13px;
+  width: 100%; border-radius: 12px; background: var(--c-low);
+  border: 1px solid var(--c-border); color: var(--c-text); padding: 10px 12px; font-size: 13px;
 }
-.input:focus, .textarea:focus { border-color: var(--brass); outline: none; }
-.textarea { min-height: 110px; font-family: var(--mono); font-size: 11.5px; resize: vertical; }
+.input:focus, .textarea:focus { border-color: var(--c-primary); outline: none; background: #FFFFFF; }
+.textarea { min-height: 104px; font-family: var(--c-num-font); font-size: 12px; resize: vertical; }
 
-.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
-.stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
-.stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--brass); line-height: 1.2; }
-
-.list-item {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-  padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.preview-pre {
+  margin: 8px 0 0; max-height: 200px; overflow: auto; padding: 10px; border-radius: 12px;
+  background: var(--c-low); border: 1px solid var(--c-border);
+  font-family: var(--c-num-font); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; color: #1F2937;
 }
+.inline-panel { margin-top: 8px; padding: 10px; border-radius: 14px; background: var(--c-low); border: 1px solid var(--c-border); display: flex; flex-direction: column; gap: 8px; }
+
+/* Storage Stats & List Rows */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex-shrink: 0; }
+.stat-box { background: var(--c-container); border: 1px solid var(--c-border); border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+.stat-val { font-family: var(--c-num-font); font-size: 22px; font-weight: 800; color: var(--c-primary); line-height: 1.15; }
+.storage-seg-bar { display: flex; height: 10px; border-radius: 9999px; overflow: hidden; background: var(--c-highest); gap: 2px; margin-top: 8px; }
+.storage-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12px; color: var(--c-muted); }
+.storage-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.storage-dot { width: 8px; height: 8px; border-radius: 9999px; }
+
+.list-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.07); }
 .list-item:last-child { border-bottom: none; padding-bottom: 0; }
 .list-main { min-width: 0; flex: 1 1 auto; }
-.list-title { font-weight: 600; font-size: 13px; word-break: break-word; }
-.list-sub { font-size: 11px; color: var(--muted); overflow-wrap: break-word; margin-top: 2px; }
+.list-title { font-weight: 700; font-size: 13.5px; overflow-wrap: break-word; }
+.list-sub { font-size: 12px; color: var(--c-muted); overflow-wrap: break-word; margin-top: 2px; }
 
-.preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
-.preview-pre {
-  margin: 8px 0 0; max-height: 220px; overflow: auto; padding: 8px;
-  border-radius: 7px; background: #0a0f16; border: 1px solid var(--border);
-  font-family: var(--mono); font-size: 11px; white-space: pre-wrap; word-break: break-word; color: #c7d6e6;
-}
-.inline-panel {
-  margin-top: 9px; padding: 9px; border-radius: 8px;
-  background: var(--surface-2); border: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 7px;
-}
-.inline-panel[hidden] { display: none !important; }
-
-details.acc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 11px; }
-details.acc > summary {
-  list-style: none; display: flex; align-items: center; justify-content: space-between;
-  padding: 11px 12px; font-weight: 700; font-size: 13.5px; cursor: pointer;
-}
+details.acc { background: var(--c-container); border: 1px solid var(--c-border); border-radius: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); flex-shrink: 0; }
+details.acc > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
 details.acc > summary::-webkit-details-marker { display: none; }
-.acc-body { padding: 0 12px 12px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.acc-body { padding: 10px 14px 12px; border-top: 1px solid var(--c-border); font-size: 12.5px; color: var(--c-muted); line-height: 1.6; }
 
-/* Bottom Nav */
+/* Hub Circular 56×56px FAB & Menu */
+.m3e-float-right { position: absolute; right: 14px; bottom: 82px; z-index: 22; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.m3e-fab {
+  width: var(--sz-fab); height: var(--sz-fab); flex: 0 0 var(--sz-fab); border-radius: 9999px;
+  background: var(--c-primary); color: var(--c-on-primary);
+  box-shadow: 0 6px 20px rgba(11, 87, 208, 0.28);
+  display: inline-flex; align-items: center; justify-content: center; pointer-events: auto;
+  transition: scale 120ms ease-out;
+}
+.m3e-fab:active { scale: 0.93; }
+.m3e-fab svg { transition: transform 220ms ease-out; }
+.m3e-fab[aria-expanded="true"] svg { transform: rotate(45deg); }
+.m3e-fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: bottom right; }
+@media (prefers-reduced-motion: no-preference) {
+  .m3e-fab-menu:not([hidden]) {
+    animation: fab-menu-in 240ms ease-out both;
+    animation: fab-menu-in 280ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1) both;
+  }
+}
+@keyframes fab-menu-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.m3e-fab-item {
+  height: 42px; padding: 0 14px; border-radius: 9999px;
+  background: var(--c-primary-cont); color: var(--c-on-primary-cont);
+  border: 1px solid rgba(11, 87, 208, 0.16); box-shadow: var(--c-shadow);
+  font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; pointer-events: auto; cursor: pointer;
+}
+
+/* Bottom M3E ShortNavigationBar (STRICTLY 68px, 3-col, Pill 58×32px) */
 .bottom-nav {
-  flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr);
-  background: #101620; border-top: 1px solid var(--border);
-  padding-bottom: max(5px, env(safe-area-inset-bottom, 0px));
+  height: calc(var(--sz-nav-h) + env(safe-area-inset-bottom, 0px)); flex: 0 0 auto;
+  padding: 4px 4px max(4px, env(safe-area-inset-bottom, 0px));
+  background: var(--c-low); border-top: 1px solid var(--c-border);
+  display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; z-index: 20;
 }
-.nav-btn {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; min-height: 52px; color: var(--muted); font-size: 11.5px; font-weight: 600;
+.nav-btn { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--c-muted); padding: 0; }
+.nav-btn:active { scale: 0.95; }
+.m3e-nav-pill { width: var(--sz-nav-pill-w); height: var(--sz-nav-pill-h); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; transition: background-color 180ms ease-out, color 180ms ease-out; }
+.nav-btn[aria-current="page"] { color: var(--c-text); }
+.nav-btn[aria-current="page"] .m3e-nav-pill { background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
+.m3e-nav-label { font-size: 12px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.nav-btn[aria-current="page"] .m3e-nav-label { font-weight: 700; }
+
+/* Native Bottom Sheet (<dialog id="gameActionSheet" closedby="any">) */
+dialog#gameActionSheet {
+  position: fixed; inset: auto 0 0 0; margin: 0 auto;
+  width: min(430px, 100vw); max-width: 100vw; max-height: 86dvh; overflow-y: auto;
+  padding: 0 16px max(18px, env(safe-area-inset-bottom, 0px));
+  border: 0; border-top-left-radius: var(--sz-sheet-r); border-top-right-radius: var(--sz-sheet-r);
+  background: var(--c-sheet-bg); color: var(--c-text); border-top: 1px solid var(--c-border);
+  box-shadow: 0 -16px 48px rgba(15, 23, 42, 0.22);
+  opacity: 0; transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.25s; transition-timing-function: ease-out; transition-behavior: allow-discrete;
 }
-.nav-btn svg { width: 20px; height: 20px; }
-.nav-btn[aria-current="page"] { color: var(--brass); }
-.nav-btn[aria-current="page"]::before {
-  content: ""; position: absolute; inset: 0 22% auto; border-block-start: 2.5px solid var(--brass);
+@media (prefers-reduced-motion: no-preference) { dialog#gameActionSheet { transform: translateY(40px); } }
+dialog#gameActionSheet[open]:where(:not([data-closing])) { opacity: 1; }
+@starting-style { dialog#gameActionSheet[open]:where(:not([data-closing])) { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog#gameActionSheet[open]:where(:not([data-closing])) { transform: translateY(0); }
+  @starting-style { dialog#gameActionSheet[open]:where(:not([data-closing])) { transform: translateY(48px); } }
 }
+dialog#gameActionSheet:modal { overscroll-behavior: contain; }
+dialog#gameActionSheet::backdrop, dialog#confirmDialog::backdrop {
+  background-color: rgba(15, 23, 42, 0); backdrop-filter: blur(0px); overflow: hidden; overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.25s; transition-timing-function: ease-out; transition-behavior: allow-discrete;
+}
+dialog#gameActionSheet[open]:where(:not([data-closing]))::backdrop,
+dialog#confirmDialog[open]:where(:not([data-closing]))::backdrop { background-color: rgba(15, 23, 42, 0.44); backdrop-filter: blur(4px); }
+@starting-style { dialog#gameActionSheet[open]:where(:not([data-closing]))::backdrop, dialog#confirmDialog[open]:where(:not([data-closing]))::backdrop { background-color: rgba(15, 23, 42, 0); backdrop-filter: blur(0px); } }
+.ns-handle-zone { height: 22px; display: flex; align-items: center; justify-content: center; }
+.ns-handle { width: 32px; height: 4px; border-radius: 9999px; background: var(--c-muted); opacity: 0.4; }
+.ns-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ns-title { font-size: 17px; font-weight: 800; margin: 0; line-height: 1.25; }
+.ns-meta { font-size: 12px; color: var(--c-muted); margin-top: 2px; }
+.ns-cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.sheet-action-list { display: flex; flex-direction: column; gap: 6px; }
+.sheet-action-row {
+  height: 48px; min-height: 48px; padding: 0 14px; border-radius: 14px;
+  background: var(--c-low); border: 1px solid var(--c-border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13.5px; font-weight: 600; text-align: left; width: 100%;
+}
+.sheet-action-row.danger { background: var(--c-danger-bg); border-color: var(--c-danger-border); color: var(--c-danger); }
 
 /* Native Confirm Dialog */
 dialog#confirmDialog {
-  width: min(92vw, 420px); padding: 0; border-radius: 13px;
-  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  width: min(92vw, 390px); padding: 0; border-radius: 24px;
+  border: 1px solid var(--c-border); background: #FFFFFF; color: var(--c-text);
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.24);
+  opacity: 0; transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s; transition-timing-function: ease-out; transition-behavior: allow-discrete;
 }
+dialog#confirmDialog[open]:where(:not([data-closing])) { opacity: 1; }
+@starting-style { dialog#confirmDialog[open]:where(:not([data-closing])) { opacity: 0; } }
 dialog#confirmDialog:modal { overscroll-behavior: contain; }
-dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden; overscroll-behavior: contain; }
-.dlg-inner { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.dlg-inner h1 { margin: 0; font-size: 15px; }
+.dlg-inner { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.dlg-inner h1 { margin: 0; font-size: 17px; font-weight: 800; }
 
-/* Local SPA Viewer Overlay */
-#spaViewer {
-  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
-  background: var(--bg);
-}
-#spaViewer[hidden] { display: none !important; }
+/* Fullscreen Local SPA Viewer */
+#spaViewer { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--c-canvas); }
 .viewer-bar {
   flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: max(8px, env(safe-area-inset-top, 0px)) 10px 7px;
-  background: #121923; border-bottom: 1px solid var(--border);
+  padding: max(8px, env(safe-area-inset-top, 0px)) 12px 8px;
+  background: #FFFFFF; border-bottom: 1px solid var(--c-border);
 }
-#spaViewerFrame { flex: 1 1 0; width: 100%; border: 0; background: var(--bg); }
+#spaViewerFrame { flex: 1 1 0; width: 100%; border: 0; background: #FFFFFF; }
 
+/* High-Contrast Inverse Snackbar Toast */
 .toast {
-  position: fixed; left: 50%; bottom: 68px; transform: translateX(-50%); z-index: 60;
-  background: #1b2838; color: var(--text); border: 1px solid var(--border-strong);
-  border-radius: 999px; padding: 6px 14px; font-size: 12px; pointer-events: none;
-  opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+  position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 60;
+  max-width: min(380px, calc(100vw - 28px)); background: #1F2937; color: #F9FAFB;
+  border-radius: 12px; padding: 9px 16px; font-size: 12.5px; font-weight: 600;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24); overflow: hidden; text-overflow: ellipsis;
 }
 .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="app-shell">
-  <header class="app-header">
-    <div>
-      <h1>个人游戏攻略 SPA 库</h1>
-      <div class="sub">纯静态托管 · 本地存档 · CORS API 实时拉取</div>
-    </div>
-    <a class="hdr-link" id="repoTopLink" href="https://github.com/cyrilkong/game-guides" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
-  </header>
+  <div class="m3e-topbar-wrap">
+    <header class="m3e-topbar">
+      <button type="button" class="m3e-icon-btn" id="btnToggleSearch" aria-label="搜索攻略" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <div class="m3e-top-title-group">
+        <div class="m3e-top-title">个人游戏攻略库</div>
+        <div class="m3e-top-sub" id="hubTopSub">Antigravity 浅色书架 · 加载中…</div>
+      </div>
+      <a class="m3e-hdr-pill" id="repoTopLink" href="https://github.com/cyrilkong/game-guides" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </header>
+  </div>
 
   <main class="app-main">
-    <!-- TAB 1: LIBRARY -->
-    <section id="view-library" class="view-panel" aria-label="攻略库">
-      <div id="guidesList">
-        <div class="card muted">正在加载攻略目录…</div>
+    <!-- TAB 1: SHELF -->
+    <section id="view-library" class="view-panel" aria-label="书架">
+      <div class="hub-search-box" id="hubSearchBox" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--c-muted);flex:0 0 17px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" class="hub-search-input" id="hubSearchInput" placeholder="筛选游戏名称、标签或皮肤…">
+        <button type="button" class="btn sm" id="btnClearHubSearch">清空</button>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">本地临时攻略 SPA（浏览器内导入/秒删）</h2>
-            <div class="muted">将单文件 .html 攻略存在当前手机/电脑浏览器 IndexedDB，随时打开或一键删除，无需提交仓库。</div>
-          </div>
-        </div>
-        <div class="btn-row" style="margin-bottom:6px">
-          <label class="btn primary file-btn">
-            + 导入本地 .html 攻略
-            <input type="file" id="localSpaInput" accept=".html,text/html">
-          </label>
-        </div>
-        <div id="localSpasList"><div class="muted">暂无本地导入攻略。</div></div>
+      <div class="m3e-chips-row" id="hubFilterChips" role="group" aria-label="书架筛选">
+        <button type="button" class="m3e-chip" data-hfilter="all" aria-pressed="true">全部</button>
+        <button type="button" class="m3e-chip" data-hfilter="playing" aria-pressed="false">游玩中</button>
+        <button type="button" class="m3e-chip" data-hfilter="local" aria-pressed="false">本地导入</button>
       </div>
+
+      <div id="hubHeroCard"></div>
+
+      <div class="hub-section-label"><span>线上攻略书架</span><span id="onlineCountLbl">0 款</span></div>
+      <div id="guidesList"><div class="card muted">正在加载攻略目录…</div></div>
+
+      <div class="hub-section-label"><span>本地临时攻略（IndexedDB）</span><span id="localCountLbl">0 款</span></div>
+      <div id="localSpasList"><div class="card muted">暂无本地导入攻略（点击右下角 + 号导入 .html）。</div></div>
     </section>
 
-    <!-- TAB 2: API FETCHER -->
-    <section id="view-api" class="view-panel" hidden aria-label="API 数据拉取">
+    <!-- TAB 2: API SYNC -->
+    <section id="view-api" class="view-panel" hidden aria-label="数据同步">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">游戏地图 / 数据 API 实时拉取</h2>
           <span class="badge sky">CORS 直连</span>
         </div>
-        <div class="muted">支持拉取开放 Access-Control-Allow-Origin 的上游数据接口（如雪球标点 API、原生正交地图 JSON/JS），自动缓存到浏览器 IndexedDB 并支持下载 JSON。</div>
+        <div class="muted">支持拉取开放跨域的上游接口（雪球标点 API、MIO 原生正交地图数据），自动缓存到浏览器 IndexedDB 并可下载 JSON。</div>
         <div id="apiPresets" class="preset-row"></div>
-        <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px">
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
           <input type="url" id="apiUrlInput" class="input" placeholder="https://pb.xueqiumaps.cn/api/collections/mio_markers/records?page=1&perPage=500">
-          <div class="btn-row">
-            <button type="button" class="btn primary" id="btnFetchApi">实时拉取并缓存</button>
-            <button type="button" class="btn" id="btnDownloadLatest" disabled>下载当前 JSON</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button type="button" class="m3e-cta-primary" id="btnFetchApi">实时拉取并缓存</button>
+            <button type="button" class="m3e-cta-secondary" id="btnDownloadLatest" disabled>下载当前 JSON</button>
           </div>
         </div>
-        <div id="apiStatus" class="muted" style="margin-top:7px"></div>
+        <div id="apiStatus" class="muted" style="margin-top:8px"></div>
         <pre id="apiPreview" class="preview-pre" hidden></pre>
       </div>
 
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">已缓存的 API 快照</h2>
-          <button type="button" class="btn sm danger" id="btnClearApiCaches">清空全部缓存</button>
+          <button type="button" class="btn sm danger" id="btnClearApiCaches">清空缓存</button>
         </div>
         <div id="apiCachesList"><div class="muted">暂无缓存记录。</div></div>
       </div>
     </section>
 
-    <!-- TAB 3: CLEANUP -->
-    <section id="view-cleanup" class="view-panel" hidden aria-label="数据清理">
+    <!-- TAB 3: STORAGE CLEANUP -->
+    <section id="view-cleanup" class="view-panel" hidden aria-label="空间管理">
       <div class="stat-grid" id="storageStats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">浏览器本地空间分布</h2>
+          <span class="badge teal" id="totalBytesBadge">0 B</span>
+        </div>
+        <div class="storage-seg-bar" id="storageSegBar"></div>
+        <div class="storage-legend">
+          <span class="storage-legend-item"><span class="storage-dot" style="background:#0B57D0"></span>游戏存档</span>
+          <span class="storage-legend-item"><span class="storage-dot" style="background:#137333"></span>API 快照</span>
+          <span class="storage-legend-item"><span class="storage-dot" style="background:#B06000"></span>本地 SPA</span>
+          <span class="storage-legend-item"><span class="storage-dot" style="background:#B3261E"></span>自定义底图</span>
+        </div>
+      </div>
 
       <div class="card">
         <div class="card-head">
@@ -265,12 +465,12 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
           <span class="badge teal">即时生效</span>
         </div>
         <div class="btn-row" style="margin-bottom:8px">
-          <button type="button" class="btn sm teal" id="btnExportAllSaves">导出全部存档 JSON</button>
+          <button type="button" class="btn sm teal" id="btnExportAllSaves">导出全部 JSON</button>
           <button type="button" class="btn sm" id="btnToggleImportSaves">导入恢复</button>
-          <button type="button" class="btn sm danger" id="btnClearAllSaves">清空全部存档</button>
+          <button type="button" class="btn sm danger" id="btnClearAllSaves">清空全部</button>
         </div>
         <div id="importSavesPanel" class="inline-panel" hidden>
-          <div class="muted">粘贴或选择备份 JSON（支持单个游戏导出或全量导出，校验通过后写回）：</div>
+          <div class="muted">粘贴或选择备份 JSON（校验通过后写回）：</div>
           <label class="btn sm file-btn" style="width:fit-content">选择 JSON 文件<input type="file" id="importSavesFile" accept=".json,application/json"></label>
           <textarea id="importSavesText" class="textarea" placeholder='{"type":"game-guides-hub-backup","saves":{...}}'></textarea>
           <div class="btn-row">
@@ -283,47 +483,75 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">离线缓存与自定义底图（IndexedDB）</h2>
-        </div>
+        <div class="card-head"><h2 class="card-title">离线缓存与自定义底图（IndexedDB）</h2></div>
         <div id="idbList"></div>
       </div>
 
       <details class="acc">
         <summary><span>如何删除过期攻略 / 新增游戏攻略？</span><span class="badge brass">GitHub 维护</span></summary>
-        <div class="acc-body" style="padding-top:9px">
-          1. <strong>删除过期线上攻略</strong>：点攻略卡片的「删除/管理」进入 GitHub 仓库对应目录 → 点右上角 ··· → Delete directory；并在 <a id="editGuidesLink" style="color:var(--brass);text-decoration:underline" href="https://github.com/cyrilkong/game-guides/edit/main/guides.json" target="_blank" rel="noopener noreferrer">guides.json</a> 中移除对应条目，约 1 分钟后自动生效。<br>
+        <div class="acc-body">
+          1. <strong>删除过期线上攻略</strong>：点卡片右上角 ⋮ →「GitHub 管理 / 删除目录」，移除对应文件夹并在 <a id="editGuidesLink" style="color:var(--c-primary);text-decoration:underline;font-weight:600" href="https://github.com/cyrilkong/game-guides/edit/main/guides.json" target="_blank" rel="noopener noreferrer">guides.json</a> 移除对应条目，约 1 分钟后生效。<br>
           2. <strong>清理旧游戏存档</strong>：直接在上方「游戏存档管理」点「删除」即可立即清空对应进度。<br>
-          3. <strong>新增攻略</strong>：上传新文件夹（如 hk/index.html）并在 guides.json 追加一条记录；临时自用攻略也可以直接用首页的「+ 导入本地 .html 攻略」放进浏览器里。
+          3. <strong>新增攻略</strong>：上传新目录并在 guides.json 追加一条记录；临时攻略可直接点书架右下角圆形 + 按钮导入本地 .html。
         </div>
       </details>
     </section>
   </main>
 
+  <!-- Hub Circular 56×56px FAB & Menu (only shown on 书架) -->
+  <div class="m3e-float-right" id="hubFabWrap">
+    <div class="m3e-fab-menu" id="hubFabMenu" hidden>
+      <label class="m3e-fab-item file-btn">+ 导入本地 .html 攻略<input type="file" id="localSpaInput" accept=".html,text/html"></label>
+      <button type="button" class="m3e-fab-item" id="fabGoApi">前往数据同步</button>
+      <button type="button" class="m3e-fab-item" id="fabExportAll">导出全部存档 JSON</button>
+    </div>
+    <button type="button" class="m3e-fab" id="hubFab" aria-expanded="false" aria-label="展开快捷操作">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
   <nav class="bottom-nav" aria-label="主导航">
     <button type="button" class="nav-btn" data-view="library" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>攻略库</span>
+      <span class="m3e-nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="6.5" height="16" rx="1.8"/><rect x="13.5" y="6" width="6.5" height="14" rx="1.8"/></svg></span>
+      <span class="m3e-nav-label">书架</span>
     </button>
     <button type="button" class="nav-btn" data-view="api">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>API 拉取</span>
+      <span class="m3e-nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.3 9a7 7 0 0111.5-2.2L20 9M17.7 15a7 7 0 01-11.5 2.2L4 15"/></svg></span>
+      <span class="m3e-nav-label">数据同步</span>
     </button>
     <button type="button" class="nav-btn" data-view="cleanup">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-      <span>数据清理</span>
+      <span class="m3e-nav-pill"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="4.5" width="17" height="6" rx="2"/><rect x="3.5" y="13.5" width="17" height="6" rx="2"/></svg></span>
+      <span class="m3e-nav-label">空间管理</span>
     </button>
   </nav>
 </div>
+
+<!-- Native Bottom Action Sheet for Shelf Cards -->
+<dialog id="gameActionSheet" closedby="any" aria-labelledby="gaTitle">
+  <div class="ns-handle-zone" aria-hidden="true"><span class="ns-handle"></span></div>
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+    <div class="ns-head">
+      <div class="hub-emblem" id="gaEmblem"></div>
+      <div style="min-width:0;">
+        <h2 class="ns-title" id="gaTitle">管理攻略</h2>
+        <div class="ns-meta" id="gaMeta"></div>
+      </div>
+    </div>
+    <button type="button" class="m3e-icon-btn" id="gaCloseBtn" aria-label="关闭">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="gaBody"></div>
+</dialog>
 
 <!-- Native Dialog Confirmation (zero window.confirm) -->
 <dialog id="confirmDialog" closedby="any" aria-labelledby="confirmTitle">
   <div class="dlg-inner">
     <h1 id="confirmTitle">确认操作</h1>
-    <div class="muted" id="confirmMsg"></div>
-    <form method="dialog" class="btn-row" style="justify-content:flex-end">
-      <button type="submit" value="cancel" class="btn sm" autofocus>取消</button>
-      <button type="submit" value="ok" class="btn sm danger" id="confirmOkBtn">确认删除</button>
+    <div class="muted" id="confirmMsg" style="font-size:13.5px;line-height:1.5"></div>
+    <form method="dialog" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+      <button type="submit" value="cancel" class="m3e-cta-secondary" autofocus>取消</button>
+      <button type="submit" value="ok" class="m3e-cta-danger" id="confirmOkBtn">确认删除</button>
     </form>
   </div>
 </dialog>
@@ -331,8 +559,8 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
 <!-- Fullscreen viewer for local imported HTML SPA -->
 <div id="spaViewer" hidden>
   <div class="viewer-bar">
-    <button type="button" class="btn sm" id="btnCloseViewer">← 返回攻略库</button>
-    <span id="viewerTitle" style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <button type="button" class="btn sm" id="btnCloseViewer">← 返回书架</button>
+    <span id="viewerTitle" style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
     <span class="badge teal">本地</span>
   </div>
   <iframe id="spaViewerFrame" title="本地攻略预览"></iframe>
@@ -346,7 +574,21 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
 
   const API_DB = 'game_guides_api_cache_v1';
   const SPA_DB = 'game_guides_local_spas_v1';
-  const MIO_MAP_DB = 'mio_guide_custom_map_v1';
+  const LAST_KEY = 'game_guides_last_visited_v1';
+  const MAP_DBS = [
+    { id: 'mio_guide_custom_map_v1', label: 'MIO 自定义底图缓存', store: 'images', key: 'custom_map' },
+    { id: 'hk_guide_idb', label: '空洞骑士 自定义底图缓存', store: 'kv', key: 'customMap' },
+    { id: 'silksong_guide_idb', label: '丝之歌 自定义底图缓存', store: 'kv', key: 'customMap' },
+  ];
+
+  const EMBLEMS = {
+    hk: { bg: 'linear-gradient(135deg, #1B3046 0%, #0E1722 100%)', color: '#3B82F6', skin: '圣巢深蓝', svg: `<svg width="32" height="32" viewBox="0 0 48 48"><path d="M15 9c-2 6-2 11 1 15l8 2 8-2c3-4 3-9 1-15-2 5-5 8-9 8s-7-3-9-8z" fill="#EEF2F7"/><path d="M16 24c0 9 4 15 8 15s8-6 8-15" fill="#DCE4EE"/><circle cx="20.5" cy="27" r="2.6" fill="#0E1722"/><circle cx="27.5" cy="27" r="2.6" fill="#0E1722"/></svg>` },
+    ss: { bg: 'linear-gradient(135deg, #9A2334 0%, #57121E 100%)', color: '#B52B3C', skin: '羊皮绯红', svg: `<svg width="32" height="32" viewBox="0 0 48 48"><path d="M11 38L36 12" stroke="#FFF2F0" stroke-width="3.4" stroke-linecap="round"/><path d="M31 9l8 8-6 2-4-4 2-6z" fill="#F6D4D8"/><path d="M15 17c5 2 10 8 11 15 4-4 7-9 7-15" fill="none" stroke="#FFBBC2" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+    mio: { bg: 'linear-gradient(135deg, #2D2A1F 0%, #161C20 100%)', color: '#C89226', skin: '轨道机舱', svg: `<svg width="32" height="32" viewBox="0 0 48 48"><polygon points="24,6 42,24 24,42 6,24" fill="none" stroke="#E8B752" stroke-width="2.8"/><polygon points="24,14 34,24 24,34 14,24" fill="#46C4A6"/><circle cx="24" cy="24" r="3.5" fill="#FFE29E"/></svg>` },
+    local: { bg: 'linear-gradient(135deg, #1E5A45 0%, #13392C 100%)', color: '#137333', skin: '本地导入', svg: `<svg width="30" height="30" viewBox="0 0 48 48"><path d="M14 10h14l8 8v20H14V10z" fill="none" stroke="#B7F0D3" stroke-width="2.8" stroke-linejoin="round"/><path d="M28 10v8h8" fill="none" stroke="#B7F0D3" stroke-width="2.5"/></svg>` },
+  };
+  const KEBAB_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg>`;
+  const CHEV_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -357,22 +599,54 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
     const el = $('toast'); el.textContent = msg; el.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   };
+  const clearToast = () => { clearTimeout(toastTimer); $('toast').classList.remove('show'); };
 
-  // Native <dialog> confirm helper + Safari light-dismiss fallback
+  // Modern Web Guidance discrete top-layer exit helpers
+  let supportsDisplayTransition;
+  const canTransitionDisplay = () => {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe); getComputedStyle(probe).display; probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block'; probe.remove();
+    return supportsDisplayTransition;
+  };
+  const supportsTopLayerExit = () => Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  const closeTopLayer = async el => {
+    if (!el.open) return;
+    if (!supportsTopLayerExit()) {
+      el.setAttribute('data-closing', '');
+      const anims = el.getAnimations({ subtree: true });
+      if (anims.length > 0) await Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(r => setTimeout(r, 420))]);
+      if (!el.hasAttribute('data-closing')) return;
+      el.removeAttribute('data-closing');
+    }
+    el.close();
+  };
+
+  const attachLightDismissFallback = dlg => {
+    dlg.addEventListener('cancel', ev => { ev.preventDefault(); closeTopLayer(dlg); });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const out = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+      let pressed = false;
+      dlg.addEventListener('pointerdown', e => { pressed = out(e, dlg); });
+      dlg.addEventListener('pointerup', e => { if (pressed && out(e, dlg)) closeTopLayer(dlg); });
+    }
+  };
+
   const confirmDlg = $('confirmDialog');
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const out = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
-    let pressed = false;
-    confirmDlg.addEventListener('pointerdown', e => { pressed = out(e, confirmDlg); });
-    confirmDlg.addEventListener('pointerup', e => { if (pressed && out(e, confirmDlg)) confirmDlg.close('cancel'); });
-  }
+  const gameSheet = $('gameActionSheet');
+  attachLightDismissFallback(confirmDlg);
+  attachLightDismissFallback(gameSheet);
+  $('gaCloseBtn').addEventListener('click', () => closeTopLayer(gameSheet));
+
   const askConfirm = (title, msg, okText = '确认删除') => new Promise(resolve => {
     $('confirmTitle').textContent = title;
     $('confirmMsg').textContent = msg;
     $('confirmOkBtn').textContent = okText;
     const onClose = () => {
-      const val = confirmDlg.returnValue;
-      confirmDlg.returnValue = '';
+      const val = confirmDlg.returnValue; confirmDlg.returnValue = '';
       confirmDlg.removeEventListener('close', onClose);
       resolve(val === 'ok');
     };
@@ -383,9 +657,7 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
   // IndexedDB helpers
   const idbOpen = (name, store) => new Promise((res, rej) => {
     const req = indexedDB.open(name, 1);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store, { keyPath: 'id' });
-    };
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store, { keyPath: 'id' }); };
     req.onsuccess = () => res(req.result);
     req.onerror = () => rej(req.error);
   });
@@ -393,70 +665,68 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
     try {
       const db = await idbOpen(name, store);
       return await new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readonly');
-        const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => { db.close(); res(req.result || []); };
-        req.onerror = () => { db.close(); rej(req.error); };
+        const rq = db.transaction(store, 'readonly').objectStore(store).getAll();
+        rq.onsuccess = () => { db.close(); res(rq.result || []); };
+        rq.onerror = () => { db.close(); rej(rq.error); };
       });
     } catch (_) { return []; }
   };
   const idbPut = async (name, store, obj) => {
     const db = await idbOpen(name, store);
-    return await new Promise((res, rej) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).put(obj);
-      tx.oncomplete = () => { db.close(); res(); };
-      tx.onerror = () => { db.close(); rej(tx.error); };
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(obj);
+      tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => { db.close(); rej(tx.error); };
     });
   };
   const idbDel = async (name, store, id) => {
     const db = await idbOpen(name, store);
-    return await new Promise((res, rej) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).delete(id);
-      tx.oncomplete = () => { db.close(); res(); };
-      tx.onerror = () => { db.close(); rej(tx.error); };
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).delete(id);
+      tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => { db.close(); rej(tx.error); };
     });
   };
   const idbClear = async (name, store) => {
     const db = await idbOpen(name, store);
-    return await new Promise((res, rej) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).clear();
-      tx.oncomplete = () => { db.close(); res(); };
-      tx.onerror = () => { db.close(); rej(tx.error); };
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).clear();
+      tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => { db.close(); rej(tx.error); };
     });
   };
-  const checkMioCustomMap = async () => {
+  const checkDbEntrySize = async ({ id, store, key }) => {
     try {
-      const req = indexedDB.open(MIO_MAP_DB);
+      const req = indexedDB.open(id);
       return await new Promise(resolve => {
         req.onsuccess = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains('images')) { db.close(); return resolve(0); }
-          const tx = db.transaction('images', 'readonly');
-          const gr = tx.objectStore('images').get('custom_map');
-          gr.onsuccess = () => { db.close(); resolve(gr.result ? (gr.result.size || 1) : 0); };
+          if (!db.objectStoreNames.contains(store)) { db.close(); return resolve(0); }
+          const gr = db.transaction(store, 'readonly').objectStore(store).get(key);
+          gr.onsuccess = () => {
+            db.close();
+            const val = gr.result;
+            if (!val) return resolve(0);
+            if (typeof val === 'string') return resolve(new Blob([val]).size);
+            return resolve(val.size || 1);
+          };
           gr.onerror = () => { db.close(); resolve(0); };
         };
         req.onerror = () => resolve(0);
       });
     } catch (_) { return 0; }
   };
-  const clearMioCustomMap = () => new Promise(resolve => {
-    const req = indexedDB.deleteDatabase(MIO_MAP_DB);
+  const deleteDb = name => new Promise(resolve => {
+    const req = indexedDB.deleteDatabase(name);
     req.onsuccess = req.onerror = req.onblocked = () => resolve();
   });
 
   const downloadBlob = (content, filename, type = 'application/json') => {
-    const blob = new Blob([content], { type });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   let manifest = { repoUrl: 'https://github.com/cyrilkong/game-guides', guides: [] };
+  let hubFilter = 'all';
+  let hubQuery = '';
   let latestApiText = '';
   let latestApiName = 'api-data.json';
   let activeViewerBlobUrl = '';
@@ -467,202 +737,244 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
     let count = 0;
     try {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.collected && typeof parsed.collected === 'object') {
-        count = Object.values(parsed.collected).filter(Boolean).length;
-      }
+      if (parsed && parsed.collected && typeof parsed.collected === 'object') count = Object.values(parsed.collected).filter(Boolean).length;
     } catch (_) {}
     return { exists: true, count, bytes: new Blob([raw]).size, raw };
   };
 
+  const getEmblem = g => EMBLEMS[g.emblemKey || g.id] || EMBLEMS.local;
+
+  const openGameActionSheet = g => {
+    const emb = getEmblem(g);
+    const st = getSaveStats(g.storageKey);
+    const pct = g.totalItems ? Math.min(100, Math.round((st.count / g.totalItems) * 100)) : 0;
+    const folderUrl = `${manifest.repoUrl}/tree/main/${encodeURIComponent(g.repoFolder || g.id)}`;
+    $('gaEmblem').setAttribute('style', `background:${emb.bg}`);
+    $('gaEmblem').innerHTML = emb.svg;
+    $('gaTitle').textContent = g.title;
+    $('gaMeta').textContent = `皮肤：${g.skinName || emb.skin} · 已收集 ${st.count}/${g.totalItems || '?'} (${pct}%)`;
+    $('gaBody').innerHTML = `
+      <div class="ns-cta-grid">
+        <a class="m3e-cta-primary" href="${esc(g.path)}">进入攻略 SPA</a>
+        <button type="button" class="m3e-cta-secondary" id="gaExport">导出存档 JSON</button>
+      </div>
+      <div class="sheet-action-list">
+        ${g.offlinePath ? `<a class="sheet-action-row" href="${esc(g.offlinePath)}" download><span>下载离线单文件版</span>${CHEV_SVG}</a>` : ''}
+        <a class="sheet-action-row" href="${esc(folderUrl)}" target="_blank" rel="noopener noreferrer"><span>GitHub 管理 / 删除目录 ↗</span>${CHEV_SVG}</a>
+        <button type="button" class="sheet-action-row danger" id="gaClearSave"><span>清空该游戏本地存档</span>${st.exists ? fmtBytes(st.bytes) : '空'}</button>
+      </div>`;
+    $('gaExport').addEventListener('click', () => {
+      if (!st.raw) { toast('当前还没有该游戏的本地进度'); return; }
+      downloadBlob(st.raw, `${g.id}-save-backup.json`);
+      toast('已导出 ' + g.id + ' 存档');
+    });
+    $('gaClearSave').addEventListener('click', async () => {
+      await closeTopLayer(gameSheet);
+      if (!st.exists) { toast('当前无本地存档'); return; }
+      if (!(await askConfirm('清空游戏存档', `确定清空「${g.title}」的本地进度（${g.storageKey}）？建议先导出备份。`))) return;
+      localStorage.removeItem(g.storageKey);
+      toast('已清空 ' + g.id + ' 存档');
+      renderLibrary(); renderCleanup();
+    });
+    if (!gameSheet.open) gameSheet.showModal();
+  };
+
+  // FAB menu
+  const setHubFabOpen = open => { $('hubFabMenu').hidden = !open; $('hubFab').setAttribute('aria-expanded', String(open)); };
+  $('hubFab').addEventListener('click', () => setHubFabOpen($('hubFabMenu').hidden));
+  $('fabGoApi').addEventListener('click', () => { setHubFabOpen(false); switchView('api'); });
+  $('fabExportAll').addEventListener('click', () => { setHubFabOpen(false); $('btnExportAllSaves').click(); });
+
   // Render Library
   const renderLibrary = async () => {
+    const locals = await idbAll(SPA_DB, 'spas');
+    $('hubTopSub').textContent = `浅色书架 · 线上 ${manifest.guides.length} 款 · 本地 ${locals.length} 款`;
+
+    // Determine dynamic Hero game (from game_guides_last_visited_v1, else highest progress, else first)
+    let heroGame = manifest.guides[0] || null;
+    try {
+      const lv = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+      if (lv && lv.id) {
+        const found = manifest.guides.find(x => x.id === lv.id);
+        if (found) heroGame = found;
+      }
+    } catch (_) {}
+    if (!localStorage.getItem(LAST_KEY) && manifest.guides.length) {
+      const best = [...manifest.guides].sort((a, b) => getSaveStats(b.storageKey).count - getSaveStats(a.storageKey).count)[0];
+      if (best && getSaveStats(best.storageKey).count > 0) heroGame = best;
+    }
+
+    const heroBox = $('hubHeroCard');
+    if (!heroGame || hubFilter === 'local' || hubQuery) {
+      heroBox.innerHTML = '';
+    } else {
+      const st = getSaveStats(heroGame.storageKey);
+      const pct = heroGame.totalItems ? Math.min(100, Math.round((st.count / heroGame.totalItems) * 100)) : 0;
+      const emb = getEmblem(heroGame);
+      const accent = heroGame.skinColor || emb.color;
+      heroBox.innerHTML = `
+        <div class="hub-hero">
+          <div class="hub-hero-motif" style="color:${esc(accent)}">${emb.svg.replace(/width="\d+" height="\d+"/, 'width="130" height="130"')}</div>
+          <div>
+            <div class="hub-hero-kicker"><span class="hub-skin-dot" style="background:${esc(accent)}"></span><span>上次游玩 · ${esc(heroGame.skinName || emb.skin)}皮肤</span></div>
+            <h2 class="hub-hero-title">${esc(heroGame.title)}</h2>
+            <div class="hub-hero-sub">${esc(heroGame.subtitle)} · ${st.count}/${heroGame.totalItems || '?'} (${pct}%)</div>
+          </div>
+          <div class="hub-hero-track"><span class="hub-hero-fill" style="width:${pct}%;background:${esc(accent)}"></span></div>
+          <div class="hub-hero-actions">
+            <a class="m3e-cta-primary" href="${esc(heroGame.path)}">继续攻略 →</a>
+            <button type="button" class="hub-more-btn" id="heroMoreBtn" aria-label="更多操作">${KEBAB_SVG}</button>
+          </div>
+        </div>`;
+      $('heroMoreBtn').addEventListener('click', () => openGameActionSheet(heroGame));
+    }
+
+    const q = hubQuery.trim().toLowerCase();
+    const filteredGuides = hubFilter === 'local' ? [] : manifest.guides.filter(g => {
+      if (hubFilter === 'playing' && getSaveStats(g.storageKey).count === 0) return false;
+      if (!q) return true;
+      return `${g.title} ${g.subtitle} ${g.skinName || ''} ${(g.tags || []).join(' ')}`.toLowerCase().includes(q);
+    });
+    $('onlineCountLbl').textContent = `${filteredGuides.length} 款`;
     const box = $('guidesList');
-    if (!manifest.guides.length) {
-      box.innerHTML = '<div class="card muted">暂无线上攻略（检查 guides.json）。</div>';
+    if (!filteredGuides.length) {
+      box.innerHTML = `<div class="card muted">${hubFilter === 'local' ? '当前仅查看本地导入攻略。' : (hubFilter === 'playing' ? '暂无有本地进度的线上攻略，切换「全部」查看。' : '未匹配到攻略。')}</div>`;
     } else {
       box.innerHTML = '';
-      for (const g of manifest.guides) {
+      for (const g of filteredGuides) {
         const st = getSaveStats(g.storageKey);
         const pct = g.totalItems ? Math.min(100, Math.round((st.count / g.totalItems) * 100)) : 0;
-        const folderUrl = `${manifest.repoUrl}/tree/main/${encodeURIComponent(g.repoFolder || g.id)}`;
+        const emb = getEmblem(g);
+        const accent = g.skinColor || emb.color;
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'hub-game-card';
         card.innerHTML = `
-          <div class="card-head">
-            <div>
-              <h2 class="card-title"><a href="${esc(g.path)}">${esc(g.title)}</a></h2>
-              <div class="muted">${esc(g.subtitle)}</div>
+          <div class="hub-card-main">
+            <a href="${esc(g.path)}" class="hub-emblem" style="background:${emb.bg}" aria-label="打开 ${esc(g.title)}">${emb.svg}</a>
+            <div class="hub-card-info">
+              <div class="hub-card-title-row">
+                <h2 class="hub-card-title card-title"><a href="${esc(g.path)}">${esc(g.shortTitle || g.title)}</a></h2>
+                <span class="hub-skin-tag">${esc(g.skinName || emb.skin)}</span>
+              </div>
+              <div class="hub-card-sub">${esc(g.subtitle)}</div>
+              <div class="hub-card-prog">
+                <div class="hub-mini-track"><span class="hub-mini-fill" style="width:${pct}%;background:${esc(accent)}"></span></div>
+                <span class="hub-mini-num">${st.count}/${g.totalItems || '?'} · ${pct}%</span>
+              </div>
             </div>
-            <span class="badge brass mono">${st.count}/${g.totalItems || '?'} · ${pct}%</span>
           </div>
-          <div class="bar"><span style="width:${pct}%"></span></div>
-          <div class="tags">
-            ${(g.tags || []).map(t => `<span class="badge sky">${esc(t)}</span>`).join('')}
-            <span class="badge">更新 ${esc(g.updatedAt || '')}</span>
-          </div>
-          <div class="btn-row">
-            <a class="btn primary" href="${esc(g.path)}">打开攻略</a>
-            ${g.offlinePath ? `<a class="btn" href="${esc(g.offlinePath)}" download>下载离线版</a>` : ''}
-            <button type="button" class="btn teal btn-exp">导出存档</button>
-            <a class="btn danger" href="${esc(folderUrl)}" target="_blank" rel="noopener noreferrer">删除/管理 ↗</a>
-          </div>
-        `;
-        card.querySelector('.btn-exp').addEventListener('click', () => {
-          if (!st.raw) { toast('当前还没有该游戏的本地进度'); return; }
-          downloadBlob(st.raw, `${g.id}-save-backup.json`);
-          toast('已导出 ' + g.id + ' 存档');
-        });
+          <button type="button" class="hub-kebab-btn" aria-label="管理 ${esc(g.title)}">${KEBAB_SVG}</button>`;
+        card.querySelector('.hub-kebab-btn').addEventListener('click', () => openGameActionSheet(g));
         box.appendChild(card);
       }
     }
 
-    // Local imported SPAs
-    const locals = await idbAll(SPA_DB, 'spas');
+    const filteredLocals = locals.filter(sp => !q || `${sp.title} ${sp.fileName}`.toLowerCase().includes(q)).sort((a, b) => b.addedAt - a.addedAt);
+    $('localCountLbl').textContent = `${filteredLocals.length} 款`;
     const lBox = $('localSpasList');
-    if (!locals.length) {
-      lBox.innerHTML = '<div class="muted">暂无本地导入攻略。</div>';
+    if (!filteredLocals.length) {
+      lBox.innerHTML = '<div class="card muted">暂无本地导入攻略（点击右下角 + 号导入 .html）。</div>';
     } else {
       lBox.innerHTML = '';
-      for (const sp of locals.sort((a, b) => b.addedAt - a.addedAt)) {
-        const row = document.createElement('div');
-        row.className = 'list-item';
-        row.innerHTML = `
-          <div class="list-main">
-            <div class="list-title">${esc(sp.title)}</div>
-            <div class="list-sub">${esc(sp.fileName)} · ${fmtBytes(sp.bytes)} · ${new Date(sp.addedAt).toLocaleString()}</div>
-          </div>
-          <div class="btn-row" style="flex:0 0 auto">
-            <button type="button" class="btn sm primary btn-open">打开</button>
-            <button type="button" class="btn sm danger btn-del">删除</button>
-          </div>
-        `;
-        row.querySelector('.btn-open').addEventListener('click', () => {
+      for (const sp of filteredLocals) {
+        const card = document.createElement('div');
+        card.className = 'hub-game-card';
+        card.innerHTML = `
+          <button type="button" class="hub-card-main btn-open">
+            <span class="hub-emblem" style="background:${EMBLEMS.local.bg}">${EMBLEMS.local.svg}</span>
+            <span class="hub-card-info">
+              <span class="hub-card-title-row"><span class="hub-card-title">${esc(sp.title)}</span><span class="hub-skin-tag">本地</span></span>
+              <span class="hub-card-sub">${esc(sp.fileName)} · ${fmtBytes(sp.bytes)}</span>
+            </span>
+          </button>
+          <button type="button" class="hub-kebab-btn btn-del" aria-label="删除本地攻略" style="color:var(--c-danger)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          </button>`;
+        card.querySelector('.btn-open').addEventListener('click', () => {
           if (activeViewerBlobUrl) URL.revokeObjectURL(activeViewerBlobUrl);
           activeViewerBlobUrl = URL.createObjectURL(new Blob([sp.html], { type: 'text/html;charset=utf-8' }));
-          $('viewerTitle').textContent = sp.title;
-          $('spaViewerFrame').src = activeViewerBlobUrl;
-          $('spaViewer').hidden = false;
+          $('viewerTitle').textContent = sp.title; $('spaViewerFrame').src = activeViewerBlobUrl; $('spaViewer').hidden = false;
         });
-        row.querySelector('.btn-del').addEventListener('click', async () => {
-          const ok = await askConfirm('删除本地导入攻略', `确认从当前浏览器永久删除「${sp.title}」？此操作不影响 GitHub 仓库。`);
-          if (!ok) return;
-          await idbDel(SPA_DB, 'spas', sp.id);
-          toast('已删除本地攻略');
-          renderLibrary(); renderCleanup();
+        card.querySelector('.btn-del').addEventListener('click', async () => {
+          if (!(await askConfirm('删除本地导入攻略', `确认从当前浏览器永久删除「${sp.title}」？此操作不影响 GitHub 仓库。`))) return;
+          await idbDel(SPA_DB, 'spas', sp.id); toast('已删除本地攻略'); renderLibrary(); renderCleanup();
         });
-        lBox.appendChild(row);
+        lBox.appendChild(card);
       }
     }
   };
 
-  // Render API Fetcher
+  // API Fetcher
   const renderApiPresets = () => {
-    const box = $('apiPresets');
-    box.innerHTML = '';
+    const box = $('apiPresets'); box.innerHTML = '';
     const presets = manifest.guides.flatMap(g => g.apis || []);
     for (const p of presets) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn sm';
-      b.textContent = p.label;
-      b.addEventListener('click', () => {
-        $('apiUrlInput').value = p.url;
-      });
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'm3e-chip'; b.textContent = p.label;
+      b.addEventListener('click', () => { $('apiUrlInput').value = p.url; });
       box.appendChild(b);
     }
-    if (presets.length && !$('apiUrlInput').value) {
-      $('apiUrlInput').value = presets[0].url;
-    }
+    if (presets.length && !$('apiUrlInput').value) $('apiUrlInput').value = presets[0].url;
   };
-
   const renderApiCaches = async () => {
     const items = await idbAll(API_DB, 'caches');
     const box = $('apiCachesList');
-    if (!items.length) {
-      box.innerHTML = '<div class="muted">暂无缓存记录。</div>';
-      return;
-    }
+    if (!items.length) { box.innerHTML = '<div class="muted">暂无缓存记录。</div>'; return; }
     box.innerHTML = '';
     for (const c of items.sort((a, b) => b.fetchedAt - a.fetchedAt)) {
-      const row = document.createElement('div');
-      row.className = 'list-item';
-      row.innerHTML = `
-        <div class="list-main">
-          <div class="list-title">${esc(c.summary)}</div>
-          <div class="list-sub">${esc(c.url)} · ${fmtBytes(c.bytes)} · ${new Date(c.fetchedAt).toLocaleString()}</div>
-        </div>
-        <div class="btn-row" style="flex:0 0 auto">
-          <button type="button" class="btn sm btn-dl">下载</button>
-          <button type="button" class="btn sm danger btn-del">删除</button>
-        </div>
-      `;
-      row.querySelector('.btn-dl').addEventListener('click', () => {
-        downloadBlob(c.text, `cache-${c.id}.json`, c.isJson ? 'application/json' : 'text/plain');
-      });
-      row.querySelector('.btn-del').addEventListener('click', async () => {
-        await idbDel(API_DB, 'caches', c.id);
-        toast('已删除该条 API 缓存');
-        renderApiCaches(); renderCleanup();
-      });
+      const row = document.createElement('div'); row.className = 'list-item';
+      row.innerHTML = `<div class="list-main"><div class="list-title">${esc(c.summary)}</div><div class="list-sub">${esc(c.url)} · ${fmtBytes(c.bytes)} · ${new Date(c.fetchedAt).toLocaleString()}</div></div><div class="btn-row" style="flex:0 0 auto"><button type="button" class="btn sm btn-dl">下载</button><button type="button" class="btn sm danger btn-del">删除</button></div>`;
+      row.querySelector('.btn-dl').addEventListener('click', () => downloadBlob(c.text, `cache-${c.id}.json`, c.isJson ? 'application/json' : 'text/plain'));
+      row.querySelector('.btn-del').addEventListener('click', async () => { await idbDel(API_DB, 'caches', c.id); toast('已删除缓存快照'); renderApiCaches(); renderCleanup(); });
       box.appendChild(row);
     }
   };
 
-  // Render Cleanup Tab
+  // Cleanup Tab
   const renderCleanup = async () => {
     const lsKeys = Object.keys(localStorage).sort();
-    let lsBytes = 0;
-    for (const k of lsKeys) lsBytes += new Blob([localStorage.getItem(k) || '']).size;
+    let lsBytes = 0; for (const k of lsKeys) lsBytes += new Blob([localStorage.getItem(k) || '']).size;
     const caches = await idbAll(API_DB, 'caches');
     const locals = await idbAll(SPA_DB, 'spas');
-    const customMapBytes = await checkMioCustomMap();
+    const cacheBytes = caches.reduce((a, c) => a + (c.bytes || 0), 0);
+    const spaBytes = locals.reduce((a, s) => a + (s.bytes || 0), 0);
+    const mapSizes = await Promise.all(MAP_DBS.map(checkDbEntrySize));
+    const mapBytes = mapSizes.reduce((a, b) => a + b, 0);
+    const totalBytes = lsBytes + cacheBytes + spaBytes + mapBytes;
 
     $('storageStats').innerHTML = `
       <div class="stat-box"><div class="stat-val">${lsKeys.length}</div><div class="muted">存档条目 · ${fmtBytes(lsBytes)}</div></div>
-      <div class="stat-box"><div class="stat-val">${caches.length}</div><div class="muted">API 缓存快照</div></div>
-      <div class="stat-box"><div class="stat-val">${locals.length}</div><div class="muted">本地导入 SPA</div></div>
-      <div class="stat-box"><div class="stat-val">${customMapBytes ? '有' : '无'}</div><div class="muted">MIO 自定义底图缓存</div></div>
-    `;
+      <div class="stat-box"><div class="stat-val">${caches.length}</div><div class="muted">API 快照 · ${fmtBytes(cacheBytes)}</div></div>
+      <div class="stat-box"><div class="stat-val">${locals.length}</div><div class="muted">本地 SPA · ${fmtBytes(spaBytes)}</div></div>
+      <div class="stat-box"><div class="stat-val">${mapBytes ? fmtBytes(mapBytes) : '0 B'}</div><div class="muted">自定义底图缓存</div></div>`;
+    $('totalBytesBadge').textContent = fmtBytes(totalBytes);
+    const safeTot = Math.max(1, totalBytes);
+    $('storageSegBar').innerHTML = [
+      [lsBytes, '#0B57D0'], [cacheBytes, '#137333'], [spaBytes, '#B06000'], [mapBytes, '#B3261E']
+    ].filter(([b]) => b > 0).map(([b, col]) => `<span style="width:${Math.max(4, (b / safeTot) * 100).toFixed(1)}%;background:${col}"></span>`).join('');
 
     const lBox = $('lsKeysList');
-    if (!lsKeys.length) {
-      lBox.innerHTML = '<div class="muted">当前浏览器暂无 localStorage 游戏存档。</div>';
-    } else {
+    if (!lsKeys.length) lBox.innerHTML = '<div class="muted">当前浏览器暂无 localStorage 游戏存档。</div>';
+    else {
       lBox.innerHTML = '';
       for (const k of lsKeys) {
         const st = getSaveStats(k);
         const guide = manifest.guides.find(g => g.storageKey === k);
-        const row = document.createElement('div');
-        row.className = 'list-item';
-        row.innerHTML = `
-          <div class="list-main">
-            <div class="list-title">${guide ? esc(guide.title) : esc(k)}</div>
-            <div class="list-sub mono">${esc(k)} · ${guide ? `已收集 ${st.count}/${guide.totalItems} · ` : ''}${fmtBytes(st.bytes)}</div>
-          </div>
-          <div class="btn-row" style="flex:0 0 auto">
-            <button type="button" class="btn sm btn-dl">导出</button>
-            <button type="button" class="btn sm danger btn-del">删除</button>
-          </div>
-        `;
+        const row = document.createElement('div'); row.className = 'list-item';
+        row.innerHTML = `<div class="list-main"><div class="list-title">${guide ? esc(guide.title) : esc(k)}</div><div class="list-sub mono">${esc(k)} · ${guide ? `已收集 ${st.count}/${guide.totalItems} · ` : ''}${fmtBytes(st.bytes)}</div></div><div class="btn-row" style="flex:0 0 auto"><button type="button" class="btn sm btn-dl">导出</button><button type="button" class="btn sm danger btn-del">删除</button></div>`;
         row.querySelector('.btn-dl').addEventListener('click', () => downloadBlob(st.raw || '{}', `${k}.json`));
         row.querySelector('.btn-del').addEventListener('click', async () => {
-          const ok = await askConfirm('删除游戏存档', `确定删除本地存档键「${k}」？建议先导出备份。`);
-          if (!ok) return;
-          localStorage.removeItem(k);
-          toast('已删除 ' + k);
-          renderLibrary(); renderCleanup();
+          if (!(await askConfirm('删除游戏存档', `确定删除本地存档键「${k}」？建议先导出备份。`))) return;
+          localStorage.removeItem(k); toast('已删除 ' + k); renderLibrary(); renderCleanup();
         });
         lBox.appendChild(row);
       }
     }
 
-    const cacheBytes = caches.reduce((acc, c) => acc + (c.bytes || 0), 0);
-    const spaBytes = locals.reduce((acc, s) => acc + (s.bytes || 0), 0);
-    $('idbList').innerHTML = `
+    const idbHtml = MAP_DBS.map((d, idx) => `
       <div class="list-item">
-        <div class="list-main"><div class="list-title">MIO 自定义底图缓存</div><div class="list-sub mono">${MIO_MAP_DB} · ${customMapBytes ? fmtBytes(customMapBytes) : '空'}</div></div>
-        <button type="button" class="btn sm danger" id="btnClearMioMap" ${customMapBytes ? '' : 'disabled'}>清空</button>
-      </div>
+        <div class="list-main"><div class="list-title">${esc(d.label)}</div><div class="list-sub mono">${d.id} · ${mapSizes[idx] ? fmtBytes(mapSizes[idx]) : '空'}</div></div>
+        <button type="button" class="btn sm danger btn-clr-map" data-db="${d.id}" ${mapSizes[idx] ? '' : 'disabled'}>清空</button>
+      </div>`).join('') + `
       <div class="list-item">
         <div class="list-main"><div class="list-title">API 拉取数据缓存</div><div class="list-sub mono">${API_DB} · ${caches.length} 条 (${fmtBytes(cacheBytes)})</div></div>
         <button type="button" class="btn sm danger" id="btnClearApiDb" ${caches.length ? '' : 'disabled'}>清空</button>
@@ -670,12 +982,12 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
       <div class="list-item">
         <div class="list-main"><div class="list-title">本地导入攻略 SPA</div><div class="list-sub mono">${SPA_DB} · ${locals.length} 个 (${fmtBytes(spaBytes)})</div></div>
         <button type="button" class="btn sm danger" id="btnClearSpaDb" ${locals.length ? '' : 'disabled'}>清空</button>
-      </div>
-    `;
-    $('btnClearMioMap')?.addEventListener('click', async () => {
-      if (!(await askConfirm('清空自定义底图', '将移除浏览器中保存的 MIO 自定义导入底图，不影响内置正交瓦片图。'))) return;
-      await clearMioCustomMap(); toast('已清空自定义底图'); renderCleanup();
-    });
+      </div>`;
+    $('idbList').innerHTML = idbHtml;
+    document.querySelectorAll('.btn-clr-map').forEach(b => b.addEventListener('click', async () => {
+      if (!(await askConfirm('清空自定义底图', `将移除 ${b.dataset.db} 中保存的自定义导入底图，不影响内置地图。`))) return;
+      await deleteDb(b.dataset.db); toast('已清空自定义底图'); renderCleanup();
+    }));
     $('btnClearApiDb')?.addEventListener('click', async () => {
       if (!(await askConfirm('清空 API 缓存', '确定移除所有已缓存的上游地图/游戏数据快照？'))) return;
       await idbClear(API_DB, 'caches'); toast('已清空 API 缓存'); renderApiCaches(); renderCleanup();
@@ -686,44 +998,46 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
     });
   };
 
-  // Tab navigation
+  // Tab Navigation
   const switchView = view => {
+    setHubFabOpen(false); clearToast();
     for (const sec of document.querySelectorAll('.view-panel')) sec.hidden = sec.id !== `view-${view}`;
+    $('hubFabWrap').hidden = view !== 'library';
     for (const btn of document.querySelectorAll('.bottom-nav .nav-btn')) {
-      if (btn.dataset.view === view) btn.setAttribute('aria-current', 'page');
-      else btn.removeAttribute('aria-current');
+      if (btn.dataset.view === view) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
     }
     if (view === 'api') renderApiCaches();
     if (view === 'cleanup') renderCleanup();
   };
-  document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+  // Hub search & chips
+  $('btnToggleSearch').addEventListener('click', () => {
+    const open = $('hubSearchBox').hidden;
+    $('hubSearchBox').hidden = !open;
+    $('btnToggleSearch').setAttribute('aria-expanded', String(open));
+    if (open) { switchView('library'); $('hubSearchInput').focus(); }
   });
+  $('hubSearchInput').addEventListener('input', e => { hubQuery = e.target.value; renderLibrary(); });
+  $('btnClearHubSearch').addEventListener('click', () => { hubQuery = ''; $('hubSearchInput').value = ''; renderLibrary(); });
+  document.querySelectorAll('#hubFilterChips .m3e-chip').forEach(b => b.addEventListener('click', () => {
+    hubFilter = b.dataset.hfilter;
+    document.querySelectorAll('#hubFilterChips .m3e-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderLibrary();
+  }));
 
   // Import local HTML SPA
   $('localSpaInput').addEventListener('change', async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const file = e.target.files?.[0]; if (!file) return;
     if (file.size > 12 * 1024 * 1024) { toast('文件超过 12 MB 上限'); return; }
     const html = await file.text();
     const m = html.match(/<title[^>]*>([^<]{1,80})<\/title>/i);
     const title = m ? m[1].trim() : file.name.replace(/\.html?$/i, '');
-    await idbPut(SPA_DB, 'spas', {
-      id: 'spa_' + Date.now(),
-      title,
-      fileName: file.name,
-      bytes: new Blob([html]).size,
-      html,
-      addedAt: Date.now(),
-    });
-    e.target.value = '';
-    toast('已导入：' + title);
-    renderLibrary(); renderCleanup();
+    await idbPut(SPA_DB, 'spas', { id: 'spa_' + Date.now(), title, fileName: file.name, bytes: new Blob([html]).size, html, addedAt: Date.now() });
+    e.target.value = ''; setHubFabOpen(false); toast('已导入：' + title); renderLibrary(); renderCleanup();
   });
-
   $('btnCloseViewer').addEventListener('click', () => {
-    $('spaViewer').hidden = true;
-    $('spaViewerFrame').src = 'about:blank';
+    $('spaViewer').hidden = true; $('spaViewerFrame').src = 'about:blank';
     if (activeViewerBlobUrl) { URL.revokeObjectURL(activeViewerBlobUrl); activeViewerBlobUrl = ''; }
     renderLibrary(); renderCleanup();
   });
@@ -731,114 +1045,76 @@ dialog#confirmDialog::backdrop { background: rgba(4,7,12,0.72); overflow: hidden
   // Fetch CORS API
   $('btnFetchApi').addEventListener('click', async () => {
     const url = $('apiUrlInput').value.trim();
-    if (!/^https:\/\//i.test(url)) {
-      $('apiStatus').textContent = '请输入合法的 https:// 接口地址。';
-      return;
-    }
-    $('apiStatus').textContent = '正在直连拉取…';
-    $('apiPreview').hidden = true;
-    $('btnDownloadLatest').disabled = true;
+    if (!/^https:\/\//i.test(url)) { $('apiStatus').textContent = '请输入合法的 https:// 接口地址。'; return; }
+    $('apiStatus').textContent = '正在直连拉取…'; $('apiPreview').hidden = true; $('btnDownloadLatest').disabled = true;
     try {
       const resp = await fetch(url, { mode: 'cors', cache: 'no-store' });
       if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
-      const text = await resp.text();
-      const bytes = new Blob([text]).size;
-      let isJson = false;
-      let summary = `文本响应 (${fmtBytes(bytes)})`;
-      let preview = text.slice(0, 1800);
+      const text = await resp.text(); const bytes = new Blob([text]).size;
+      let isJson = false, summary = `文本响应 (${fmtBytes(bytes)})`, preview = text.slice(0, 1800);
       try {
-        const json = JSON.parse(text);
-        isJson = true;
+        const json = JSON.parse(text); isJson = true;
         if (Array.isArray(json)) summary = `JSON 数组 · ${json.length} 条`;
         else if (Array.isArray(json.items)) summary = `JSON 集合 · ${json.items.length} 条 (total: ${json.totalItems ?? json.items.length})`;
         else summary = `JSON 对象 · 字段: ${Object.keys(json).slice(0, 6).join(', ')}`;
         preview = JSON.stringify(json, null, 2).slice(0, 2200);
       } catch (_) {}
-      latestApiText = text;
-      latestApiName = isJson ? 'game-api-data.json' : 'game-api-data.txt';
+      latestApiText = text; latestApiName = isJson ? 'game-api-data.json' : 'game-api-data.txt';
       $('btnDownloadLatest').disabled = false;
       $('apiStatus').textContent = `拉取成功：${summary} · ${fmtBytes(bytes)}（已缓存到本地 IndexedDB）`;
       $('apiPreview').textContent = preview + (text.length > preview.length ? '\n…（预览已截断，完整内容请点下载）' : '');
       $('apiPreview').hidden = false;
-      // Save snapshot (cap at 5 MB per snapshot for mobile friendliness)
       if (bytes <= 5 * 1024 * 1024) {
         await idbPut(API_DB, 'caches', { id: String(Date.now()), url, summary, bytes, isJson, text, fetchedAt: Date.now() });
         renderApiCaches(); renderCleanup();
       }
       toast('拉取成功并已缓存');
     } catch (err) {
-      $('apiStatus').textContent = `拉取失败：${err.message}（若提示 Failed to fetch，通常表示目标接口未开放跨域 CORS Header，无法在纯静态页面中直接读取。）`;
+      $('apiStatus').textContent = `拉取失败：${err.message}（若提示 Failed to fetch，表示目标接口未开放 CORS Header。）`;
     }
   });
-  $('btnDownloadLatest').addEventListener('click', () => {
-    if (latestApiText) downloadBlob(latestApiText, latestApiName, latestApiName.endsWith('.json') ? 'application/json' : 'text/plain');
-  });
+  $('btnDownloadLatest').addEventListener('click', () => { if (latestApiText) downloadBlob(latestApiText, latestApiName, latestApiName.endsWith('.json') ? 'application/json' : 'text/plain'); });
   $('btnClearApiCaches').addEventListener('click', async () => {
     if (!(await askConfirm('清空 API 缓存', '确定清空全部已缓存的 API 快照？'))) return;
-    await idbClear(API_DB, 'caches');
-    toast('已清空 API 缓存');
-    renderApiCaches(); renderCleanup();
+    await idbClear(API_DB, 'caches'); toast('已清空 API 缓存'); renderApiCaches(); renderCleanup();
   });
 
-  // Bulk saves backup/import/clear
+  // Bulk saves
   $('btnExportAllSaves').addEventListener('click', () => {
-    const saves = {};
-    for (const k of Object.keys(localStorage)) saves[k] = localStorage.getItem(k);
+    const saves = {}; for (const k of Object.keys(localStorage)) saves[k] = localStorage.getItem(k);
     downloadBlob(JSON.stringify({ type: 'game-guides-hub-backup', exportedAt: new Date().toISOString(), saves }, null, 2), 'all-game-saves-backup.json');
     toast('已导出全部本地存档');
   });
-  $('btnToggleImportSaves').addEventListener('click', () => {
-    $('importSavesPanel').hidden = !$('importSavesPanel').hidden;
-    $('importSavesStatus').textContent = '';
-  });
+  $('btnToggleImportSaves').addEventListener('click', () => { $('importSavesPanel').hidden = !$('importSavesPanel').hidden; $('importSavesStatus').textContent = ''; });
   $('btnCancelImport').addEventListener('click', () => { $('importSavesPanel').hidden = true; });
-  $('importSavesFile').addEventListener('change', async e => {
-    const f = e.target.files?.[0];
-    if (f) $('importSavesText').value = await f.text();
-  });
+  $('importSavesFile').addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) $('importSavesText').value = await f.text(); });
   $('btnApplyImport').addEventListener('click', () => {
     const raw = $('importSavesText').value.trim();
     if (!raw) { $('importSavesStatus').textContent = '请先粘贴或选择 JSON。'; return; }
-    let parsed;
-    try { parsed = JSON.parse(raw); } catch (err) { $('importSavesStatus').textContent = 'JSON 格式无效：' + err.message; return; }
+    let parsed; try { parsed = JSON.parse(raw); } catch (err) { $('importSavesStatus').textContent = 'JSON 格式无效：' + err.message; return; }
     if (parsed && parsed.type === 'game-guides-hub-backup' && parsed.saves && typeof parsed.saves === 'object') {
-      let n = 0;
-      for (const [k, v] of Object.entries(parsed.saves)) {
-        if (typeof v === 'string') { localStorage.setItem(k, v); n++; }
-      }
+      let n = 0; for (const [k, v] of Object.entries(parsed.saves)) if (typeof v === 'string') { localStorage.setItem(k, v); n++; }
       $('importSavesStatus').textContent = `已导入 ${n} 个存档键。`;
     } else if (parsed && parsed.collected && typeof parsed.collected === 'object') {
       localStorage.setItem('mio_guide_state_v1', JSON.stringify(parsed));
       $('importSavesStatus').textContent = '已导入至 mio_guide_state_v1。';
-    } else {
-      $('importSavesStatus').textContent = '未识别的备份格式。';
-      return;
-    }
-    toast('存档导入成功');
-    renderLibrary(); renderCleanup();
+    } else { $('importSavesStatus').textContent = '未识别的备份格式。'; return; }
+    toast('存档导入成功'); renderLibrary(); renderCleanup();
   });
   $('btnClearAllSaves').addEventListener('click', async () => {
-    const count = localStorage.length;
-    if (!count) { toast('当前没有存档可清理'); return; }
-    if (!(await askConfirm('清空全部游戏存档', `确定清空全部 ${count} 条 localStorage 游戏存档？操作不可撤销。`))) return;
-    localStorage.clear();
-    toast('已清空全部本地存档');
-    renderLibrary(); renderCleanup();
+    if (!localStorage.length) { toast('当前没有存档可清理'); return; }
+    if (!(await askConfirm('清空全部游戏存档', `确定清空全部 ${localStorage.length} 条 localStorage 游戏存档？操作不可撤销。`))) return;
+    localStorage.clear(); toast('已清空全部本地存档'); renderLibrary(); renderCleanup();
   });
 
-  // Load manifest
+  // Boot
   (async () => {
-    try {
-      const r = await fetch('guides.json', { cache: 'no-cache' });
-      if (r.ok) manifest = await r.json();
-    } catch (_) {}
+    try { const r = await fetch('guides.json', { cache: 'no-cache' }); if (r.ok) manifest = await r.json(); } catch (_) {}
     if (manifest.repoUrl) {
       $('repoTopLink').href = manifest.repoUrl;
       $('editGuidesLink').href = `${manifest.repoUrl}/edit/main/guides.json`;
     }
-    renderLibrary();
-    renderApiPresets();
-    renderCleanup();
+    renderLibrary(); renderApiPresets(); renderCleanup();
   })();
 })();
 </script>
