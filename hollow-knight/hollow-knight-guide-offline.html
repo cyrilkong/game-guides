@@ -679,7 +679,7 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
           </div>
         </div>
         <div id="mapStatusBar" class="m3e-status-pill">
-          <span id="tileTelemetry">瓦片 L0 (4/76) · 100%</span>
+          <span id="tileTelemetry">缩放 100%</span>
           <span>·</span>
           <span id="legendCount">共 172 点</span>
         </div>
@@ -1069,7 +1069,7 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
       ctx.scale(scMap * calib.s, scMap * calib.s);
       ctx.drawImage(customMapImg, 0, 0, MAP_W, MAP_H);
       ctx.restore();
-      $('tileTelemetry').textContent = `自定义底图 · ${Math.round(cam.scale * 100)}%`;
+      $('tileTelemetry').textContent = `自定义 · ${Math.round(cam.scale * 100)}%`;
       return;
     }
     const lvl0 = DATA.map.levels[0];
@@ -1102,10 +1102,9 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
       }
       return drawn;
     };
-    const c0 = drawLevel(lvl0, false);
-    const cz = targetZ > 0 ? drawLevel(lvl, true) : c0;
-    const totalTiles = DATA.map.levels.reduce((a, l) => a + l.cols * l.rows, 0);
-    $('tileTelemetry').textContent = `瓦片 L${targetZ} (${cz}/${totalTiles}) · ${Math.round(cam.scale * 100)}%`;
+    drawLevel(lvl0, false);
+    if (targetZ > 0) drawLevel(lvl, true);
+    $('tileTelemetry').textContent = `缩放 ${Math.round(cam.scale * 100)}%`;
   };
 
   const svgNS = 'http://www.w3.org/2000/svg';

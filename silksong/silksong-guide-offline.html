@@ -638,7 +638,7 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
           </div>
         </div>
         <div id="mapStatusBar" class="m3e-status-pill">
-          <span id="tileTelemetry">瓦片 L0 (3/49) · 100%</span>
+          <span id="tileTelemetry">缩放 100%</span>
           <span>·</span>
           <span id="legendCount">共 191 点</span>
         </div>
@@ -974,7 +974,7 @@ window.SS_TOOLS = {"ascendants-grip":"UklGRqwHAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQU
     if (customMapImg) {
       ctx.save(); ctx.translate(txMap + calib.x * scMap, tyMap + calib.y * scMap); ctx.scale(scMap * calib.s, scMap * calib.s);
       ctx.drawImage(customMapImg, 0, 0, MAP_W, MAP_H); ctx.restore();
-      $('tileTelemetry').textContent = `自定义底图 · ${Math.round(cam.scale * 100)}%`; return;
+      $('tileTelemetry').textContent = `自定义 · ${Math.round(cam.scale * 100)}%`; return;
     }
     const lvl0 = DATA.map.levels[0];
     const effRes = (scMap * Math.max(dpr, 1.25) * MAP_W) / lvl0.w;
@@ -997,10 +997,9 @@ window.SS_TOOLS = {"ascendants-grip":"UklGRqwHAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQU
       }
       return drawn;
     };
-    const c0 = drawLevel(lvl0, false);
-    const cz = targetZ > 0 ? drawLevel(lvl, true) : c0;
-    const tot = DATA.map.levels.reduce((a, l) => a + l.cols * l.rows, 0);
-    $('tileTelemetry').textContent = `瓦片 L${targetZ} (${cz}/${tot}) · ${Math.round(cam.scale * 100)}%`;
+    drawLevel(lvl0, false);
+    if (targetZ > 0) drawLevel(lvl, true);
+    $('tileTelemetry').textContent = `缩放 ${Math.round(cam.scale * 100)}%`;
   };
 
   const svgNS = 'http://www.w3.org/2000/svg';

@@ -642,7 +642,7 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
         </div>
         <div class="status-row">
           <div id="mapStatusBar" class="m3e-status-pill">
-            <span id="tileTelemetry">瓦片 L0 (4/64) · 100%</span>
+            <span id="tileTelemetry">缩放 100%</span>
             <span id="rotTelemetry" hidden>下层 0°</span>
           </div>
           <button type="button" class="rot-pill" id="btnRotateStation" title="切换空间站下层转轮角度">转轮 0°</button>
@@ -1179,7 +1179,7 @@ window.MIO_MOD_ICONS = null;
     updateCounterScales(); updateTelemetry();
   };
   const updateTelemetry = () => {
-    $('tileTelemetry').textContent = `瓦片 ${lastTileInfo} · ${Math.round(cam.scale * 100)}%`;
+    $('tileTelemetry').textContent = customMapImg ? `自定义 · ${Math.round(cam.scale * 100)}%` : `缩放 ${Math.round(cam.scale * 100)}%`;
     $('pinTelemetry').textContent = `精确 ${DATA.reconciliation.onMap} · 非地图 ${DATA.reconciliation.offMap}`;
     $('rotTelemetry').textContent = `下层 ${state.stationRot * 120}°`;
     $('btnRotateStation').textContent = `转轮 ${state.stationRot * 120}°`;
