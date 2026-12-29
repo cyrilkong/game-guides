@@ -467,6 +467,12 @@ details.grp > summary::-webkit-details-marker { display: none; }
 .backup-panel textarea { width: 100%; min-height: 88px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-canvas); padding: 8px; font-family: var(--c-num-font); font-size: 12px; resize: vertical; }
 .lm-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .lm-chip { height: 32px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: rgba(70, 196, 166, 0.12); border: 1px solid rgba(70, 196, 166, 0.36); color: #A8ECE0; }
+.zone-boss-box { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--c-low); border: 1px solid var(--c-border); }
+.zone-boss-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--c-muted); margin-bottom: 4px; }
+.zone-boss-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.zone-boss-row:first-of-type { border-top: none; }
+.zone-boss-name { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 600; cursor: pointer; word-break: break-word; }
+.zone-boss-row.done .zone-boss-name { color: var(--c-ok); text-decoration: line-through; opacity: 0.85; }
 
 /* Bottom M3E ShortNavigationBar (STRICTLY 68px, Pill 58×32px) */
 nav.bottom-nav {
@@ -804,6 +810,10 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
             每次交付 1 件古董后在任意枢纽休息刷新位置：筒仓（弗罗拉后）→ 断脊希伊旁 → 断脊右侧梅尔商店附近 → 安港欧兰忒右 → 步道入口枢纽右 → 下层都市血之圣所外 → 上层都市（索尔与维恩路线后）→ L1 断脊左侧。
           </div>
         </details>
+        <div class="card" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:13px;font-weight:700">各区域首领一览（关联清单）</span>
+          <span class="badge coral" id="mioZoneBossSummary">已击败 0/19</span>
+        </div>
         <div id="zonesListContainer" style="display:flex;flex-direction:column;gap:10px"></div>
       </div>
     </section>
@@ -1551,6 +1561,8 @@ window.MIO_MOD_ICONS = null;
     }
   };
   const renderItemsView = () => {
+    const scroller = $('itemListContainer')?.closest('.scroll-view') || $('view-items');
+    const prevScroll = scroller ? scroller.scrollTop : 0;
     const q = $('itemSearchInput').value.trim().toLowerCase();
     const list = DATA.items.filter(it => {
       if (itemCatFilter !== 'all' && it.cat !== itemCatFilter) return false;
@@ -1585,9 +1597,11 @@ window.MIO_MOD_ICONS = null;
       row.querySelector('.btn-loc').addEventListener('click', () => locateItemOnMap(it.id));
       box.appendChild(row);
     }
+    if (scroller) scroller.scrollTop = prevScroll;
   };
 
   // Checklist Tab
+  const openChkGroups = new Set();
   const renderChecklistView = () => {
     const total = DATA.items.length, done = DATA.items.filter(it => state.collected[it.id]).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
@@ -1599,7 +1613,10 @@ window.MIO_MOD_ICONS = null;
       <div class="recon-box"><div class="recon-num">${r.bySource['商店购买'] || 0}</div><div class="muted">商店购买（非地图）</div></div>
       <div class="recon-box"><div class="recon-num">${r.bySource['开局自带'] || 0}</div><div class="muted">开局自带（非地图）</div></div>
       <div class="recon-box"><div class="recon-num">${(r.bySource['待补坐标'] || 0) + (r.bySource['特殊遭遇'] || 0)}</div><div class="muted">待补坐标 / 特殊遭遇</div></div>`;
-    const box = $('checklistGroups'); box.innerHTML = '';
+    const box = $('checklistGroups');
+    const scroller = box.closest('.scroll-view') || $('view-checklist');
+    const prevScroll = scroller ? scroller.scrollTop : 0;
+    box.innerHTML = '';
     const groups = chkGroupMode === 'cat'
       ? DATA.categories.map(c => ({ id: c.id, title: c.name, color: c.color, items: DATA.items.filter(i => i.cat === c.id) }))
       : DATA.zones.map(z => ({ id: z.id, title: z.name, color: z.lower ? '#EA6A5B' : '#46C4A6', items: DATA.items.filter(i => i.zone === z.id) })).filter(g => g.items.length > 0);
@@ -1608,6 +1625,13 @@ window.MIO_MOD_ICONS = null;
       const filtered = g.items.filter(i => chkStatusFilter === 'missing' ? !state.collected[i.id] : (chkStatusFilter === 'done' ? !!state.collected[i.id] : true));
       if (filtered.length === 0 && chkStatusFilter !== 'all') continue;
       const det = document.createElement('details'); det.className = 'grp';
+      const gid = `${chkGroupMode}:${g.id}`;
+      det.dataset.gid = gid;
+      det.open = openChkGroups.has(gid);
+      det.addEventListener('toggle', () => {
+        if (det.open) openChkGroups.add(gid);
+        else openChkGroups.delete(gid);
+      });
       const gPct = g.items.length ? Math.round((gDone / g.items.length) * 100) : 0;
       det.innerHTML = `<summary><span style="display:flex;align-items:center;gap:7px"><span class="cat-dot" style="background:${g.color}"></span>${esc(g.title)}</span><span class="badge ${gDone === g.items.length ? 'teal' : ''}">${gDone}/${g.items.length} (${gPct}%)</span></summary><div class="grp-body"><div class="mini-bar" style="margin:8px 0"><span style="width:${gPct}%"></span></div></div>`;
       const body = det.querySelector('.grp-body');
@@ -1623,19 +1647,50 @@ window.MIO_MOD_ICONS = null;
       }
       box.appendChild(det);
     }
+    if (scroller) scroller.scrollTop = prevScroll;
   };
 
   // Zones Tab
   const renderZonesView = () => {
-    const box = $('zonesListContainer'); box.innerHTML = '';
+    const box = $('zonesListContainer');
+    const scroller = box.closest('.scroll-view') || $('view-zones');
+    const prevScroll = scroller ? scroller.scrollTop : 0;
+    const allBosses = DATA.items.filter(i => i.cat === 'boss');
+    const allBossDone = allBosses.filter(i => state.collected[i.id]).length;
+    const sumEl = $('mioZoneBossSummary');
+    if (sumEl) {
+      sumEl.textContent = `已击败 ${allBossDone}/${allBosses.length}`;
+      sumEl.className = 'badge ' + (allBossDone === allBosses.length ? 'teal' : 'coral');
+    }
+    box.innerHTML = '';
     for (const z of DATA.zones) {
       const zItems = DATA.items.filter(i => i.zone === z.id), zDone = zItems.filter(i => state.collected[i.id]).length;
       const zPct = zItems.length ? Math.round((zDone / zItems.length) * 100) : 0;
       const zLms = DATA.landmarks.filter(l => l.zone === z.id);
+      const zBosses = zItems.filter(i => i.cat === 'boss');
+      const zBossDone = zBosses.filter(i => state.collected[i.id]).length;
+      const bossBadge = zBosses.length > 0 ? `<span class="badge ${zBossDone === zBosses.length ? 'teal' : 'coral'}">Boss ${zBossDone}/${zBosses.length}</span>` : '';
       const card = document.createElement('div'); card.className = 'card';
-      card.innerHTML = `<div class="card-head"><div><h3 class="card-title">${esc(z.name)} <span class="muted" style="font-weight:400">${esc(z.en)}</span></h3><div class="muted">前置：${esc(z.req)}</div></div><span class="badge ${z.lower ? 'coral' : 'sky'}">${z.lower ? '下层' : '上层'} · ${zDone}/${zItems.length}</span></div><div class="mini-bar" style="margin-bottom:8px"><span style="width:${zPct}%"></span></div><p class="muted" style="margin:0 0 8px;line-height:1.5">${esc(z.desc)}</p><div class="btn-row"><button type="button" class="btn-sm primary btn-zloc">定位区域</button><button type="button" class="btn-sm btn-zdet">查看详情</button></div>`;
+      card.innerHTML = `<div class="card-head"><div><h3 class="card-title">${esc(z.name)} <span class="muted" style="font-weight:400">${esc(z.en)}</span></h3><div class="muted">前置：${esc(z.req)}</div></div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${bossBadge}<span class="badge ${z.lower ? 'coral' : 'sky'}">${z.lower ? '下层' : '上层'} · ${zDone}/${zItems.length}</span></div></div><div class="mini-bar" style="margin-bottom:8px"><span style="width:${zPct}%"></span></div><p class="muted" style="margin:0 0 8px;line-height:1.5">${esc(z.desc)}</p><div class="btn-row"><button type="button" class="btn-sm primary btn-zloc">定位区域</button><button type="button" class="btn-sm btn-zdet">查看详情</button></div>`;
       card.querySelector('.btn-zloc').addEventListener('click', () => locateZoneOnMap(z.id));
       card.querySelector('.btn-zdet').addEventListener('click', () => openDetailDialog('zone', z.id));
+      if (zBosses.length > 0) {
+        const bWrap = document.createElement('div'); bWrap.className = 'zone-boss-box';
+        const bHdr = document.createElement('div'); bHdr.className = 'zone-boss-hdr';
+        bHdr.innerHTML = `<span>本区首领（${zBossDone}/${zBosses.length}）</span>`;
+        bWrap.appendChild(bHdr);
+        const zBossNav = { kind: 'item', ids: zBosses.map(x => x.id), label: `${z.name}·Boss` };
+        for (const b of zBosses) {
+          const bDone = !!state.collected[b.id];
+          const row = document.createElement('div'); row.className = 'zone-boss-row' + (bDone ? ' done' : '');
+          row.innerHTML = `<button type="button" class="check-btn ${bDone ? 'checked' : ''}" aria-label="标记已击败">${bDone ? '✓' : ''}</button><span class="zone-boss-name">${esc(b.name)}</span><button type="button" class="btn-sm ${b.onMap ? 'primary' : ''} btn-bloc">${b.onMap ? '定位' : '参考'}</button>`;
+          row.querySelector('.check-btn').addEventListener('click', () => toggleCollected(b.id));
+          row.querySelector('.zone-boss-name').addEventListener('click', () => openDetailDialog('item', b.id));
+          row.querySelector('.btn-bloc').addEventListener('click', () => locateItemOnMap(b.id, zBossNav));
+          bWrap.appendChild(row);
+        }
+        card.appendChild(bWrap);
+      }
       if (zLms.length > 0) {
         const lmWrap = document.createElement('div'); lmWrap.className = 'lm-chip-list';
         for (const lm of zLms) {
@@ -1648,6 +1703,7 @@ window.MIO_MOD_ICONS = null;
       }
       box.appendChild(card);
     }
+    if (scroller) scroller.scrollTop = prevScroll;
   };
 
   const syncAllUI = () => {

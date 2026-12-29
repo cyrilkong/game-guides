@@ -491,6 +491,12 @@ details.chk-group > summary::-webkit-details-marker { display: none; }
   height: 32px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600;
   border: 1px solid rgba(120, 226, 181, 0.35); background: rgba(120, 226, 181, 0.1); color: #C2F8DF;
 }
+.zone-boss-box { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--c-low); border: 1px solid var(--c-border); }
+.zone-boss-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--c-muted); margin-bottom: 4px; }
+.zone-boss-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.zone-boss-row:first-of-type { border-top: none; }
+.zone-boss-name { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 600; cursor: pointer; word-break: break-word; }
+.zone-boss-row.done .zone-boss-name { color: var(--c-ok); text-decoration: line-through; opacity: 0.85; }
 .inline-panel {
   background: var(--c-low); border: 1px solid var(--c-border); border-radius: 14px;
   padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px;
@@ -826,8 +832,8 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
           <summary><span>蘑菇先生 7 处严格顺序（需装备「蘑菇孢子」）</span><span class="badge soul">彩蛋结局</span></summary>
           <div class="grp-body" id="shroomList"></div>
         </details>
-        <details class="chk-group">
-          <summary><span>15 大区域 & 鹿角虫 / 电车驿站快跳</span><span class="badge teal">16 站</span></summary>
+        <details class="chk-group" id="hkZonesDetails" open>
+          <summary><span>15 大区域 · 首领一览 & 驿站快跳</span><span class="badge coral" id="hkZoneBossSummary">Boss 0/38 · 16 站</span></summary>
           <div class="grp-body" id="zonesList"></div>
         </details>
       </div>
@@ -1647,6 +1653,8 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
     }
   };
   const renderItems = () => {
+    const scroller = $('itemListContainer')?.closest('.scroll-view');
+    const prevScroll = scroller ? scroller.scrollTop : 0;
     const q = $('itemSearchInput').value.trim().toLowerCase();
     const list = DATA.items.filter(it => {
       if (itemCatFilter !== 'all' && it.cat !== itemCatFilter) return false;
@@ -1686,19 +1694,29 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
       row.querySelector('.btn-loc').addEventListener('click', () => locateItem(it.id));
       box.appendChild(row);
     }
+    if (scroller) scroller.scrollTop = prevScroll;
   };
 
   // Checklist view
   let chkFilter = 'all';
+  const openChkGroups = new Set(['ability', 'charm']);
   const renderChecklist = () => {
-    const wrap = $('checklistGroups'); wrap.replaceChildren();
+    const wrap = $('checklistGroups');
+    const scroller = wrap.closest('.scroll-view');
+    const prevScroll = scroller ? scroller.scrollTop : 0;
+    wrap.replaceChildren();
     for (const c of DATA.cats) {
       const all = DATA.items.filter(it => it.cat === c.id);
       const doneN = all.filter(it => state.collected[it.id]).length;
       const shown = all.filter(it => chkFilter === 'all' ? true : (chkFilter === 'done' ? !!state.collected[it.id] : !state.collected[it.id]));
       if (!shown.length && chkFilter !== 'all') continue;
       const det = document.createElement('details'); det.className = 'chk-group';
-      det.open = c.id === 'ability' || c.id === 'charm';
+      det.dataset.gid = c.id;
+      det.open = openChkGroups.has(c.id);
+      det.addEventListener('toggle', () => {
+        if (det.open) openChkGroups.add(c.id);
+        else openChkGroups.delete(c.id);
+      });
       det.innerHTML = `<summary><span style="display:inline-flex;align-items:center;gap:7px"><span class="cat-dot" style="background:${c.color}"></span>${c.name}</span><span class="badge ${doneN===all.length?'teal':''}">${doneN}/${all.length}</span></summary><div class="grp-body"></div>`;
       const body = det.querySelector('.grp-body');
       const grpNav = { kind: 'item', ids: shown.map(x => x.id), label: (CAT_MAP[c.id].short || CAT_MAP[c.id].name) + (chkFilter === 'todo' ? '·未收' : chkFilter === 'done' ? '·已收' : '') };
@@ -1712,10 +1730,13 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
       }
       wrap.appendChild(det);
     }
+    if (scroller) scroller.scrollTop = prevScroll;
   };
 
   // Endings & Zones view
   const renderEndings = () => {
+    const scroller = $('endingsList')?.closest('.scroll-view');
+    const prevScroll = scroller ? scroller.scrollTop : 0;
     const el = $('endingsList'); el.replaceChildren();
     const endingNav = { kind: 'item', ids: [...new Set(DATA.endings.map(e => e.target))], label: '结局目标' };
     for (const end of DATA.endings) {
@@ -1749,12 +1770,40 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
       line.querySelector('.btn-sm').addEventListener('click', () => locateItem(it.id, shroomNav));
       sl.appendChild(line);
     }
+    const allBosses = DATA.items.filter(i => i.cat === 'boss');
+    const allBossDone = allBosses.filter(i => state.collected[i.id]).length;
+    const sumEl = $('hkZoneBossSummary');
+    if (sumEl) {
+      sumEl.textContent = `Boss ${allBossDone}/${allBosses.length} · ${DATA.landmarks.length} 站`;
+      sumEl.className = 'badge ' + (allBossDone === allBosses.length ? 'teal' : 'coral');
+    }
     const zl = $('zonesList'); zl.replaceChildren();
     for (const z of DATA.zones.filter(z => z.tier === 1)) {
       const lms = DATA.landmarks.filter(l => l.zone === z.id);
+      const zBosses = DATA.items.filter(i => i.zone === z.id && i.cat === 'boss');
+      const zBossDone = zBosses.filter(i => state.collected[i.id]).length;
+      const bossBadge = zBosses.length ? `<span class="badge ${zBossDone===zBosses.length?'teal':'coral'}">Boss ${zBossDone}/${zBosses.length}</span>` : '';
       const wrap = document.createElement('div'); wrap.style.cssText = 'padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)';
-      wrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px">${z.name} <span class="muted" style="font-weight:400;font-size:12px">${z.en}</span></strong><button type="button" class="btn-sm btn-z">看区域</button></div><div class="muted" style="font-size:12px;margin:3px 0">${esc(z.desc)}</div><div class="lm-grid"></div>`;
+      wrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px">${z.name} <span class="muted" style="font-weight:400;font-size:12px">${z.en}</span></strong><span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">${bossBadge}<button type="button" class="btn-sm btn-z">看区域</button></span></div><div class="muted" style="font-size:12px;margin:3px 0">${esc(z.desc)}</div><div class="lm-grid"></div>`;
       wrap.querySelector('.btn-z').addEventListener('click', () => locateZone(z.id));
+      if (zBosses.length > 0) {
+        const bWrap = document.createElement('div'); bWrap.className = 'zone-boss-box';
+        const bHdr = document.createElement('div'); bHdr.className = 'zone-boss-hdr';
+        bHdr.innerHTML = `<span>本区首领（${zBossDone}/${zBosses.length}）</span>`;
+        bWrap.appendChild(bHdr);
+        const zBossNav = { kind: 'item', ids: zBosses.map(x => x.id), label: `${z.name}·Boss` };
+        for (const b of zBosses) {
+          const bDone = !!state.collected[b.id];
+          const pctHtml = b.pct > 0 ? `<span style="color:var(--c-gold);font-size:11px;font-weight:700;margin-left:4px">+${b.pct}%</span>` : '';
+          const row = document.createElement('div'); row.className = 'zone-boss-row' + (bDone ? ' done' : '');
+          row.innerHTML = `<button type="button" class="check-btn ${bDone?'checked':''}" aria-label="标记已击败">${bDone?'✓':''}</button><span class="zone-boss-name">${esc(b.name)}${pctHtml}</span><button type="button" class="btn-sm ${b.onMap?'primary':''} btn-bloc">${b.onMap?'定位':'参考'}</button>`;
+          row.querySelector('.check-btn').addEventListener('click', () => toggleCollected(b.id));
+          row.querySelector('.zone-boss-name').addEventListener('click', () => openDetailDialog('item', b.id));
+          row.querySelector('.btn-bloc').addEventListener('click', () => locateItem(b.id, zBossNav));
+          bWrap.appendChild(row);
+        }
+        wrap.appendChild(bWrap);
+      }
       const lg = wrap.querySelector('.lm-grid');
       for (const lm of lms) {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'lm-chip'; c.textContent = lm.name;
@@ -1763,6 +1812,7 @@ window.HK_ICONS = {"baldur_shell":"UklGRnwIAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQS
       }
       zl.appendChild(wrap);
     }
+    if (scroller) scroller.scrollTop = prevScroll;
   };
 
   const syncAll = () => {
