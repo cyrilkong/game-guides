@@ -57,8 +57,8 @@
   --c-danger-border: rgba(234, 106, 91, 0.38);
   --c-sky: #7CC2E8;
   --c-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-  --c-display-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --c-num-font: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
+  --c-display-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --c-num-font: var(--c-display-font);
 }
 
 html, body {
@@ -67,7 +67,7 @@ html, body {
   font-family: var(--c-display-font); font-size: 14px; line-height: 1.45;
   -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
 }
-button, input, select, textarea, a { font: inherit; color: inherit; }
+button, input, select, textarea, pre, code, a { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: none; padding: 0; touch-action: manipulation; }
 a { text-decoration: none; }
 button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible, a:focus-visible {

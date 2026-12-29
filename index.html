@@ -58,8 +58,8 @@
   --c-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
   --c-hero-grad: linear-gradient(135deg, #FFFFFF 0%, #EDF4FF 100%);
   --c-rim-w: 1px;
-  --c-display-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --c-num-font: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
+  --c-display-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --c-num-font: var(--c-display-font);
 }
 
 html, body {
@@ -68,7 +68,7 @@ html, body {
   font-family: var(--c-display-font); font-size: 14px; line-height: 1.45;
   -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
 }
-button, input, textarea, a { font: inherit; color: inherit; }
+button, input, textarea, pre, code, a { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: none; padding: 0; touch-action: manipulation; }
 a { text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
