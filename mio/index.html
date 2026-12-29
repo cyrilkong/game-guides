@@ -198,23 +198,45 @@ header.m3e-topbar {
 
 /* Floating Bottom-Left Focus Pill + Status Pill + Station Rotation Pill */
 .m3e-focus-bar {
-  position: absolute; left: 12px; bottom: 14px; max-width: calc(100% - 88px); z-index: 12;
+  position: absolute; left: 12px; bottom: 14px; width: calc(100% - 88px); max-width: calc(100% - 88px); z-index: 12;
   display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none;
 }
 .m3e-focus-pill {
-  pointer-events: auto; min-height: 40px; padding: 4px 6px 4px 12px; border-radius: 9999px;
+  pointer-events: auto; width: 100%; padding: 6px 8px; border-radius: 20px;
   background: var(--c-glass); border: var(--c-rim-w) solid var(--c-primary);
-  box-shadow: var(--c-shadow); color: var(--c-text); font-size: 12px; font-weight: 600;
-  display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; max-width: 100%;
+  box-shadow: var(--c-shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: var(--c-text); display: flex; flex-direction: column; gap: 5px;
 }
-.focus-text { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 5px; }
-.focus-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-nav-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+.focus-step-btn {
+  width: 34px; height: 34px; border-radius: 9999px; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--c-primary-cont); color: var(--c-on-primary-cont);
+  border: 1px solid var(--c-border); transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.focus-step-btn:active:not(:disabled) { transform: scale(0.92); }
+.focus-step-btn:disabled { opacity: 0.36; cursor: default; }
+.focus-text { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+.focus-name { font-size: 13px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.focus-meta-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-width: 0; width: 100%; padding-top: 3px; border-top: 1px solid var(--c-border);
+}
+.focus-meta-left { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 5px; overflow: hidden; }
+.focus-idx {
+  font-size: 11.5px; font-weight: 700; color: var(--c-muted); font-family: var(--c-num-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.focus-done-badge {
+  font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 9999px; flex: 0 0 auto;
+  background: rgba(70, 196, 166, 0.16); color: var(--c-ok);
+}
 .focus-badge {
-  flex: 0 0 auto; font-size: 12px; padding: 1px 6px; border-radius: 9999px;
+  font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 9999px; flex: 0 0 auto;
   background: var(--c-danger-bg); color: var(--c-danger); border: 1px solid var(--c-danger-border);
 }
 .focus-actions { flex: 0 0 auto; display: flex; gap: 4px; }
-.focus-btn { height: 28px; padding: 0 9px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
+.focus-btn { height: 26px; padding: 0 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; background: var(--c-primary-cont); color: var(--c-on-primary-cont); }
 .focus-btn.primary { background: var(--c-primary); color: var(--c-on-primary); }
 
 .status-row { display: flex; align-items: center; gap: 6px; max-width: 100%; }
@@ -527,13 +549,15 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
 .sheet-cta-grid > button.coral { background: var(--c-danger-bg); border-color: var(--c-danger-border); color: var(--c-danger); }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(var(--sz-nav-h) + 14px); transform: translateX(-50%); z-index: 40;
-  max-width: min(380px, calc(100vw - 28px)); background: var(--c-highest); color: var(--c-text);
-  border: 1.5px solid var(--c-primary); border-radius: 12px; padding: 9px 14px; font-size: 12px; font-weight: 600;
-  pointer-events: none; opacity: 0; transition: opacity 0.18s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  box-shadow: var(--c-shadow);
+  position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 11px);
+  transform: translate(-50%, -6px); z-index: 60; height: 34px; padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  max-width: min(260px, calc(100vw - 132px)); background: var(--c-highest); color: var(--c-text);
+  border: 1.5px solid var(--c-primary); border-radius: 9999px; font-size: 12px; font-weight: 700;
+  pointer-events: none !important; opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--c-shadow);
 }
-.toast.show { opacity: 1; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -593,13 +617,27 @@ dialog#detailDialog[open]:where(:not([data-closing]))::backdrop { background-col
 
       <div class="m3e-focus-bar">
         <div id="mapFocusBanner" class="m3e-focus-pill" hidden>
-          <div class="focus-text">
-            <span class="focus-name" id="focusBannerName">正在只看：—</span>
-            <span class="focus-badge" id="focusRefBadge" hidden>区域参考</span>
+          <div class="focus-nav-row">
+            <button type="button" class="focus-step-btn" id="btnFocusPrev" aria-label="上一个同类目标" title="上一个同类目标">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="focus-text">
+              <span class="focus-name" id="focusBannerName">—</span>
+            </div>
+            <button type="button" class="focus-step-btn" id="btnFocusNext" aria-label="下一个同类目标" title="下一个同类目标">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
           </div>
-          <div class="focus-actions">
-            <button type="button" class="focus-btn primary" id="btnFocusDetail">详情</button>
-            <button type="button" class="focus-btn" id="btnExitFocus">退出</button>
+          <div class="focus-meta-row">
+            <div class="focus-meta-left">
+              <span class="focus-idx" id="focusBannerIdx">1/1</span>
+              <span class="focus-done-badge" id="focusDoneBadge" hidden>✓ 已收</span>
+              <span class="focus-badge" id="focusRefBadge" hidden>区域参考</span>
+            </div>
+            <div class="focus-actions">
+              <button type="button" class="focus-btn primary" id="btnFocusDetail">详情</button>
+              <button type="button" class="focus-btn" id="btnExitFocus">退出</button>
+            </div>
           </div>
         </div>
         <div class="status-row">
@@ -927,7 +965,7 @@ window.MIO_MOD_ICONS = null;
   let toastTimer = 0;
   const showToast = msg => {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
   };
   const clearToast = () => { clearTimeout(toastTimer); $('toast').classList.remove('show'); };
 
@@ -1025,7 +1063,7 @@ window.MIO_MOD_ICONS = null;
     if (redraw) { applyTransform(false); drawTileCanvas(); }
   };
   const clampCam = () => {
-    cam.scale = clamp(cam.scale, 0.72, 7.0);
+    cam.scale = clamp(cam.scale, 0.72, 10.0);
     const { rectW, rectH, s, ox, oy } = getProj();
     const mw = MAP_W * cam.scale * s, mh = MAP_H * cam.scale * s;
     const marginX = Math.max(rectW * 0.35, 80), marginY = Math.max(rectH * 0.35, 80);
@@ -1121,9 +1159,9 @@ window.MIO_MOD_ICONS = null;
   };
 
   const updateCounterScales = () => {
-    const inv = clamp(1 / Math.pow(Math.max(cam.scale, 0.5), 0.72), 0.36, 1.08);
-    const zInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.7), 0.65), 0.42, 1.05);
-    const rInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.6), 0.55), 0.45, 1.0);
+    const inv = clamp(1 / Math.pow(Math.max(cam.scale, 0.5), 0.72), 0.18, 1.08);
+    const zInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.7), 0.65), 0.24, 1.05);
+    const rInv = clamp(1 / Math.pow(Math.max(cam.scale, 0.6), 0.55), 0.25, 1.0);
     for (const el of document.querySelectorAll('#layerPins .pin-node, #layerLandmarks .lm-node')) {
       el.setAttribute('transform', `translate(${el.dataset.x}, ${el.dataset.y}) scale(${inv.toFixed(3)})`);
     }
@@ -1207,17 +1245,46 @@ window.MIO_MOD_ICONS = null;
     updateCounterScales();
   };
 
+  const resolveNavCtx = (targetObj, navCtx) => {
+    if (navCtx && Array.isArray(navCtx.ids) && navCtx.ids.includes(targetObj.id)) return navCtx;
+    if (targetObj.kind === 'item') {
+      const it = ITEM_MAP[targetObj.id];
+      if (it) {
+        const allCat = DATA.items.filter(x => x.cat === it.cat);
+        const shortLabel = CAT_MAP[it.cat]?.short || CAT_MAP[it.cat]?.name || '';
+        if (state.hideCollected) {
+          const rem = allCat.filter(x => !state.collected[x.id] || x.id === it.id);
+          if (rem.length > 1) return { kind: 'item', ids: rem.map(x => x.id), label: `${shortLabel}·未收` };
+        }
+        return { kind: 'item', ids: allCat.map(x => x.id), label: shortLabel };
+      }
+    } else if (targetObj.kind === 'landmark') {
+      return { kind: 'landmark', ids: DATA.landmarks.map(l => l.id), label: '枢纽' };
+    } else if (targetObj.kind === 'zone') {
+      return { kind: 'zone', ids: DATA.zones.map(z => z.id), label: '区域' };
+    }
+    return { kind: targetObj.kind, ids: [targetObj.id], label: '' };
+  };
+
   const renderFocusBanner = () => {
     const banner = $('mapFocusBanner');
     if (!focusTarget) { banner.hidden = true; return; }
     banner.hidden = false;
-    $('focusBannerName').textContent = `只看：${focusTarget.name}`;
+    $('focusBannerName').textContent = focusTarget.name;
+    const ids = focusTarget.nav?.ids || [focusTarget.id];
+    const idx = ids.indexOf(focusTarget.id);
+    const label = focusTarget.nav?.label || '';
+    $('focusBannerIdx').textContent = `${idx >= 0 ? idx + 1 : 1}/${ids.length}${label ? ' · ' + label : ''}`;
+    $('btnFocusPrev').disabled = ids.length <= 1;
+    $('btnFocusNext').disabled = ids.length <= 1;
+    $('focusDoneBadge').hidden = !(focusTarget.kind === 'item' && !!state.collected[focusTarget.id]);
     $('focusRefBadge').hidden = !focusTarget.isZoneRef;
   };
-  const focusMapOn = (targetObj, targetScale = 2.55) => {
+  const focusMapOn = (targetObj, targetScale = 2.55, navCtx = null) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     if (detailDialog.open) detailDialog.close();
     setFabOpen(false);
+    targetObj.nav = resolveNavCtx(targetObj, navCtx);
     focusTarget = targetObj;
     switchView._skipCamSync = true; switchView('map'); switchView._skipCamSync = false;
     const { rectW, rectH, s, ox, oy } = getProj();
@@ -1227,27 +1294,37 @@ window.MIO_MOD_ICONS = null;
     cam.y = (rectH * 0.5 - oy) / s - dy * cam.scale;
     renderFocusBanner(); renderMapOverlays(); applyTransform(); drawTileCanvas();
   };
-  const locateItemOnMap = itemId => {
+  const locateItemOnMap = (itemId, navCtx = null) => {
     const it = ITEM_MAP[itemId]; if (!it) return;
     if (it.onMap && typeof it.x === 'number' && typeof it.y === 'number') {
-      focusMapOn({ kind: 'item', id: it.id, name: it.name, x: it.x, y: it.y, lower: !!it.lower, isZoneRef: false }, 2.55);
+      focusMapOn({ kind: 'item', id: it.id, name: it.name, x: it.x, y: it.y, lower: !!it.lower, isZoneRef: false }, 2.55, navCtx);
     } else {
       const z = ZONE_MAP[it.zone] || ZONE_MAP.HUB;
-      focusMapOn({ kind: 'item', id: it.id, name: it.name, x: z.cx, y: z.cy, lower: !!z.lower, isZoneRef: true }, 1.85);
+      focusMapOn({ kind: 'item', id: it.id, name: it.name, x: z.cx, y: z.cy, lower: !!z.lower, isZoneRef: true }, 1.85, navCtx);
     }
   };
-  const locateLandmarkOnMap = lmId => {
+  const locateLandmarkOnMap = (lmId, navCtx = null) => {
     const lm = LM_MAP[lmId]; if (!lm) return;
-    focusMapOn({ kind: 'landmark', id: lm.id, name: lm.name, x: lm.x, y: lm.y, lower: !!lm.lower, isZoneRef: false }, 2.55);
+    focusMapOn({ kind: 'landmark', id: lm.id, name: lm.name, x: lm.x, y: lm.y, lower: !!lm.lower, isZoneRef: false }, 2.55, navCtx);
   };
-  const locateZoneOnMap = zId => {
+  const locateZoneOnMap = (zId, navCtx = null) => {
     const z = ZONE_MAP[zId]; if (!z) return;
-    focusMapOn({ kind: 'zone', id: z.id, name: `${z.name}（区域）`, x: z.cx, y: z.cy, lower: !!z.lower, isZoneRef: false }, 1.9);
+    focusMapOn({ kind: 'zone', id: z.id, name: `${z.name}（区域）`, x: z.cx, y: z.cy, lower: !!z.lower, isZoneRef: false }, 1.9, navCtx);
+  };
+  const stepFocus = delta => {
+    if (!focusTarget?.nav?.ids || focusTarget.nav.ids.length <= 1) return;
+    const { kind, ids } = focusTarget.nav;
+    const curIdx = ids.indexOf(focusTarget.id);
+    const nextId = ids[(Math.max(0, curIdx) + delta + ids.length) % ids.length];
+    if (kind === 'item') locateItemOnMap(nextId, focusTarget.nav);
+    else if (kind === 'landmark') locateLandmarkOnMap(nextId, focusTarget.nav);
+    else if (kind === 'zone') locateZoneOnMap(nextId, focusTarget.nav);
   };
   const exitFocus = () => { focusTarget = null; renderFocusBanner(); renderMapOverlays(); };
 
   // Detail Bottom Sheet
   const openDetailDialog = (kind, id) => {
+    clearToast();
     const body = $('sheetBody'), footer = $('sheetFooter'), iconEl = $('sheetIcon');
     body.innerHTML = ''; footer.innerHTML = ''; iconEl.hidden = true; iconEl.removeAttribute('src');
     if (kind === 'item') {
@@ -1292,7 +1369,11 @@ window.MIO_MOD_ICONS = null;
         if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
         location.hash = `pin=${it.id}`; showToast('已复制直达链接 #pin=' + it.id);
       });
-      $('sheetLocateBtn').addEventListener('click', () => { detailDialog.close(); locateItemOnMap(it.id); });
+      $('sheetLocateBtn').addEventListener('click', () => {
+        detailDialog.close();
+        const keepNav = focusTarget && focusTarget.kind === 'item' && focusTarget.id === it.id ? focusTarget.nav : null;
+        locateItemOnMap(it.id, keepNav);
+      });
     } else if (kind === 'landmark') {
       const lm = LM_MAP[id]; if (!lm) return;
       const z = ZONE_MAP[lm.zone];
@@ -1300,14 +1381,22 @@ window.MIO_MOD_ICONS = null;
       $('sheetSub').textContent = `${lm.kind === 'shop' ? '商店' : '网络门枢纽'} · ${z ? z.name : ''}`;
       body.innerHTML = `<div class="btn-row"><span class="badge teal">${lm.kind === 'shop' ? '梅尔商店' : '传送与存档枢纽'}</span><span class="badge">${lm.lower ? '下层空间站' : '上层空间站'}</span></div><div class="sheet-kv"><strong>功能与位置：</strong>${esc(lm.route)}</div>`;
       footer.innerHTML = `<div class="sheet-cta-grid" style="grid-template-columns:1fr"><button type="button" class="primary" id="sheetLmLocate">地图居中聚焦</button></div>`;
-      $('sheetLmLocate').addEventListener('click', () => { detailDialog.close(); locateLandmarkOnMap(lm.id); });
+      $('sheetLmLocate').addEventListener('click', () => {
+        detailDialog.close();
+        const keepNav = focusTarget && focusTarget.kind === 'landmark' && focusTarget.id === lm.id ? focusTarget.nav : null;
+        locateLandmarkOnMap(lm.id, keepNav);
+      });
     } else if (kind === 'zone') {
       const z = ZONE_MAP[id]; if (!z) return;
       $('sheetTitle').textContent = z.name;
       $('sheetSub').textContent = `${z.en} · ${z.lower ? '下层空间站' : '上层空间站'}`;
       body.innerHTML = `<div class="sheet-kv"><strong>推荐前置：</strong>${esc(z.req)}</div><div class="sheet-kv"><strong>区域指引：</strong>${esc(z.desc)}</div>`;
       footer.innerHTML = `<div class="sheet-cta-grid" style="grid-template-columns:1fr"><button type="button" class="primary" id="sheetZoneLocate">定位该区域</button></div>`;
-      $('sheetZoneLocate').addEventListener('click', () => { detailDialog.close(); locateZoneOnMap(z.id); });
+      $('sheetZoneLocate').addEventListener('click', () => {
+        detailDialog.close();
+        const keepNav = focusTarget && focusTarget.kind === 'zone' && focusTarget.id === z.id ? focusTarget.nav : null;
+        locateZoneOnMap(z.id, keepNav);
+      });
     }
     if (!detailDialog.open) detailDialog.showModal();
   };
@@ -1506,12 +1595,14 @@ window.MIO_MOD_ICONS = null;
       const gPct = g.items.length ? Math.round((gDone / g.items.length) * 100) : 0;
       det.innerHTML = `<summary><span style="display:flex;align-items:center;gap:7px"><span class="cat-dot" style="background:${g.color}"></span>${esc(g.title)}</span><span class="badge ${gDone === g.items.length ? 'teal' : ''}">${gDone}/${g.items.length} (${gPct}%)</span></summary><div class="grp-body"><div class="mini-bar" style="margin:8px 0"><span style="width:${gPct}%"></span></div></div>`;
       const body = det.querySelector('.grp-body');
+      const navLabel = (chkGroupMode === 'cat' ? (CAT_MAP[g.id].short || g.title) : g.title) + (chkStatusFilter === 'missing' ? '·未收' : chkStatusFilter === 'done' ? '·已收' : '');
+      const grpNav = { kind: 'item', ids: filtered.map(x => x.id), label: navLabel };
       for (const it of filtered) {
         const doneIt = !!state.collected[it.id];
         const line = document.createElement('div'); line.className = 'chk-line' + (doneIt ? ' done' : '');
         line.innerHTML = `<button type="button" class="check-btn ${doneIt ? 'checked' : ''}" aria-label="勾选">${doneIt ? '✓' : ''}</button><div class="chk-line-main"><div class="chk-line-name">${esc(it.name)}</div><div class="muted">${esc(ZONE_MAP[it.zone]?.name || '')} · ${it.onMap ? '精确定位' : esc(it.source)}</div></div><button type="button" class="btn-sm ${it.onMap ? 'primary' : ''}">${it.onMap ? '定位' : '详情'}</button>`;
         line.querySelector('.check-btn').addEventListener('click', () => toggleCollected(it.id));
-        line.querySelector('.btn-sm').addEventListener('click', () => it.onMap ? locateItemOnMap(it.id) : openDetailDialog('item', it.id));
+        line.querySelector('.btn-sm').addEventListener('click', () => it.onMap ? locateItemOnMap(it.id, grpNav) : openDetailDialog('item', it.id));
         body.appendChild(line);
       }
       box.appendChild(det);
@@ -1544,7 +1635,7 @@ window.MIO_MOD_ICONS = null;
   };
 
   const syncAllUI = () => {
-    syncHeaderProgress(); syncToolbarButtons(); renderCatFilterBar(); renderMapOverlays();
+    syncHeaderProgress(); syncToolbarButtons(); renderCatFilterBar(); renderFocusBanner(); renderMapOverlays();
     if (currentView === 'mods') renderModsView();
     if (currentView === 'items') renderItemsView();
     if (currentView === 'checklist') renderChecklistView();
@@ -1580,7 +1671,7 @@ window.MIO_MOD_ICONS = null;
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     const { s, ox, oy } = getProj();
     const wx = (cx - ox - cam.x * s) / (cam.scale * s), wy = (cy - oy - cam.y * s) / (cam.scale * s);
-    const nextScale = clamp(cam.scale * factor, 0.72, 7.0);
+    const nextScale = clamp(cam.scale * factor, 0.72, 10.0);
     cam.scale = nextScale; cam.x = (cx - ox - wx * nextScale * s) / s; cam.y = (cy - oy - wy * nextScale * s) / s;
     applyTransform(); drawTileCanvas();
   };
@@ -1625,8 +1716,16 @@ window.MIO_MOD_ICONS = null;
     showToast(`空间站下层转轮已切换至 ${state.stationRot * 120}°`);
   });
   $('btnToggleCalib').addEventListener('click', () => { const bar = $('mapCalibBar'); bar.hidden = !bar.hidden; $('btnToggleCalib').setAttribute('aria-pressed', String(!bar.hidden)); setFabOpen(false); });
+  $('btnFocusPrev').addEventListener('click', () => stepFocus(-1));
+  $('btnFocusNext').addEventListener('click', () => stepFocus(1));
   $('btnFocusDetail').addEventListener('click', () => { if (focusTarget) openDetailDialog(focusTarget.kind, focusTarget.id); });
   $('btnExitFocus').addEventListener('click', exitFocus);
+  document.addEventListener('keydown', e => {
+    if (!focusTarget || detailDialog.open) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepFocus(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepFocus(1); }
+  });
   $('btnCatAll').addEventListener('click', () => { if (!prevVisibleCats && !isAllVisible()) prevVisibleCats = { ...mapVisibleCats }; mapVisibleCats = DEFAULT_VISIBLE(); state.cleanMap = false; saveState(); syncToolbarButtons(); renderCatFilterBar(); renderMapOverlays(); });
   $('btnCatNone').addEventListener('click', () => { if (!prevVisibleCats) prevVisibleCats = { ...mapVisibleCats }; mapVisibleCats = Object.fromEntries(DATA.categories.map(c => [c.id, false])); renderCatFilterBar(); renderMapOverlays(); });
   $('btnCatRestore').addEventListener('click', () => { if (!prevVisibleCats) return; mapVisibleCats = { ...prevVisibleCats }; prevVisibleCats = null; renderCatFilterBar(); renderMapOverlays(); });

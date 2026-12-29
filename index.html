@@ -362,15 +362,17 @@ dialog#confirmDialog:modal { overscroll-behavior: contain; }
 }
 #spaViewerFrame { flex: 1 1 0; width: 100%; border: 0; background: #FFFFFF; }
 
-/* High-Contrast Inverse Snackbar Toast */
+/* Top-Bar Docked Click-Through Toast */
 .toast {
-  position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 60;
-  max-width: min(380px, calc(100vw - 28px)); background: #1F2937; color: #F9FAFB;
-  border-radius: 12px; padding: 9px 16px; font-size: 12.5px; font-weight: 600;
-  pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24); overflow: hidden; text-overflow: ellipsis;
+  position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 11px);
+  transform: translate(-50%, -6px); z-index: 60; height: 34px; padding: 0 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  max-width: min(260px, calc(100vw - 132px)); background: #1F2937; color: #F9FAFB;
+  border-radius: 9999px; font-size: 12px; font-weight: 700;
+  pointer-events: none !important; opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24); overflow: hidden; text-overflow: ellipsis;
 }
-.toast.show { opacity: 1; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -597,7 +599,7 @@ dialog#confirmDialog:modal { overscroll-behavior: contain; }
   let toastTimer = 0;
   const toast = msg => {
     const el = $('toast'); el.textContent = msg; el.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1500);
   };
   const clearToast = () => { clearTimeout(toastTimer); $('toast').classList.remove('show'); };
 
